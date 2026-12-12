@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Forma 遥控</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 560px;
+        background: #f5f7fb;
+        color: #162035;
+        font:
+          16px -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+        padding: 22px 19px 170px;
+      }
+      header,
+      nav,
+      footer,
+      .pair {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: -0.6px;
+      }
+      small {
+        font-size: 13px;
+        letter-spacing: 0;
+        font-weight: 500;
+        color: #138567;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 34px 0 25px;
+      }
+      button {
+        font: inherit;
+        border: 1px solid #e1e7f1;
+        background: white;
+        color: inherit;
+        border-radius: 16px;
+        min-height: 54px;
+        padding: 11px;
+        flex: 1;
+        touch-action: manipulation;
+        font-weight: 550;
+        transition: 0.16s;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 15px 0;
+      }
+      .topic {
+        padding: 10px;
+        border-radius: 23px;
+        border: 1px solid var(--border);
+        background: var(--wash);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .topic button {
+        flex: none;
+        border: none;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        min-height: 48px;
+      }
+      .topic .branch {
+        font-size: 17px;
+        color: var(--ink);
+        background: transparent;
+        padding: 7px;
+      }
+      .topic .selected,
+      button.selected {
+        background: #315dfb;
+        color: white;
+      }
+      footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1px solid #e1e5ef;
+        padding: 18px 18px max(env(safe-area-inset-bottom), 18px);
+      }
+      footer button {
+        height: 65px;
+        font-size: 18px;
+      }
+      #next {
+        color: white;
+        background: #315dfb;
+      }
+      #msg {
+        font-size: 14px;
+        color: #697288;
+      }
+      button[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span><span style="color: #315dfb">✳</span> Forma</span><small id="status">连接中</small>
+    </header>
+    <h1 id="title">手机遥控</h1>
+    <nav><button id="home" disabled>回到全景</button><button id="play" hidden>播放访谈</button></nav>
+    <p id="msg">连接电脑后可选择话题</p>
+    <section id="topics"></section>
+    <footer>
+      <button disabled id="previous">← 上一个</button><button disabled id="next">下一个 →</button>
+    </footer>
+    <script>
+      const el = (id) => document.getElementById(id),
+        colors = [
+          ['#e9efff', '#d6e0fe', '#2a55c6'],
+          ['#ddf6ee', '#c2eadd', '#147458'],
+          ['#fff1df', '#ffdfb8', '#b66020'],
+          ['#efe8ff', '#dbcefa', '#673bbf'],
+        ]
+      let ws,
+        retries = 0
+      const send = (command, id) => {
+        if (ws.readyState === 1) ws.send(JSON.stringify({ command, id }))
+      }
+      for (const key of ['home', 'next', 'previous', 'play']) el(key).onclick = () => send(key)
+      function connect() {
+        if (!location.hash) {
+          el('status').textContent = '请扫码配对'
+          return
+        }
+        ws = new WebSocket('ws://' + location.host + '/control')
+        ws.onopen = () => ws.send(location.hash.slice(1))
+        ws.onmessage = (e) => {
+          const data = JSON.parse(e.data)
+          retries = 0
+          el('status').textContent = '● 已连接'
+          el('title').textContent = data.title
+          el('play').hidden = !data.demo
+          el('play').textContent = data.playing ? '暂停访谈' : '播放访谈'
+          el('home').className = data.focus === 'root' ? 'selected' : ''
+          for (const b of document.querySelectorAll('button')) b.disabled = false
+          const container = el('topics')
+          container.replaceChildren()
+          el('msg').textContent = data.items.length ? '轻触话题或要点，即可在大屏聚焦' : '等待画布生成话题'
+          let row,
+            index = 0
+          for (const item of data.items) {
+            if (item.branch) {
+              row = document.createElement('div')
+              row.className = 'topic'
+              const [wash, border, ink] = colors[index++ % 4]
+              row.style.cssText = '--border:' + border + ';--ink:' + ink + ';--wash:' + wash
+              container.append(row)
+            }
+            if (!row) continue
+            const b = document.createElement('button')
+            b.className = (item.branch ? 'branch ' : '') + (item.id === data.focus ? 'selected' : '')
+            b.textContent = item.label
+            b.onclick = () => send('focus', item.id)
+            row.append(b)
+          }
+        }
+        ws.onclose = (e) => {
+          for (const b of document.querySelectorAll('button')) b.disabled = true
+          if (e.code === 4001 || retries++ >= 6) {
+            el('status').textContent = '连接已结束'
+            el('msg').textContent = '请在电脑上重新启用遥控，确认未连接其他手机。'
+            return
+          }
+          el('status').textContent = '正在重连'
+          setTimeout(connect, 1500)
+        }
+      }
+      connect()
+    </script>
+  </body>
+</html>

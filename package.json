@@ -1,0 +1,26 @@
+{
+  "name": "forma-live-canvas",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/standalone.mjs",
+    "test": "node --test tests/*.test.js",
+    "check:asr": "node scripts/check-asr.mjs",
+    "check:writer": "node scripts/check-writer.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/keyring": "^2.1.2",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "0.562.0",
+    "qrcode": "^1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "vite": "^7.3.0",
+    "ws": "^8.23.2"
+  }
+}

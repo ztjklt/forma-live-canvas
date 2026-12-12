@@ -1,0 +1,218 @@
+import { branches, createMap, coverFor } from './model.js'
+
+// Persistent slot IDs let a speaker keep a branch in focus during a rewrite.
+export function normalizeOutline(raw, limit = 4, maxPoints = 2) {
+  const short = (text, n) =>
+    typeof text === 'string' ? Array.from(text.replace(/\s+/g, ' ').trim()).slice(0, n).join('') : ''
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((b) => ({
+      label: short(b?.label, 6),
+      points: Array.isArray(b?.points)
+        ? [...new Set(b.points.map((p) => short(p, 20)).filter(Boolean))].slice(0, maxPoints)
+        : [],
+    }))
+    .filter((b) => b.label && b.points.length)
+    .slice(0, limit)
+}
+
+export function parseNotes(text, previous = []) {
+  const entries = previous.map((b) => ({ ...b, points: [...b.points] }))
+  for (const row of text
+    .split(/\n/)
+    .map((x) => x.trim())
+    .filter(Boolean)) {
+    const parts = row.match(/^(.{1,6})[：:](.+)$/u)
+    if (!parts) throw Error('每行写一个话题，例如「现场体验：先看全景；再聚焦分支」')
+    const label = parts[1].trim()
+    const value = parts[2]
+      .split(/[；;]/)
+      .map((t) => t.trim())
+      .filter(Boolean)
+    const same = entries.find((e) => e.label === label)
+    const points = [...new Set([...(same?.points || []), ...value])]
+    if (!label || !points.length || points.length > 6 || points.some((p) => Array.from(p).length > 20))
+      throw Error('每个话题放 1–6 个要点，每个要点最多 20 字')
+    if (same) same.points = points
+    else entries.push({ label, points })
+  }
+  if (entries.length > 80) throw Error('本场最多 80 个话题，请另存后继续')
+  return normalizeOutline(entries, 80, 6)
+}
+export const asNotes = (outline) => outline.map((b) => b.label + '：' + b.points.join('；')).join('\n')
+
+// A duration can be drawn in a common scale while keeping the original words on screen.
+const durations = { 小时: 3600, 分钟: 60, 秒: 1 }
+function numeral(raw) {
+  if (/^\d+(?:\.\d+)?$/.test(raw)) return Number(raw)
+  const digit = (s) => '零一二三四五六七八九'.indexOf(s.replace('两', '二'))
+  const m = raw.match(/^([一二两三四五六七八九]?)十([一二三四五六七八九]?)$/)
+  if (m) return 10 * (m[1] ? digit(m[1]) : 1) + (m[2] ? digit(m[2]) : 0)
+  return raw.length === 1 ? digit(raw) : -1
+}
+
+export function timeComparison(text) {
+  const paired = text.replace(/(小时|分钟|秒)[。；;]\s*(?=这次|现在|如今|后来|目前)/gu, '$1，')
+  for (const line of paired.split(/[。！？!?；;\n]/u)) {
+    // Keep only explicit before/after pairs. Ranges, estimates and corrections need human review.
+    if (
+      /不|没|大约|可能|差不多|至少|左右|超过|假如|如果|预计|大概|将近|不到|约|将来|多于|少于|最多|至多|并非|无法|得要|[~～—-]|[到至]\d/.test(
+        line,
+      )
+    )
+      continue
+    const amounts = [...line.matchAll(/([\d.零一二两三四五六七八九十百千万几多半]+)\s*(小时|分钟|秒)/gu)]
+    if (amounts.length !== 2 || amounts.some((m) => numeral(m[1]) <= 0 || m[1].length > 6)) continue
+    const [a, b] = amounts
+    const first = line.slice(0, a.index).match(/(以前|原来|过去|之前|上次|原先|最初)[^\n]{0,18}$/)
+    const last = line.slice(a.index + a[0].length, b.index).match(/(现在|这次|如今|后来|目前)[^\n]{0,12}$/)
+    if (!first || !last || /半|多|几|[到至][零一二两三四五六七八九十]/.test(line)) continue
+    return [first[1] + ' ' + a[1] + a[2], last[1] + ' ' + b[1] + b[2]]
+  }
+  return null
+}
+
+// For imported audio keep the question and its answer together when a new turn begins.
+export function startsTurn(records, incoming) {
+  const n = records.reduce((sum, r) => sum + r.text.length, 0)
+  const lead = records[0]?.speaker
+  return (
+    n >= 145 ||
+    records.length >= 9 ||
+    (n >= 68 && !!lead && incoming.speaker === lead && records.at(-1).speaker !== lead)
+  )
+}
+
+export function metricsFor(points) {
+  if (points.length !== 2) return null
+  const metrics = points.map((t) =>
+    t.match(
+      /^([^0-9+-]{1,6}?)\s*(\d{1,6}(?:\.\d{1,2})?|[零一二两三四五六七八九十]{1,3})\s*(分钟|小时|秒|天|%|％|元|万元|美元|人|公里|千米|米|次|个|件)$/u,
+    ),
+  )
+  if (metrics.some((m) => !m || !m[1].trim() || m[1].trim().length > 5 || numeral(m[2]) < 0)) return null
+  if (metrics[0][3] !== metrics[1][3] && !metrics.every((m) => durations[m[3]])) return null
+  const values = metrics.map((m) => numeral(m[2]) * (durations[m[3]] || 1))
+  const max = Math.max(...values)
+  if (!max) return null
+  return metrics.map((m, i) => ({
+    label: m[1].trim(),
+    count: m[2],
+    unit: m[3],
+    width: (100 * values[i]) / max,
+  }))
+}
+
+export function liveMap(session, positions = {}) {
+  const base = createMap()
+  const nodes = [
+    {
+      ...base[0],
+      label: session.title,
+      desc: session.subtitle || '现场记录',
+      image: coverFor(session),
+      abstract: !coverFor(session),
+    },
+  ]
+  const start = (session.page || 0) * 4
+  session.outline.slice(start, start + 4).forEach(({ label, points }, i) => {
+    const group = branches[i],
+      slot = base.find((n) => n.id === group)
+    const side = Math.sign(slot.x)
+    nodes.push({ ...slot, label, w: Math.max(151, 62 + label.length * 19), x: side * 276 })
+    const photo = session.photos?.[label]
+    if (photo)
+      nodes.push({
+        id: group + '-photo',
+        group,
+        kind: 'photo',
+        label: photo.caption || label,
+        image: photo.src,
+        w: 214,
+        h: 136,
+        x: side * 515,
+        y: slot.y,
+      })
+    const metrics = metricsFor(points.slice(0, 2))
+    if (metrics) {
+      nodes.push({
+        id: group + '-0',
+        group,
+        kind: 'chart',
+        metrics,
+        label: label.endsWith('对比') ? label : label + '对比',
+        w: 226,
+        h: 150,
+        x: side * 515,
+        y: slot.y,
+      })
+    }
+    const cite = session.citations?.[label]
+    points.forEach((p, k) => {
+      if (metrics && k < 2) return
+      const quote = cite?.point === k
+      nodes.push({
+        id: group + '-' + k,
+        group,
+        kind: quote ? 'quote' : 'text',
+        label: p,
+        citation: quote ? cite : null,
+        w: quote ? 236 : 214,
+        h: quote ? 136 : p.length > 10 ? 72 : 54,
+        x: side * 515,
+        y: slot.y + (k ? 54 : -54),
+      })
+    })
+  })
+  for (const b of nodes.filter((n) => n.kind === 'branch')) {
+    const children = nodes.filter((n) => n.group === b.id && n.id !== b.id)
+    const h = children.reduce((h, n) => h + n.h + 22, 0) - 22
+    const dir = Math.sign(b.y)
+    b.y = dir * Math.max(Math.abs(b.y), h / 2 + 20)
+    let y = b.y - h / 2
+    for (const n of children) {
+      n.y = y + n.h / 2
+      y += n.h + 22
+    }
+  }
+  return nodes.map((n) => ({ ...n, ...positions[n.id] }))
+}
+export function liveMarkdown(session) {
+  const lines = ['# ' + session.title, '', session.subtitle, '']
+  for (const b of session.outline) lines.push('## ' + b.label, '', ...b.points.map((p) => '- ' + p), '')
+  if (session.records?.length)
+    lines.push(
+      '## 输入记录',
+      '',
+      ...session.records.map((r) => [r.at, r.speaker, r.text].filter(Boolean).join('　') + '\n'),
+    )
+  const sources = [session.coverSource, ...Object.values(session.photos || {})].filter((m) => m?.source)
+  if (sources.length)
+    lines.push(
+      '## 配图来源',
+      '',
+      ...sources.map((m) => '- ' + m.title + ' · ' + m.license + ' · ' + m.source),
+    )
+  return lines.join('\n')
+}
+
+// Local capture uses excerpts only. The complete original stays in the record.
+export function collect(outline, record) {
+  const next = outline.map((b) => ({ ...b, points: [...b.points] }))
+  const part = record.text
+    .split(/[，,。！？?!；;\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .sort((a, b) => Math.min(20, b.length) - Math.min(20, a.length))[0]
+  if (!part) return next
+  const excerpt = Array.from(part).length > 20 ? Array.from(part).slice(0, 19).join('') + '…' : part
+  const name = record.speaker || '记录'
+  let last = next.at(-1)
+  if (!last || last.from !== name || last.points.length >= 3) {
+    if (next.length >= 80) return next
+    const serial = next.length + 1
+    const label = name === '记录' ? '片段 ' + serial : name.slice(0, 4) + '·' + serial
+    next.push({ label: label.slice(-6), from: name, points: [excerpt] })
+  } else if (!last.points.includes(excerpt)) last.points.push(excerpt)
+  return next
+}

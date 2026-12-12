@@ -1,0 +1,82 @@
+import { spawn } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const python = join(root, '.venv/bin/python')
+const embedding = join(root, '.models/speaker.onnx')
+function modelDir() {
+  const cached = join(
+    homedir(),
+    '.cache/huggingface/hub/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots',
+  )
+  let dirs = []
+  try {
+    dirs = readdirSync(cached).map((id) => join(cached, id))
+  } catch {}
+  return [process.env.FORMA_ASR_PATH, join(root, '.models/whisper'), ...dirs].find(
+    (p) => p && ['model.bin', 'tokenizer.json', 'config.json'].every((file) => existsSync(join(p, file))),
+  )
+}
+export const localSupport = () => ({
+  whisper: !!modelDir() && existsSync(python),
+  speakers: existsSync(embedding),
+})
+export function createWorker(hints, groupSpeakers, onReady, onError) {
+  const child = spawn(
+    python,
+    [join(root, 'server/local_asr.py'), modelDir(), ...(groupSpeakers ? [embedding] : [])],
+    {
+      stdio: ['pipe', 'pipe', 'ignore'],
+      env: {
+        ...process.env,
+        HF_HUB_OFFLINE: '1',
+        OMP_NUM_THREADS: '4',
+        OPENAI_API_KEY: '',
+        GEMINI_API_KEY: '',
+      },
+    },
+  )
+  let stopped = false,
+    job
+  function fail() {
+    if (stopped) return
+    stop()
+    onError('本机听写未完成，请检查语音环境与模型')
+  }
+  function stop() {
+    stopped = true
+    job?.reject(new Error('stopped'))
+    job = null
+    child.kill()
+  }
+  child.on('exit', fail)
+  child.on('error', fail)
+  child.stdin.on('error', fail)
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    let msg
+    try {
+      msg = JSON.parse(line)
+    } catch {
+      return fail()
+    }
+    if (msg.ready) onReady()
+    else if (job) {
+      job.resolve(msg)
+      job = null
+    }
+  })
+  return {
+    stop,
+    run(pcm) {
+      return new Promise((resolve, reject) => {
+        if (stopped || job) return reject(new Error('worker unavailable'))
+        job = { resolve, reject }
+        child.stdin.write(JSON.stringify({ audio: pcm.toString('base64'), hints }) + '\n')
+      })
+    },
+  }
+}

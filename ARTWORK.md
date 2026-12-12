@@ -1,0 +1,19 @@
+# Forma 示例素材
+
+两张插图均用内置图像生成工具制作，未调用备用 CLI。图像模型没有绘制界面文字、图表或连线，界面由 React、CSS 和 SVG 渲染。以下保留两次生成时的完整提示词。
+
+## 主图
+
+[蓝色雕塑](./public/art/muse.png)
+
+Create a striking high-end editorial art print, landscape aspect 3:2, full bleed, an iconic surrealist mixed-media photocollage for an arts journal about AI and human creativity. A single very beautiful oversized classical white marble female Greek statue head in right-facing side profile, its serene elegant face beautifully sculpted in sunlight, intricate sculpted hair dissolving and breaking into many tiny ultramarine blue square pixels drifting towards the LEFT. Bold, lucid cobalt blue shadows with a halftone printed grain. Behind the head an oversized pure rich International Klein blue circular disk offset left like an abstract sun on a very light pale icy blue paper background. Very fine graceful orbital electric blue threads arc towards the right of the head, and a couple tiny crisp vivid vermilion orange dots like little planets as restrained secondary accents; a few bright blue four-point sparkle stars. Clean minimal Swiss editorial collage, analog screenprint grain, strong graphic contrast, beautiful controlled negative space, no visible border, graphic shapes create an instantly recognizable silhouette. Center the head slightly left of the horizontal midpoint, show the entire forehead, nose and chin, close-up large head occupies most of image height, neck cropped at bottom. Composed for a small thumbnail. NO typography, NO letters or text, NO labels, NO mockup, NO watermark, NO robots, NO UI, no dark background.
+
+## 图片节点
+
+[湖上落日](./public/art/lake.png)
+
+Ultrawide panoramic full-bleed fine art print, 2.25:1 landscape composition, no border or text. A beautiful contemporary Japanese woodblock print meets grainy soft gouache landscape, looking across a luminous warm peach lake at sunrise. A large bright vermilion round sun in a pale apricot atmospheric sky sits a little to the right of center. Many layered hazy ultramarine and periwinkle blue mountain ranges recede on both sides in undulating graceful silhouettes, intense dark cobalt cliffs lower left and blue land lower right frame the warm peach sunlight reflected in the middle of the water. A single tiny dark silhouette of a person paddling a small boat at center of the calm sunlit lake. Atmospheric, minimalist and very striking, gorgeously textured handmade screen print, saturated two-color contrast, intelligent spacious composition as in a Japanese travel poster, picture only. No typography, no text, no signs, no frames, no logos, no people in foreground. Keep the sun and boat near center vertically for wide crop.
+
+## 访谈音轨
+
+[92 秒的合成对话](./public/art/interview.mp3) 由 macOS 的 Tingting 和 Reed 中文语音合成。人物和数据均为虚构，供内部原型试听。图标使用 lucide-react。
