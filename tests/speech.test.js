@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { segmenter, connectSpeech, transcriptionSettings } from '../server/speech.js'
 import { wav, services, cover, summarize } from '../server/providers.js'
+import { makeMeter } from '../server/usage.js'
 const speech = Buffer.alloc(4800, 9),
   quiet = Buffer.alloc(4800)
 class Socket extends EventEmitter {
@@ -47,6 +48,8 @@ test('Silence is not sent alone. Preserve pre-roll, stop on silence and cap long
 test('No keys by default. Mixed-language context and Chinese keyword spelling', () => {
   assert.deepEqual(services({}), { openai: false, gemini: false })
   const settings = transcriptionSettings('林知夏、Forma，<GPT>；ASR')
+  assert.equal(settings.model, 'gpt-live-transcribe')
+  assert.deepEqual(transcriptionSettings('产品\r名称').keywords, ['产品', '名称'])
   assert.deepEqual(settings.languages, ['zh-cn', 'en'])
   assert.deepEqual(settings.keywords, ['林知夏', 'Forma', 'GPT', 'ASR'])
 })
@@ -59,7 +62,8 @@ test('Mock realtime socket delivers partials but commits final turns in audio or
       remote = this
     }
   }
-  connectSpeech(client, {}, 'openai', '中文', Mock)
+  const meter = makeMeter(null)
+  connectSpeech(client, { meter }, 'openai', '中文', Mock)
   remote.emit('open')
   assert.equal(remote.messages[0].session.type, 'transcription')
   remote.event({ type: 'session.updated' })
@@ -74,6 +78,7 @@ test('Mock realtime socket delivers partials but commits final turns in audio or
     type: 'conversation.item.input_audio_transcription.completed',
     item_id: 'b',
     transcript: '第二句',
+    usage: { type: 'duration', seconds: 1 },
   })
   assert.equal(client.messages[1].partial, '未完')
   assert.ok(!client.messages.some((m) => m.final))
@@ -81,12 +86,17 @@ test('Mock realtime socket delivers partials but commits final turns in audio or
     type: 'conversation.item.input_audio_transcription.completed',
     item_id: 'a',
     transcript: '第一句',
+    usage: { type: 'tokens', input_tokens: 8, output_tokens: 2, total_tokens: 10 },
   })
   assert.deepEqual(client.messages.slice(2), [
-    { final: '第一句', id: 'a' },
-    { final: '第二句', id: 'b' },
+    { final: '第一句', id: 'a', at: 0 },
+    { final: '第二句', id: 'b', at: 0.7 },
     { end: true },
   ])
+  const stats = meter.report().providers.openai
+  assert.equal(stats.calls, 2)
+  assert.equal(stats.tokens, 10)
+  assert.equal(stats.seconds, 1.7)
 })
 test('Gemini final segment drains on stop with WAV and transcription context', async (t) => {
   let body

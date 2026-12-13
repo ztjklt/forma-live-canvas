@@ -1,0 +1,202 @@
+/* Local GB2312 + Latin web subset of LXGW WenKai Medium. SIL OFL 1.1, see fonts/OFL.txt. */
+@font-face {
+  font-family: 'Forma Sketch';
+  src: url('./fonts/FormaSketch.woff2') format('woff2');
+  font-display: swap;
+}
+
+.is-sketch .viewport,
+.is-sketch.forma-print {
+  background: #fffaf0;
+}
+
+.is-sketch .grid-bg,
+.is-sketch.forma-print {
+  background-image: radial-gradient(circle, #87795d45 0.85px, transparent 1.05px);
+}
+
+.is-sketch :is(.board, .closeup) {
+  --hand: 'Forma Sketch', 'Kaiti SC', STKaiti, KaiTi, 'PingFang SC', sans-serif;
+  --pen: #2e3441;
+  --marker: #ffda55;
+  --ink: #3c547b;
+  --wire: #577498;
+  --tone: #fff5cb;
+}
+
+.is-sketch :is(.board .hue-idea, .closeup.hue-idea) {
+  --ink: #245488;
+  --wire: #4677a9;
+  --marker: #79caff;
+  --tone: #e1f1fc;
+}
+
+.is-sketch :is(.board .hue-time, .closeup.hue-time) {
+  --ink: #146951;
+  --wire: #3a896d;
+  --marker: #63ddac;
+  --tone: #dff5e9;
+}
+
+.is-sketch :is(.board .hue-limits, .closeup.hue-limits) {
+  --ink: #984523;
+  --wire: #c57139;
+  --marker: #ffaa64;
+  --tone: #ffead3;
+}
+
+.is-sketch :is(.board .hue-human, .closeup.hue-human) {
+  --ink: #65418d;
+  --wire: #885fad;
+  --marker: #c7a1fb;
+  --tone: #f0e7fe;
+}
+
+.is-sketch .board .node {
+  font-family: var(--hand);
+  isolation: isolate;
+  overflow: visible;
+  border-color: transparent;
+  box-shadow: none;
+  background: none;
+  color: var(--pen);
+  --sheet: #fffefa;
+  --outline: color-mix(in srgb, var(--pen) 50%, var(--wire));
+}
+
+.is-sketch .board .node:is(:hover, :focus-visible, .active-node) {
+  --outline: var(--ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.is-sketch .board .node.branch {
+  --sheet: var(--tone);
+  --outline: var(--ink);
+  color: var(--ink);
+  gap: 8px;
+}
+
+.is-sketch .board .node.branch h2 {
+  font-size: 21px;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.4px;
+}
+
+.is-sketch .node.branch > .lucide {
+  transform: rotate(-7deg);
+}
+
+.is-sketch .board .node.hero {
+  --outline: var(--pen);
+}
+
+.is-sketch .board .hero h1 {
+  color: var(--pen);
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.65px;
+}
+
+.is-sketch .board :is(.hero p, .byline, .metric) {
+  color: #585960;
+}
+
+.is-sketch .board .node :is(img, .cover-pattern) {
+  border-radius: 6px 3px 6px 4px;
+}
+
+.is-sketch .board .node.photo::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 14px;
+  transform: rotate(-5deg);
+  background: repeating-linear-gradient(115deg, #f3d69aca 0 6px, #fcdfabcf 6px 9px);
+  clip-path: polygon(0 0, 100% 0, 98% 22%, 100% 45%, 98% 76%, 99% 100%, 0 100%, 2% 75%, 0 52%, 2% 21%);
+  pointer-events: none;
+}
+
+.is-sketch .board .node.text {
+  padding-inline: 10px;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.15px;
+}
+
+.is-sketch .board .node.quote {
+  --sheet: color-mix(in srgb, var(--tone) 42%, #fffefa);
+}
+
+.is-sketch .board :is(.quote-glyph, .photo-caption svg) {
+  color: var(--ink);
+}
+
+.is-sketch .board .quote-glyph {
+  transform: rotate(-7deg);
+  transform-origin: left;
+}
+
+.is-sketch :is(.board .byline, .closeup) .avatar {
+  background: var(--tone);
+  color: var(--ink);
+  border-color: var(--marker);
+}
+
+.is-sketch .board .node.chart.has-series {
+  padding: 0;
+}
+
+.is-sketch :is(.board, .closeup) .track {
+  background: #eeeade;
+  border-radius: 2px;
+}
+
+.is-sketch :is(.board, .closeup) .track > div {
+  border-radius: 0;
+  clip-path: polygon(0 13%, 28% 5%, 80% 10%, 100% 0, 99% 90%, 48% 100%, 0 93%);
+  background: repeating-linear-gradient(112deg, #9b9e9b 0 3px, #b7b8af 3px 4px);
+}
+
+.is-sketch :is(.board, .closeup) .track.improved > div {
+  background: repeating-linear-gradient(112deg, var(--wire) 0 3px, var(--marker) 3px 4px);
+}
+
+.is-sketch .board .node .sketch-frame {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+  color: var(--marker);
+  stroke: var(--outline);
+  fill: var(--sheet);
+}
+
+.is-sketch .board .node:is(:hover, :focus-visible, .active-node) .sketch-frame > path:nth-child(2) {
+  stroke-width: 2.8px;
+}
+
+.is-sketch .board .port {
+  fill: #fffefa;
+  stroke-width: 1.5px;
+}
+
+.is-sketch .closeup .focus-sheet {
+  font-family: var(--hand);
+  color: var(--pen);
+  background: #fffefa;
+  border: 2px solid var(--pen);
+  border-radius: 13px 20px 16px 12px / 20px 13px 16px 14px;
+  box-shadow: 5px 6px 0 var(--marker);
+}
+
+.is-sketch .closeup .focus-kicker {
+  width: fit-content;
+  background: linear-gradient(-1deg, transparent 5%, var(--tone) 6% 42%, transparent 44%);
+}
+
+.is-sketch .closeup .focus-sheet h1 {
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.012em;
+}

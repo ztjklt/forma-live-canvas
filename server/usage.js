@@ -1,0 +1,170 @@
+import { readFileSync, writeFileSync, mkdirSync, renameSync, statSync, rmdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { homedir } from 'node:os'
+
+export const usageFile = join(
+  homedir(),
+  process.platform === 'darwin' ? 'Library/Application Support' : '.local/share',
+  'Forma Canvas',
+  'usage-v1.json',
+)
+const blank = () => ({
+  calls: 0,
+  failed: 0,
+  missing: 0,
+  tokens: 0,
+  images: 0,
+  seconds: 0,
+  cost: 0,
+  unpriced: 0,
+})
+const count = (n) => (Number.isFinite(n) && n >= 0 ? n : 0)
+const known = (n) => Number.isFinite(n) && n >= 0
+// Public pay-as-you-go estimates, 2026-12-12. DeepSeek is in CNY, all others in USD.
+// Mainland public holidays on weekdays may be cheaper. Never infer credit balances from these numbers.
+function quote(model, provider, input, output, cached, usage, seconds, at) {
+  if (provider === 'deepseek' && ['deepseek-flash', 'deepseek-v4-pro'].includes(model)) {
+    const beijing = new Date(at + 8 * 3600000)
+    const h = beijing.getUTCHours(),
+      d = beijing.getUTCDay()
+    const peak = d >= 1 && d <= 5 && ((h >= 9 && h < 12) || (h >= 14 && h < 18))
+    const [a, b, c] = model === 'deepseek-flash' ? [1, 0.02, 4] : [4.5, 0.15, 13.5]
+    return (((input - cached) * a + cached * b + output * c) * (peak ? 2 : 1)) / 1e6
+  }
+  if (provider === 'openai') {
+    if (model === 'gpt-live-transcribe' && seconds > 0) return (seconds * 0.017) / 60
+    if (model === 'gpt-4o-mini') return ((input - cached) * 0.15 + cached * 0.075 + output * 0.6) / 1e6
+    if (model === 'gpt-image-2.5-flare' && !cached) {
+      const image = count(usage.input_tokens_details?.image_tokens)
+      return ((input - image) * 5 + image * 8 + output * 30) / 1e6
+    }
+  }
+  if (provider === 'gemini') {
+    if (model === 'gemini-3.5-flash-lite')
+      return ((input - cached) * 0.3 + cached * 0.03 + output * 2.5) / 1e6
+    if (model === 'gemini-3.1-flash-image' && !cached) {
+      const images = usage.candidatesTokensDetails?.find?.((v) => v.modality === 'IMAGE')?.tokenCount
+      if (known(images) && images <= output) return (input * 0.5 + images * 60 + (output - images) * 3) / 1e6
+    }
+  }
+  return null
+}
+
+// Only counters reach disk. Never pass prompts, images, speech, credentials or raw responses here.
+export function makeMeter(path = usageFile) {
+  let durable = true
+  let state = {
+    started: new Date().toISOString(),
+    providers: { deepseek: blank(), openai: blank(), gemini: blank() },
+  }
+  function refresh() {
+    if (!path || !durable) return
+    try {
+      const saved = JSON.parse(readFileSync(path, 'utf8'))
+      if (
+        !saved.started ||
+        !Object.keys(state.providers).every((k) =>
+          Object.keys(blank()).every((f) => known(saved.providers?.[k]?.[f])),
+        )
+      )
+        throw Error('invalid')
+      state = saved
+    } catch (e) {
+      if (e.code !== 'ENOENT') durable = false
+    }
+  }
+  function save() {
+    if (!path || !durable) return
+    try {
+      mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+      const tmp = path + '.' + process.pid + '.tmp'
+      writeFileSync(tmp, JSON.stringify(state), { mode: 0o600 })
+      renameSync(tmp, path)
+    } catch {
+      durable = false
+    }
+  }
+  // Both the Mac app and Vite may finish requests. Only serialize the short
+  // local read/modify/rename step, never a provider call.
+  function update(entry) {
+    if (!path || !durable) return entry && countEntry(entry)
+    const lock = path + '.lock'
+    let held = false
+    try {
+      mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+      for (let i = 0; i < 60; i++) {
+        try {
+          mkdirSync(lock, { mode: 0o700 })
+          held = true
+          break
+        } catch (e) {
+          if (e.code !== 'EEXIST') throw e
+          try {
+            if (Date.now() - statSync(lock).mtimeMs > 30000) rmdirSync(lock)
+          } catch {}
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3)
+        }
+      }
+      if (!held) durable = false
+      refresh()
+      if (entry) countEntry(entry)
+      save()
+    } catch {
+      durable = false
+      if (!held && entry) countEntry(entry)
+    } finally {
+      if (held)
+        try {
+          rmdirSync(lock)
+        } catch {
+          durable = false
+        }
+    }
+  }
+  update()
+  function countEntry({ provider, model, usage, failed = false, images, seconds, at = Date.now() }) {
+    if (!Object.hasOwn(state.providers, provider)) return
+    const row = state.providers[provider]
+    row.calls++
+    if (failed) row.failed++
+    row.images += count(images)
+    const duration = count(usage?.seconds) || count(seconds)
+    row.seconds += duration
+    const input = usage?.promptTokenCount ?? usage?.input_tokens ?? usage?.prompt_tokens
+    const all = usage?.totalTokenCount ?? usage?.total_tokens
+    const output =
+      usage?.output_tokens ??
+      usage?.completion_tokens ??
+      (known(all) && known(input)
+        ? all - input
+        : known(usage?.candidatesTokenCount)
+          ? usage.candidatesTokenCount + count(usage.thoughtsTokenCount)
+          : undefined)
+    const both = known(input) && known(output)
+    if (known(all)) row.tokens += all
+    else if (both) row.tokens += input + output
+    else if (!failed && !duration) row.missing++
+    const cached = Math.min(
+      count(input),
+      count(
+        usage?.cachedContentTokenCount ??
+          usage?.input_tokens_details?.cached_tokens ??
+          usage?.prompt_cache_hit_tokens,
+      ),
+    )
+    const price =
+      both || (provider === 'openai' && duration > 0)
+        ? quote(model, provider, input, output, cached, usage, duration, at)
+        : null
+    if (known(price)) row.cost += price
+    else if (!failed || usage) row.unpriced++
+    state.updated = new Date(at).toISOString()
+  }
+  return {
+    add: update,
+    report() {
+      refresh()
+      return structuredClone({ ...state, durable })
+    },
+  }
+}

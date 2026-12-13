@@ -4,3 +4,8 @@ import App from './App'
 import './style.css'
 createRoot(document.getElementById('root')).render(<App />)
 import './polish.css'
+import './ai.css'
+import './visuals.css'
+import './desktop.css'
+import './home.css'
+import './systems.css'

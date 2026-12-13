@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "松烟",
+  "colors": {
+    "page": "#f5f3e9",
+    "surface": "#fffef6",
+    "ink": "#182f29",
+    "primary": "#1d6652",
+    "secondary": "#ad4229",
+    "accent": "#b78940",
+    "extra": "#74866b"
+  },
+  "motion": {
+    "enter": "fade",
+    "hover": "ring",
+    "wire": "trace",
+    "duration": 560,
+    "camera": 860
+  },
+  "layout": "folio",
+  "type": "serif",
+  "texture": "paper",
+  "line": "curve",
+  "art": "woodcut",
+  "radius": 3
+}

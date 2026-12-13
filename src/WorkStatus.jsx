@@ -13,6 +13,7 @@ const speechNames = {
   'whisper-speakers': 'Whisper',
   whisper: 'Whisper',
   openai: 'OpenAI',
+  aliyun: 'Fun-ASR',
   gemini: 'Gemini',
   local: '文字',
 }
@@ -20,10 +21,11 @@ const writerNames = {
   local: '手写提纲',
   excerpt: '原文摘录',
   qwen: '千问 3',
+  deepseek: 'DeepSeek',
   openai: 'GPT',
   gemini: 'Gemini',
 }
-const external = (p) => ['openai', 'gemini'].includes(p)
+const external = (p) => ['openai', 'gemini', 'deepseek', 'aliyun'].includes(p)
 function Job({ Icon, label, active, done, children }) {
   return (
     <div className={'model-job' + (active ? ' running' : '')}>
@@ -36,7 +38,7 @@ function Job({ Icon, label, active, done, children }) {
     </div>
   )
 }
-export function WorkStatus({ session, state, thinking, saved }) {
+export function WorkStatus({ session, state, thinking, saved, confirmReview, disabled }) {
   const [open, show] = useState(false)
   const { speech, writer, records, outline } = session
   const n = records.length,
@@ -48,65 +50,75 @@ export function WorkStatus({ session, state, thinking, saved }) {
   const local = !cloud && (writer === 'qwen' || speech.startsWith('whisper'))
   const summary = thinking ? '提炼观点中' : state ? state : k ? k + ' 个话题' : n ? '已收录' : '等待输入'
   return (
-    <section className={'jobs' + (open ? ' opened' : '')} aria-label="处理流程">
-      <button
-        className="job-summary"
-        aria-label="查看处理流程"
-        aria-expanded={open}
-        onClick={() => show(!open)}
-      >
-        <span>{cloud ? '云端参与' : local ? '本机 AI' : '本机处理'}</span>
-        {speechNames[speech]}
-        <ArrowRight size={12} />
-        {writerNames[writer]}
-        <ChevronDown size={14} />
-      </button>
-      <div className="job-counts">
-        <span>
-          {manual ? '输入' : '原文'} {n} 段
-        </span>
-        <span>{summary}</span>
-        <span>{saved ? '已保存' : session.saving ? '保存中' : '临时画布'}</span>
-      </div>
-      {pct && <progress value={pct} max="100" aria-label="导入录音进度" />}
-      {open && (
-        <div className="model-info">
-          <p className="cost-note">
-            {cloud ? '云端调用可能按使用量计费。' : '本机转写和整理不消耗 API 额度。'}
-          </p>
-          <Job
-            Icon={AudioLines}
-            label={manual ? '文字输入' : speechNames[speech] + ' · 语音转文字'}
-            active={!!state}
-            done={n}
-          >
-            {manual
-              ? '直接使用输入的文字。'
-              : speech.startsWith('whisper')
-                ? '在本机听写中文。' +
-                  (speech === 'whisper-speakers' ? '按声音粗分发言人，编号可以校对。' : '')
-                : '音频和专名提示发送到所选服务。'}
-          </Job>
-          <Job
-            Icon={WandSparkles}
-            label={writerNames[writer] + (writer === 'excerpt' || writer === 'local' ? '' : ' · 提炼观点')}
-            active={thinking}
-            done={k}
-          >
-            {writer === 'local'
-              ? '按手写标题和要点排版。'
-              : writer === 'excerpt'
-                ? '从原话截取片段，不调用生成模型。'
-                : writer === 'qwen'
-                  ? '提炼话题和要点，点击话题可查原文。'
-                  : '云端模型根据发言和已有提纲更新要点。'}
-          </Job>
-          <Job Icon={LayoutDashboard} label="画布 · 图表与配图" done={k}>
-            程序排版并计算图表。
-            {session.autoArt === false ? '自动配图已关闭。' : '已匹配 ' + photos + ' 张本机素材。'}
-          </Job>
+    <>
+      <section className={'jobs' + (open ? ' opened' : '')} aria-label="处理流程">
+        <button
+          className="job-summary"
+          aria-label="查看处理流程"
+          aria-expanded={open}
+          onClick={() => show(!open)}
+        >
+          <span>{cloud ? '云端参与' : local ? '本机 AI' : '本机处理'}</span>
+          {speechNames[speech]}
+          <ArrowRight size={12} />
+          {writerNames[writer]}
+          <ChevronDown size={14} />
+        </button>
+        <div className="job-counts">
+          <span>
+            {manual ? '输入' : '原文'} {n} 段
+          </span>
+          <span>{summary}</span>
+          <span>{saved ? '已保存' : session.saving ? '保存中' : '临时画布'}</span>
+        </div>
+        {pct && <progress value={pct} max="100" aria-label="导入录音进度" />}
+        {open && (
+          <div className="model-info">
+            <p className="cost-note">
+              {cloud ? '云端调用可能按使用量计费。' : '本机转写和整理不消耗 API 额度。'}
+            </p>
+            <Job
+              Icon={AudioLines}
+              label={manual ? '文字输入' : speechNames[speech] + ' · 语音转文字'}
+              active={!!state}
+              done={n}
+            >
+              {manual
+                ? '直接使用输入的文字。'
+                : speech.startsWith('whisper')
+                  ? '在本机听写中文。' +
+                    (speech === 'whisper-speakers' ? '按声音粗分发言人，编号可以校对。' : '')
+                  : '音频和专名提示发送到所选服务。'}
+            </Job>
+            <Job
+              Icon={WandSparkles}
+              label={writerNames[writer] + (writer === 'excerpt' || writer === 'local' ? '' : ' · 提炼观点')}
+              active={thinking}
+              done={k}
+            >
+              {writer === 'local'
+                ? '按手写标题和要点排版。'
+                : writer === 'excerpt'
+                  ? '从原话截取片段，不调用生成模型。'
+                  : writer === 'qwen'
+                    ? '提炼话题和要点，点击话题可查原文。'
+                    : '云端模型根据发言和已有提纲更新要点。'}
+            </Job>
+            <Job Icon={LayoutDashboard} label="画布 · 图表与配图" done={k}>
+              程序排版并计算图表。
+              {session.autoArt === false ? '自动配图已关闭。' : '已匹配 ' + photos + ' 张本机素材。'}
+            </Job>
+          </div>
+        )}
+      </section>
+      {session.needsReview && (
+        <div className="review-notice" role="status">
+          <span>原文已校对，请核对提纲中的观点与署名。</span>
+          <button disabled={disabled} onClick={confirmReview}>
+            已核对
+          </button>
         </div>
       )}
-    </section>
+    </>
   )
 }

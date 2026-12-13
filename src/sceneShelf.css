@@ -1,0 +1,231 @@
+.scene-shelf {
+  --ss-blue: #3867ef;
+  --ss-green: #4ac4ac;
+  --ss-gold: #ffc754;
+  --ss-red: #fa795d;
+  --ss-ink: #25416d;
+  --ss-paper: white;
+}
+.scene-shelf header,
+.scene-shelf header div,
+.ss-list button {
+  display: flex;
+  align-items: center;
+}
+.scene-shelf header {
+  gap: 13px;
+  font-size: 13px;
+  margin: 3px 0 11px;
+}
+.scene-shelf header > strong {
+  font-weight: 620;
+  color: #344260;
+  font-size: 14px;
+}
+.scene-shelf header > button {
+  gap: 5px;
+  color: #3764cc;
+  font-size: 12px;
+  padding: 3px 0;
+}
+.scene-shelf header > button:hover {
+  color: #103eb0;
+}
+.scene-shelf header div {
+  margin-left: auto;
+  gap: 3px;
+}
+.scene-shelf header div button {
+  font-size: 12px;
+  color: #64748e;
+  gap: 6px;
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+.scene-shelf header div button[aria-pressed='true'] {
+  color: #1e3861;
+  background: white;
+  box-shadow:
+    0 1px 4px #15345612,
+    0 0 0 1px #dae2f0;
+}
+.scene-shelf header div button:hover {
+  background: #eaf0fc;
+}
+.ss-chip {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid #244f791f;
+}
+.ss-chip-studio {
+  background: linear-gradient(135deg, #91b7ff 50%, #ebf5ff 50%);
+}
+.ss-chip-sketch {
+  background: linear-gradient(135deg, #fae8bc 50%, #96b6a4 50%);
+}
+.ss-chip-night {
+  background: linear-gradient(135deg, #142848 50%, #4d639c 50%);
+}
+.ss-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+.ss-list button {
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+}
+.ss-list button > span {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 1.84;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #fbfdff, #e4edff);
+  border: 1px solid #dce4f2;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px #22497805;
+}
+.ss-list button:nth-child(2) > span {
+  background: linear-gradient(145deg, #f6fffc, #e1f5f2);
+}
+.ss-list button:nth-child(3) > span {
+  background: linear-gradient(145deg, #fff9f8, #ffede7);
+}
+.ss-list button:nth-child(4) > span {
+  background: linear-gradient(145deg, #fffdf8, #fff3d6);
+}
+.ss-list button:nth-child(5) > span {
+  background: linear-gradient(145deg, #f9f8ff, #eeebff);
+}
+.ss-list button > span > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  filter: drop-shadow(0 2px 2px #0e284113);
+}
+.ss-list button strong {
+  font-size: 13px;
+  color: #455471;
+  font-weight: 540;
+}
+.ss-list button:hover > span {
+  border-color: #9bb3ef;
+}
+.ss-list button[aria-pressed='true'] > span {
+  border-color: #416eff;
+  box-shadow:
+    0 0 0 2px #3974ff16,
+    inset 0 0 0 2px white;
+}
+.ss-list button[aria-pressed='true'] strong {
+  color: #204ecb;
+  font-weight: 620;
+}
+.ss-list i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 6px;
+  top: 6px;
+  background: #2d5df4;
+  color: white;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+}
+.ss-theme-sketch {
+  --ss-blue: #507d9f;
+  --ss-gold: #edc76e;
+  --ss-green: #a3c8ad;
+  --ss-red: #df8c66;
+  --ss-ink: #364865;
+  --ss-paper: #fffaf0;
+}
+.ss-theme-sketch .ss-list button > span {
+  background: #fff8e9;
+}
+.ss-theme-sketch .ss-list button > span > svg {
+  stroke: #3c4657;
+  stroke-width: 1.3;
+  transform: rotate(-3deg);
+  filter: none;
+}
+.ss-theme-night {
+  --ss-blue: #5d8afa;
+  --ss-gold: #ffcf86;
+  --ss-green: #36c3ba;
+  --ss-red: #ff9780;
+  --ss-paper: #263b62;
+  --ss-ink: #a9cfff;
+}
+.ss-theme-night .ss-list button > span {
+  background: radial-gradient(ellipse at 55% 50%, #1e3963, #101d36);
+}
+.ss-theme-night .ss-interview g path[stroke],
+.ss-theme-night .ss-interview g g {
+  stroke: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ss-list button > span,
+  .ss-list button > span > svg {
+    transition:
+      transform 0.26s ease,
+      border-color 0.2s;
+  }
+  .ss-list button:hover > span > svg {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+@media (max-width: 700px) {
+  .ss-list {
+    gap: 7px;
+  }
+  .ss-list button > span {
+    border-radius: 10px;
+    aspect-ratio: 1.22;
+  }
+  .ss-list button strong {
+    font-size: 11px;
+  }
+  .ss-list i {
+    width: 12px;
+    height: 12px;
+    top: 2px;
+    right: 2px;
+  }
+  .ss-list i svg {
+    width: 9px;
+  }
+  .scene-shelf header {
+    gap: 8px;
+  }
+  .scene-shelf header div button {
+    padding: 6px 5px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .ss-chip {
+    width: 12px;
+    height: 12px;
+  }
+  .scene-shelf header > strong {
+    font-size: 12px;
+  }
+  .scene-shelf header > button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px) {
+  .scene-shelf header > strong {
+    display: none;
+  }
+  .ss-list {
+    gap: 5px;
+  }
+  .ss-list button strong {
+    font-size: 10px;
+  }
+}

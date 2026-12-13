@@ -1,0 +1,187 @@
+.studio .transcript-correction {
+  border-radius: 12px;
+  padding: 10px;
+  background: #f2f6ff;
+}
+.transcript-correction header,
+.transcript-correction .rename-all,
+.studio .review-notice {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #43577c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.transcript-correction header,
+.studio .review-notice {
+  justify-content: space-between;
+}
+.transcript-correction .rename-all input {
+  accent-color: #345eff;
+}
+.transcript-correction > input,
+.transcript-correction > textarea {
+  width: 100%;
+  line-height: 1.55;
+}
+.transcript-correction .split-record {
+  justify-content: flex-start;
+  gap: 5px;
+  font-size: 13px;
+  color: #345bcb;
+}
+.transcript-correction [role='alert'] {
+  display: block;
+  color: #943613;
+}
+.studio .review-notice {
+  margin: 8px 15px 0;
+  padding: 7px 10px;
+  background: #fff5e2;
+  color: #795218;
+  border-radius: 9px;
+}
+.studio .review-notice button {
+  font-weight: 600;
+  white-space: nowrap;
+  color: inherit;
+}
+.studio .record-item:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.studio .record-scroll:has(.review-tools) {
+  padding-top: 0;
+  margin-top: 9px;
+  scroll-padding-top: 75px;
+}
+.studio .review-tools {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding: 4px 0 7px;
+  border-bottom: 1px solid #e6eaf2;
+  z-index: 1;
+}
+.review-filters,
+.review-filters label,
+.review-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.review-filters label,
+.review-filters select,
+.review-filters > button {
+  padding: 0 7px;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  height: 32px;
+  min-width: 0;
+  background: #f8faff;
+  color: #425473;
+  font: inherit;
+}
+.review-filters label {
+  flex: 1;
+}
+.review-filters label:focus-within {
+  border-color: #4169e1;
+  box-shadow: 0 0 0 2px #4169e115;
+}
+.review-filters input {
+  border: none;
+  color: #263046;
+  outline: 0;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  background: transparent;
+}
+.review-filters label svg {
+  flex: none;
+}
+.review-filters select {
+  max-width: 32%;
+  text-overflow: ellipsis;
+}
+.review-filters > button {
+  white-space: nowrap;
+  background: #fff9ee;
+  color: #87511d;
+  border-color: #f7e3be;
+}
+.review-nav {
+  color: #475b7a;
+  margin-top: 4px;
+}
+.review-nav button {
+  min-height: 25px;
+  min-width: 25px;
+  padding: 2px;
+  border-radius: 6px;
+  color: #345bcb;
+}
+.review-nav button:hover {
+  background: #f2f6ff;
+}
+.review-nav span {
+  margin-right: auto;
+}
+.studio .review-tools ~ .record-item > span:first-child {
+  justify-content: flex-start;
+  gap: 7px;
+}
+.studio .review-tools ~ .record-item svg {
+  margin-left: auto;
+}
+.studio .review-tools ~ .record-item small {
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.studio .record-item[aria-current='true'] {
+  background: #eef3ff;
+  box-shadow: inset 3px 0 #345bcb;
+}
+.studio .record-item mark {
+  color: #4d3510;
+  background: #ffeba7;
+  border-radius: 2px;
+}
+.studio .record-item[aria-current='true'] mark {
+  background: #ffd571;
+}
+.studio .record-item > .check-speaker {
+  color: #91520e;
+}
+.studio .review-filters button[aria-pressed='true'] {
+  color: #fff;
+  background: #8e4d0b;
+  border-color: #8e4d0b;
+}
+.studio .record-scroll > .review-notice {
+  margin: 0 0 8px;
+}
+.studio .review-tools ~ .record-item:disabled {
+  cursor: wait;
+}
+.studio .review-tools ~ .record-item:focus-visible {
+  outline: 2px solid #345bcb;
+  outline-offset: -2px;
+}
+.studio .record-scroll:has(.review-nav) ~ .studio-form:has(textarea:placeholder-shown):not(:focus-within) {
+  padding-block: 8px;
+}
+.studio .record-scroll:has(.review-nav) ~ .studio-form:not(:focus-within) textarea:placeholder-shown {
+  min-height: 35px;
+  height: 35px;
+  line-height: 20px;
+  padding-block: 6px;
+  resize: none;
+}
+.studio .record-scroll:has(.review-nav) ~ .studio-form:not(:focus-within) textarea:placeholder-shown + .cta {
+  display: none;
+}

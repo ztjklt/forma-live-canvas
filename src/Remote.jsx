@@ -1,19 +1,26 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect, useCallback } from 'react'
 import QRCode from 'qrcode'
 import { X, Smartphone } from 'lucide-react'
 export function useRemote({ nodes, focus, title, demo, playing, command }) {
   const sock = useRef(null),
     handler = useRef(command),
-    view = useRef(null)
+    view = useRef(null),
+    presenter = useRef(null)
   const [info, set] = useState({})
   handler.current = command
+  const display = () => presenter.current?.message || view.current
+  const bindPresenter = useCallback((data, action) => {
+    const previous = display()
+    presenter.current = data ? { message: JSON.stringify({ type: 'view', ...data }), action } : null
+    if (previous !== display() && sock.current?.readyState === 1) sock.current.send(display())
+  }, [])
   useEffect(() => {
     const items = nodes
       .filter((n) => n.kind === 'branch')
       .flatMap((hub) => [hub, ...nodes.filter((n) => n.group === hub.id && n.id !== hub.id)])
-      .map((n) => ({ id: n.id, label: n.label, branch: n.kind === 'branch' }))
+      .map((n) => ({ id: n.id, label: n.headline || n.label, branch: n.kind === 'branch' }))
     view.current = JSON.stringify({ type: 'view', title, focus, items, playing, demo })
-    if (sock.current?.readyState === 1) sock.current.send(view.current)
+    if (!presenter.current && sock.current?.readyState === 1) sock.current.send(view.current)
   }, [nodes, focus, title, playing, demo])
   function stop() {
     const old = sock.current
@@ -24,10 +31,10 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
   useEffect(() => () => sock.current?.close(), [])
   function start() {
     stop()
-    const socket = new WebSocket('ws://' + location.host + '/api/forma/remote')
+    const socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/forma/remote')
     sock.current = socket
     set({ starting: true })
-    socket.onopen = () => socket.send(view.current)
+    socket.onopen = () => socket.send(display())
     socket.onmessage = async ({ data }) => {
       if (sock.current !== socket) return
       const msg = JSON.parse(data)
@@ -37,7 +44,10 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
         if (sock.current === socket) set((v) => ({ ...v, link: msg.link, qr, starting: false }))
       }
       if ('connected' in msg) set((v) => ({ ...v, connected: msg.connected }))
-      if (msg.command) handler.current(msg)
+      if (msg.command) {
+        if (presenter.current) presenter.current.action(msg)
+        else if (!msg.revision) handler.current(msg)
+      }
     }
     socket.onclose = () => {
       if (sock.current === socket) set((v) => ({ error: v.error || '连接已结束，可重新启用遥控' }))
@@ -82,9 +92,7 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
         ) : (
           <>
             <Smartphone size={42} color="#345eff" />
-            <p>
-              启用后，手机可切换话题、聚焦要点和控制示例播放。仅发送画布上的标题与要点，不发送录音、逐字稿或密钥。
-            </p>
+            <p>手机可聚焦导图。打开工作台后，手机可按编号和类型选画面、确认上屏。请只让讲者本人配对。</p>
             <p>请在可信局域网使用。临时配对链接支持一部手机，采用局域网 HTTP 连接。</p>
             {info.error && <p className="error">{info.error}</p>}
             <div className="cta">
@@ -97,5 +105,5 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
       </section>
     </div>
   )
-  return { dialog, active: !!info.link, connected: info.connected, stop }
+  return { dialog, bindPresenter, active: !!info.link, connected: info.connected, stop }
 }

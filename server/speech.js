@@ -1,21 +1,33 @@
 import { WebSocket } from 'ws'
 import { createWorker } from './local.js'
+import { audioWindow, chooseTranscript } from './secondPass.js'
+import { listening } from './listening.js'
+import { connectFun } from './funAsr.js'
 import { recognize } from './providers.js'
 
 // Each frame is 100 ms of 24 kHz mono PCM16. Keep a little pre-roll for plosives.
-export function segmenter(push, commit, pause = 6) {
+// A solo file can use longer phrases than the interactive mic. Keep
+// speaker-aware audio in short windows, so voice changes remain detectable.
+export function phraseWindow(provider, live) {
+  if (provider === 'whisper' && !live) return [15, 230]
+  return [provider === 'whisper' || provider === 'whisper-speakers' ? 4 : 6, 125]
+}
+export function segmenter(push, commit, pause = 6, maxFrames = 125) {
   let leading = [],
     spoken = 0,
     quiet = 0,
     elapsed = 0,
     start = 0
   function finish() {
-    if (spoken) commit(start)
+    if (spoken) commit(start, elapsed / 10)
     spoken = quiet = 0
     leading = []
   }
   return {
     finish,
+    get speaking() {
+      return spoken > 0
+    },
     frame(buf) {
       const at = elapsed++ / 10
       let power = 0
@@ -32,7 +44,7 @@ export function segmenter(push, commit, pause = 6) {
       push(buf)
       spoken++
       quiet = voice ? 0 : quiet + 1
-      if (quiet >= pause || spoken >= 125) finish()
+      if (quiet >= pause || spoken >= maxFrames) finish()
     },
   }
 }
@@ -40,7 +52,7 @@ export function segmenter(push, commit, pause = 6) {
 export function transcriptionSettings(hints) {
   const keywords = hints
     .replace(/[<>]/g, ' ')
-    .split(/[,，、；;\n]/)
+    .split(/[,，、；;\r\n]/)
     .map((s) => s.trim())
     .filter(Boolean)
     .slice(0, 20)
@@ -53,8 +65,13 @@ export function transcriptionSettings(hints) {
   }
 }
 
-export function connectSpeech(client, env, provider, hints, Remote = WebSocket) {
-  let local
+export function connectSpeech(client, env, provider, hints, Remote = WebSocket, options = {}) {
+  let local,
+    second,
+    dash,
+    dashDrained = provider !== 'aliyun',
+    jobs = 0,
+    clock = 0
   const offline = provider === 'whisper' || provider === 'whisper-speakers'
   let upstream,
     frames = [],
@@ -77,28 +94,87 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket) 
     send({ ready: true })
   }
   const end = () => {
-    if (finishing && pending === 0 && !done) {
+    if (finishing && pending === 0 && !jobs && dashDrained && !done) {
       done = true
       send({ end: true })
       client.close()
     }
   }
-  const result = (text, id, speaker, at) => {
-    send({ final: text.trim(), id, speaker, at })
+  const result = (text, id, speaker, at, details) => {
+    send({ final: text.trim(), id, speaker, at, ...details })
     pending--
     end()
   }
   const tell = (data) => upstream?.readyState === WebSocket.OPEN && upstream.send(JSON.stringify(data))
   const waiting = [],
+    starts = [],
     results = new Map()
+  let byteCount = 0
+  const durations = []
   const flush = () => {
     while (waiting.length && results.has(waiting[0])) {
       const id = waiting.shift()
-      result(results.get(id), id)
+      const event = results.get(id)
+      env.meter?.add({
+        provider: 'openai',
+        model: transcriptionSettings(hints).model,
+        usage: event.usage,
+        seconds: durations.shift(),
+      })
+      result(event.transcript || '', id, undefined, starts.shift())
       results.delete(id)
     }
   }
-  if (provider === 'openai') {
+  const worker = options.worker || createWorker
+  const twoPass = options.preview && options.review
+  const audio = twoPass && provider === 'aliyun' ? audioWindow() : null
+  const geminiDraft = twoPass && provider === 'gemini'
+  if (provider === 'aliyun') {
+    try {
+      dash = connectFun(
+        env,
+        hints,
+        {
+          send,
+          ready,
+          fail,
+          sentence(item, start, stop) {
+            if (!audio) return send(item)
+            const pcm = !disabled && item.final && audio.slice(start, stop)
+            if (item.final) send({ partial: item.final, id: item.id, replace: true, checking: !!pcm })
+            // Queue even fallbacks so a later sentence cannot overtake a slow decode.
+            jobs++
+            reviewQueue = reviewQueue
+              .then(async () => {
+                if (done) return
+                if (pcm && !disabled) {
+                  try {
+                    const { text } = await timedReview(pcm)
+                    const final = chooseTranscript(item.final, text?.trim(), hints)
+                    if (final !== item.final) item = { ...item, heard: item.final, final }
+                  } catch {
+                    disableReview()
+                  }
+                }
+                if (!done) send(item)
+              })
+              .finally(() => {
+                jobs--
+                end()
+              })
+          },
+          finish() {
+            dashDrained = true
+            if (!finishing) fail('百炼转写已结束，请重新开始收音')
+            else end()
+          },
+        },
+        Remote,
+      )
+    } catch {
+      return fail('请确认百炼工作空间和密钥')
+    }
+  } else if (provider === 'openai') {
     upstream = new Remote('wss://api.openai.com/v1/realtime?intent=transcription', {
       headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY },
     })
@@ -132,7 +208,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket) 
       if (e.type === 'conversation.item.input_audio_transcription.delta')
         send({ partial: e.delta, id: e.item_id })
       if (e.type === 'conversation.item.input_audio_transcription.completed') {
-        results.set(e.item_id, e.transcript || '')
+        results.set(e.item_id, e)
         flush()
       }
       if (e.type === 'error' || e.type?.endsWith('.failed'))
@@ -141,39 +217,124 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket) 
     upstream.on('error', () => fail('无法连接 OpenAI 转写服务'))
     upstream.on('close', () => fail('实时转写连接已断开'))
   } else if (offline) {
-    local = createWorker(hints, provider === 'whisper-speakers', ready, fail)
+    local = worker(hints, provider === 'whisper-speakers', ready, fail)
   } else ready()
+  let reviewQueue = Promise.resolve()
+  // Cloud providers return immediately. Optional re-listening stays on this Mac.
+  let disabled = false
+  function disableReview() {
+    if (disabled || done) return
+    disabled = true
+    send({ warning: '本机辅助听写暂不可用，云端转写仍在继续' })
+  }
+  if (options.review && !offline) second = worker(hints, false, () => {}, disableReview)
+  async function timedReview(pcm) {
+    let timer
+    try {
+      return await Promise.race([
+        second.run(pcm, 'review'),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            reject(Error('review timeout'))
+            second.stop()
+          }, 8000)
+        }),
+      ])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  const extra = listening({
+    run: (pcm, mode) => (audio ? timedReview(pcm) : (local || second).run(pcm, mode)),
+    send,
+    active: () => !done && !disabled,
+    preview: (offline && options.preview) || geminiDraft,
+    review: options.review,
+    enqueue: (fn) => {
+      if (done || disabled) return
+      jobs++
+      const next = (offline ? queue : reviewQueue)
+        .then(fn)
+        .catch(disableReview)
+        .finally(() => {
+          jobs--
+          end()
+        })
+      if (offline) queue = next
+      else reviewQueue = next
+    },
+  })
   const input = segmenter(
     (buf) => {
-      if (upstream) tell({ type: 'input_audio_buffer.append', audio: buf.toString('base64') })
-      else frames.push(buf)
+      if (upstream) {
+        tell({ type: 'input_audio_buffer.append', audio: buf.toString('base64') })
+        byteCount += buf.length
+      }
+      if (offline || (!upstream && !dash) || options.review) frames.push(buf)
+      extra.frame(buf)
     },
-    (at) => {
-      if (++pending > 8) return fail('转写积压，请检查网络后重试')
-      if (upstream) tell({ type: 'input_audio_buffer.commit' })
-      else {
-        const pcm = Buffer.concat(frames)
-        frames = []
+    (at, to) => {
+      const pcm = Buffer.concat(frames)
+      frames = []
+      if (!dash && ++pending > 8) return fail('转写积压，请检查网络后重试')
+      if (upstream) {
+        starts.push(at)
+        durations.push(byteCount / 48000)
+        byteCount = 0
+        tell({ type: 'input_audio_buffer.commit' })
+      } else if (!dash) {
         queue = queue
           .then(async () => {
             if (done) return
             if (local) {
-              const { text, speaker } = await local.run(pcm)
-              result(text, undefined, speaker, at)
-            } else result(await recognize(env, pcm, hints))
+              const { text, speaker, speakerReview, uncertainText, heard } = await local.run(pcm)
+              if (uncertainText)
+                send({
+                  review: uncertainText,
+                  captionCheck: true,
+                  at,
+                  to,
+                  warning: '发现疑似无关字幕，已单独保留在「长段复听」，未送入画布。',
+                })
+              const details = {
+                ...(provider === 'whisper-speakers' ? { to, speakerReview } : {}),
+                ...(heard ? { heard } : {}),
+              }
+              result(
+                text,
+                localId,
+                speaker,
+                at,
+                options.preview ? { ...details, ack: Math.round(to * 10) } : details,
+              )
+            } else result(await (options.recognize || recognize)(env, pcm, hints), localId, undefined, at)
           })
           .catch(() => fail(local ? '本机听写失败，请重试' : 'Gemini 听写失败，请检查网络、模型权限和余额'))
       }
+      const localId = extra.commit(pcm, at, to)
     },
-    offline ? 4 : 6,
+    ...(geminiDraft ? [10, 230] : phraseWindow(provider, options.preview)),
   )
   client.on('message', (buf, binary) => {
     if (done || finishing) return
-    if (binary && buf.length === 4800) input.frame(buf)
-    else if (local && !binary && buf.toString() === 'pace') queue.then(() => send({ more: true }))
+    if (binary && buf.length === 4800) {
+      audio?.push(buf)
+      dash?.frame(buf)
+      if (!dash || options.review) input.frame(buf)
+      clock++
+      if ((options.preview || options.review) && clock % 10 === 0) {
+        // Silence can be discarded only after every prior final. Keep pre-roll.
+        const ack = offline && options.preview && !pending && !input.speaking ? clock - 3 : undefined
+        send({ elapsed: clock / 10, ack })
+      }
+      if (clock % 10 === 0 && !input.speaking) extra.tick(clock / 10)
+    } else if (local && !binary && buf.toString() === 'pace') queue.then(() => send({ more: true }))
     else if (!binary && buf.toString() === 'stop') {
+      if (options.preview || options.review) send({ elapsed: clock / 10 })
       input.finish()
+      extra.finish()
       finishing = true
+      dash?.finish()
       end()
       clearTimeout(timeout)
       if (!done) timeout = setTimeout(() => fail('等待最后一句转写超时'), 40000)
@@ -184,6 +345,8 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket) 
     clearTimeout(timeout)
     done = true
     local?.stop()
+    second?.stop()
+    dash?.close()
     upstream?.close()
   })
 }

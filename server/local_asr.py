@@ -1,6 +1,7 @@
 """One session per child process. PCM and speaker embeddings remain in memory."""
 import base64
 import json
+import re
 import sys
 import os
 import platform
@@ -15,7 +16,7 @@ class Speakers:
             model=path, num_threads=2, debug=False, provider='cpu'))
         self.centers = []
 
-    def match(self, audio):
+    def embedding(self, audio):
         if len(audio) < 16000:
             return None
         stream = self.encoder.create_stream()
@@ -24,21 +25,59 @@ class Speakers:
         if not self.encoder.is_ready(stream):
             return None
         vector = np.array(self.encoder.compute(stream))
-        vector /= max(1e-9, np.linalg.norm(vector))
+        norm = np.linalg.norm(vector)
+        return vector / norm if np.isfinite(norm) and norm > 1e-9 else None
+
+    def different_ends(self, audio):
+        # Compare two disjoint 2.4s windows only on longer turns, and require
+        # at least 1.2s above the segmenter's energy floor in each. This is a
+        # review hint, not a boundary estimate or separation of overlapping voices.
+        if len(audio) < 5 * 16000:
+            return False
+        windows = (audio[:38400], audio[-38400:])
+        for part in windows:
+            power = np.mean(part.reshape(-1, 1600) ** 2, axis=1)
+            if np.count_nonzero(power > (280 / 32768) ** 2) < 12:
+                return False
+        first, last = (self.embedding(part) for part in windows)
+        return first is not None and last is not None and np.dot(first, last) < .25
+
+    def match(self, audio):
+        # VAD adds up to 300 ms of pre-roll and 400 ms of trailing
+        # silence. A brief "对" can otherwise look long enough to enroll.
+        frames = len(audio) // 1600
+        if frames < 10:
+            return None, 'short'
+        power = np.mean(audio[:frames * 1600].reshape(-1, 1600) ** 2, axis=1)
+        if np.count_nonzero(power > (280 / 32768) ** 2) < 6:
+            return None, 'short'
+        # Optional speaker analysis must not discard a successful transcript
+        # if a short-window embedding cannot be computed.
+        try:
+            vector = self.embedding(audio)
+            changed = vector is not None and self.different_ends(audio)
+        except (RuntimeError, ValueError):
+            return None, 'uncertain'
+        if vector is None:
+            return None, 'short' if len(audio) < 16000 else 'uncertain'
+        # Keep the existing enrollment and identity thresholds. A suspected
+        # switch deserves a manual check before either voice is enrolled.
+        if changed:
+            return None, 'change'
         if not self.centers:
             self.centers.append(vector)
-            return 1
+            return 1, None
         scores = np.dot(self.centers, vector)
         k = int(scores.argmax())
         if scores[k] < .38:
             if len(self.centers) >= 6 or len(audio) < 24000:
-                return None
+                return None, 'short' if len(audio) < 24000 else 'uncertain'
             self.centers.append(vector)
-            return len(self.centers)
+            return len(self.centers), None
         if scores[k] >= .52:
             mean = .8 * self.centers[k] + .2 * vector
             self.centers[k] = mean / max(1e-9, np.linalg.norm(mean))
-        return k + 1
+        return k + 1, 'uncertain' if scores[k] < .52 else None
 
 # 24 kHz -> 16 kHz, low pass before decimation.
 taps = np.arange(-48, 49)
@@ -54,6 +93,29 @@ def convert(raw):
 def send(data):
     print(json.dumps(data, ensure_ascii=False), flush=True)
 
+# Some interludes decode to stock subtitle credits. Check a whole-line
+# signature only. Preserve the original as a draft if the retry disagrees.
+def suspect_caption(text):
+    letters = re.sub(r'[\W_]+', '', text)
+    return bool(re.fullmatch(
+        r'(?:请不吝点赞订阅(?:转发)?(?:(?:打赏支持)?明镜与点点?栏目)?|'
+        r'(?:中文|文)?字幕志愿者(?:[一-龥]{2,5})?|字幕由Amaraorg社区提供|优优独播剧场YoYoTelevisionSeriesExclusive)+',
+        letters, flags=re.I))
+
+def recheck(engine, audio, simplify, original):
+    if not suspect_caption(original):
+        return original, None
+    try:
+        region, _ = engine.transcribe(audio, language='zh', beam_size=1, temperature=0,
+            condition_on_previous_text=False, without_timestamps=False, no_speech_threshold=.45,
+            repetition_penalty=1.12)
+        recovered = simplify.convert(''.join(s.text for s in region if s.avg_logprob > -1)).strip()
+        if recovered and not suspect_caption(recovered):
+            return '', recovered
+    except (RuntimeError, ValueError):
+        pass
+    return '', original
+
 if __name__ == '__main__':
     is_mps = os.environ.get('FORMA_ASR_DEVICE','mps' if platform.system()=='Darwin' and platform.machine()=='arm64' else 'cpu') == 'mps'
     engine = WhisperModel(sys.argv[1], device='mps' if is_mps else 'cpu', cpu_threads=6,
@@ -67,10 +129,22 @@ if __name__ == '__main__':
         if len(audio) < 6400:
             send({'text':''})
             continue
-        region, _ = engine.transcribe(audio, language='zh', beam_size=3, temperature=0,
-            initial_prompt='以下是普通话访谈，使用简体中文。'+request['hints'],
+        mode = request.get('mode', 'final')
+        region, _ = engine.transcribe(audio, language='zh', beam_size=1 if mode=='draft' else 3, temperature=0,
+            initial_prompt='以下是普通话访谈，使用简体中文。'+('' if mode=='draft' else request['hints']),
             condition_on_previous_text=False, without_timestamps=True, no_speech_threshold=.55,
             repetition_penalty=1.05)
         text = simplify.convert(''.join(s.text for s in region if s.avg_logprob > -1.25)).strip()
-        person = speakers.match(audio) if text and speakers else None
-        send({'text':text,'speaker':person})
+        tentative = None
+        if mode == 'final':
+            text, tentative = recheck(engine, audio, simplify, text)
+        elif suspect_caption(text):
+            text = ''
+        message = {'text': text, 'speaker': None}
+        if tentative:
+            message['uncertainText'] = tentative
+        if mode == 'final' and text and speakers:
+            message['speaker'], reason = speakers.match(audio)
+            if reason:
+                message['speakerReview'] = reason
+        send(message)

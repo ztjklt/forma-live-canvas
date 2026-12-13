@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "花屿",
+  "colors": {
+    "page": "#f5f1ff",
+    "surface": "#fffcff",
+    "ink": "#302043",
+    "primary": "#7040b0",
+    "secondary": "#aa366c",
+    "accent": "#ef995e",
+    "extra": "#52b9ad"
+  },
+  "motion": {
+    "enter": "rise",
+    "hover": "lift",
+    "wire": "trace",
+    "duration": 510,
+    "camera": 760
+  },
+  "layout": "editorial",
+  "type": "sans",
+  "texture": "halo",
+  "line": "curve",
+  "art": "gouache",
+  "radius": 24
+}

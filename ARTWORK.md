@@ -1,6 +1,14 @@
 # Forma 示例素材
 
-两张插图均用内置图像生成工具制作，未调用备用 CLI。图像模型没有绘制界面文字、图表或连线，界面由 React、CSS 和 SVG 渲染。以下保留两次生成时的完整提示词。
+## 《河岸的周末》和本地素材库
+
+[插画库](./src/art.js)使用原创 SVG 构图，包含城市、骑行、人工智能、协作、创作、隐私、学习与环境八个主题。清透和夜幕使用彩色版，手绘使用对应钢笔淡彩版。手绘边框和连线在 [Sketch.jsx](./src/Sketch.jsx) 以节点标识和坐标确定笔迹。[情绪贴纸](./src/Media.jsx)与[庆祝奖杯 GIF](./public/art/celebrate.gif)为原创图形。折线、环形和条形图由 [Series.jsx](./src/Series.jsx) 根据提纲绘制。
+
+手绘中文使用 [霞鹜文楷 Medium](https://github.com/lxgw/LxgwWenKai) 的网页子集，见 [SIL OFL 1.1](./src/fonts/OFL.txt)。未覆盖的字会回退至系统字体。图标来自 [Lucide](https://lucide.dev/license)。自选图片和原访谈的两张图在各风格下保留原图。
+
+## 《AI 与创造力》
+
+原访谈的两张插图均用内置图像生成工具制作，未调用备用 CLI。图像模型没有绘制界面文字、图表或连线，界面由 React、CSS 和 SVG 渲染。以下保留两次生成时的完整提示词。
 
 ## 主图
 

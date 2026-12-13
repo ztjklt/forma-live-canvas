@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>织语 · 观众投稿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #edf6ff, #f6f7ff 60%, #fff);
+      color: #172849;
+      font:
+        16px/1.6 -apple-system,
+        'PingFang SC',
+        sans-serif;
+      min-height: 100dvh;
+      padding: 5vh 22px;
+    }
+    main {
+      max-width: 490px;
+      margin: auto;
+    }
+    b {
+      color: #3056ce;
+      font-size: 15px;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: 0.01em;
+      margin: 26px 0 6px;
+    }
+    p,
+    output {
+      display: block;
+      color: #50607d;
+      font-size: 14px;
+    }
+    textarea,
+    button {
+      display: block;
+      width: 100%;
+      border: 0;
+      font: inherit;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    textarea {
+      margin: 25px 0 12px;
+      resize: none;
+      box-shadow:
+        0 5px 22px #12387309,
+        0 0 0 1px #cddbed;
+      outline-color: #3565ef;
+    }
+    button {
+      background: #2855d9;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.52;
+    }
+    output {
+      margin: 18px 0;
+      text-align: center;
+    }
+    section {
+      margin: 20px 0 30px;
+      border-bottom: 1px solid #ccd9ed;
+      padding-bottom: 20px;
+      overflow-wrap: anywhere;
+    }
+    section h2 {
+      font-size: 22px;
+      margin: 10px 0;
+    }
+    section label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px #d6e0f0;
+      margin-bottom: 10px;
+    }
+    section input {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #2855d9;
+    }
+    section label:has(:checked) {
+      box-shadow: 0 0 0 2px #2855d9;
+    }
+    section strong {
+      margin-left: auto;
+      color: #2855d9;
+      flex: none;
+    }
+    section p {
+      margin: 12px 0 0;
+    }
+    #wall {
+      margin: 20px 0;
+      border-bottom: 1px solid #d7e1f1;
+      overflow-wrap: anywhere;
+    }
+    #wall #add {
+      display: inline;
+      margin-left: 6px;
+      padding: 0;
+      min-height: 0;
+      text-decoration: underline;
+      color: #2655c7;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+    #wall:not([hidden]) + h1 {
+      font-size: 22px;
+    }
+    #wall h2 {
+      margin: 0;
+      font-size: 25px;
+    }
+    #total {
+      color: #4965a0;
+      font-size: 15px;
+      margin-left: 8px;
+    }
+    #wall p {
+      margin: 6px 0 14px;
+    }
+    #wall article,
+    #editor {
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: white;
+      box-shadow:
+        0 0 0 1px #dbe3f3,
+        0 4px 20px #28478707;
+      margin-bottom: 12px;
+    }
+    #wall article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+    }
+    #wall article div {
+      grid-column: span 2;
+    }
+    #wall article b {
+      justify-self: start;
+      border-radius: 8px;
+      background: #eef2f8;
+      color: #556781;
+      font-size: 13px;
+      padding: 3px 8px;
+    }
+    #wall [data-group='0'] b {
+      background: #e3edff;
+      color: #2251be;
+    }
+    #wall [data-group='1'] b {
+      background: #dff6ef;
+      color: #196658;
+    }
+    #wall [data-group='2'] b {
+      background: #fff1cc;
+      color: #795b1a;
+    }
+    #wall [data-group='3'] b {
+      background: #eee6ff;
+      color: #66449d;
+    }
+    #wall button {
+      background: none;
+      color: #2855d9;
+      font-size: 14px;
+      width: auto;
+      padding: 8px 2px;
+      min-height: 44px;
+    }
+    #editor {
+      box-shadow: 0 0 0 2px #3964e9;
+    }
+    #editor textarea,
+    #editor select,
+    #editor > div:first-of-type {
+      margin: 10px 0;
+    }
+    #editor select {
+      border: 1px solid #cddbed;
+      background: white;
+      border-radius: 12px;
+      color: inherit;
+      font: inherit;
+      width: 100%;
+      padding: 10px;
+    }
+    #editor [role='alert'] {
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff4d7;
+    }
+    #editor [role='alert'] p {
+      color: #7b5402;
+    }
+    #editor [role='alert'] button {
+      display: inline;
+      margin-right: 10px;
+    }
+    #editor .actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    #editor .actions button {
+      border-radius: 12px;
+      background: #edf2fb;
+      flex: 1;
+    }
+    #editor .actions button:last-child {
+      background: #2855d9;
+      color: white;
+      flex: 2;
+    }
+    #wall-message {
+      color: #254ab6;
+    }
+    [hidden] {
+      display: none;
+    }
+  </style>
+  <main>
+    <b>织语　/　观众投稿</b>
+    <section hidden>
+      <b id="phase"></b>
+      <h2></h2>
+      <div></div>
+      <p role="status"></p>
+    </section>
+    <div id="wall" hidden>
+      <h2>共编便签<span id="total"></span></h2>
+      <p id="intro">大家都能分组，你也能修改自己的文字。</p>
+      <div id="editor" hidden></div>
+      <p id="wall-message" role="status"></p>
+      <div id="cards"></div>
+    </div>
+    <h1>写下你的想法</h1>
+    <p>
+      讲者可选取投稿，公开给本场参与者共编、投票或展示。投稿可能随画布保存在讲者的设备上，请勿填写个人或敏感信息。
+    </p>
+    <form>
+      <textarea
+        maxlength="60"
+        required
+        rows="5"
+        placeholder="写下想法，最多 60 字"
+        aria-label="我的想法"
+      ></textarea
+      ><button disabled>提交给讲者</button>
+    </form>
+    <output>正在连接…</output>
+  </main>
+  <script>
+    const field = document.querySelector('form textarea'),
+      button = document.querySelector('form button'),
+      statusLine = document.querySelector('output'),
+      panel = document.querySelector('section'),
+      cast = document.createElement('button'),
+      choices = panel.querySelector('div'),
+      hint = panel.querySelector('p')
+    // A random tab identity, local to this temporary origin. No user details.
+    const client = (() => {
+      const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+        n.toString(16).padStart(2, '0'),
+      ).join('')
+      try {
+        const id = sessionStorage.getItem('participant') || fresh
+        sessionStorage.setItem('participant', id)
+        return id
+      } catch {
+        return fresh
+      }
+    })()
+    let submitted,
+      sock,
+      round,
+      retries = 0
+    function render(poll) {
+      round = poll
+      panel.hidden = false
+      cast.textContent = '确认投票'
+      hint.before(cast)
+      const voted = Number.isInteger(poll.choice)
+      const locked = !poll.open || voted
+      document.querySelector('#phase').textContent = poll.open
+        ? '现场投票 · 单选'
+        : '投票已结束 · 共 ' + poll.options.reduce((n, o) => n + o.count, 0) + ' 票'
+      panel.querySelector('h2').textContent = poll.label
+      choices.replaceChildren()
+      poll.options.forEach((opt, i) => {
+        const row = document.createElement('label'),
+          radio = document.createElement('input')
+        radio.type = 'radio'
+        radio.name = 'option'
+        radio.value = i
+        radio.checked = poll.choice === i
+        radio.disabled = locked
+        radio.onchange = () => (cast.disabled = sock.readyState !== 1)
+        row.append(radio, document.createTextNode(opt.label))
+        if (!poll.open) {
+          const tally = document.createElement('strong')
+          tally.textContent = opt.count + ' 票'
+          row.append(tally)
+        }
+        choices.append(row)
+      })
+      cast.hidden = locked
+      cast.disabled = true
+      hint.textContent = !poll.open
+        ? '本轮结果已揭晓'
+        : voted
+          ? '已投票，等待讲者揭晓结果。'
+          : '本轮限投一票，确认后无法修改。'
+    }
+    cast.onclick = () => {
+      const checked = choices.querySelector('input:checked')
+      if (!checked || sock.readyState !== 1 || cast.disabled) return
+      cast.disabled = true
+      for (const radio of choices.querySelectorAll('input')) radio.disabled = true
+      hint.textContent = '正在确认…'
+      sock.send(JSON.stringify({ type: 'vote', id: round.id, choice: Number(checked.value) }))
+    }
+    const board = document.getElementById('wall'),
+      cards = document.getElementById('cards'),
+      editor = document.getElementById('editor'),
+      message = document.getElementById('wall-message')
+    function tag(name, text, action) {
+      const node = document.createElement(name)
+      node.textContent = text
+      if (action) node.onclick = action
+      return node
+    }
+    // A fragment link would replace this room's invitation and break reconnects.
+    const add = tag('button', '追加想法', () => {
+      field.focus()
+      field.scrollIntoView({ block: 'center' })
+    })
+    add.id = 'add'
+    let wall, edit
+    function startEdit(card) {
+      const text = tag(card.mine ? 'textarea' : 'div', card.text)
+      if (card.mine) {
+        text.setAttribute('aria-label', '我的便签')
+        text.maxLength = 60
+        text.rows = 3
+      }
+      const group = tag('select', '')
+      group.setAttribute('aria-label', '便签分组')
+      for (const name of ['', ...wall.groups]) group.add(new Option(name || '未分类', name))
+      group.value = card.group
+      const save = tag('button', '同步给大家', () => {
+        if (sock.readyState !== 1 || save.disabled) return
+        if (card.mine && !text.value.trim()) {
+          text.focus()
+          message.textContent = '请输入 1 至 60 字'
+          return
+        }
+        edit.pending = true
+        save.disabled = cancel.disabled = true
+        message.textContent = '正在同步…'
+        sock.send(
+          JSON.stringify({
+            type: 'patchWall',
+            wall: wall.id,
+            id: card.id,
+            rev: edit.rev,
+            group: group.value,
+            ...(card.mine && text.value.trim() !== edit.original ? { text: text.value.trim() } : {}),
+          }),
+        )
+      })
+      const cancel = tag('button', '取消', () => {
+        edit = null
+        message.textContent = ''
+        drawCards()
+      })
+      const warning = tag('div', '')
+      warning.setAttribute('role', 'alert')
+      const actions = tag('div', '')
+      actions.className = 'actions'
+      actions.append(cancel, save)
+      editor.replaceChildren(tag('b', card.mine ? '编辑我的便签' : '调整分组'), text, group, warning, actions)
+      edit = {
+        id: card.id,
+        rev: card.rev,
+        original: card.text,
+        oldGroup: card.group,
+        text,
+        group,
+        warning,
+        cancel,
+        save,
+      }
+      message.textContent = ''
+      drawCards()
+      editor.scrollIntoView({ block: 'nearest' })
+      const control = card.mine ? text : group
+      control.focus({ preventScroll: true })
+    }
+    function checkRevision(card) {
+      const { text, group, warning, save, cancel } = edit
+      const changed = card.rev !== edit.rev
+      save.disabled = changed || !!edit.pending
+      cancel.disabled = !!edit.pending
+      warning.hidden = !changed
+      if (!changed || edit.pending) return
+      const review = tag('button', '核对后保留草稿', () => {
+        // An untouched field follows the latest version, so editing a sentence
+        // doesn't reverse somebody else's grouping when resolving a conflict.
+        if (!card.mine) text.textContent = card.text
+        else if (text.value === edit.original) text.value = card.text
+        if (group.value === edit.oldGroup) group.value = card.group
+        Object.assign(edit, { rev: card.rev, original: card.text, oldGroup: card.group })
+        message.textContent = '请核对文字和分组，再同步给大家'
+        checkRevision(card)
+      })
+      const reload = tag('button', '采用最新版', () => startEdit(card))
+      warning.replaceChildren(
+        tag('p', '有人刚刚更新了这张便签。最新版为「' + (card.group || '未分类') + '」' + card.text),
+        review,
+        reload,
+      )
+    }
+    function drawCards() {
+      const current = wall.items.find((card) => card.id === edit?.id)
+      if (edit && !current) {
+        edit = null
+        message.textContent = '这张便签已被讲者撤下'
+      }
+      editor.hidden = !edit
+      if (edit) checkRevision(current)
+      else editor.replaceChildren()
+      cards.replaceChildren()
+      for (const card of wall.items) {
+        if (card === current) continue
+        const row = tag('article', '')
+        row.dataset.group = wall.groups.indexOf(card.group)
+        const label = card.mine ? '编辑我的便签' : '调整分组'
+        const button = tag('button', label, () => startEdit(card))
+        button.setAttribute('aria-label', label + ' · ' + card.text)
+        button.disabled = !!edit
+        row.append(tag('b', card.group || '未分类'), button, tag('div', card.text))
+        cards.append(row)
+      }
+      document.getElementById('total').textContent = wall.items.length + ' 张'
+    }
+    function renderWall(result) {
+      if (!result.wall || wall?.id !== result.wall.id || result.wallDone) edit = null
+      wall = result.wall
+      board.hidden = !wall
+      if (!wall) {
+        add.remove()
+        cards.replaceChildren()
+        editor.replaceChildren()
+        statusLine.textContent = result.wallError || '讲者已结束共编，仍可继续投稿。'
+        return
+      }
+      if (!add.isConnected) document.getElementById('intro').append(add)
+      panel.hidden = true
+      if (result.wallError && edit) edit.pending = false
+      message.textContent = result.wallError || (result.wallDone ? '已同步' : '')
+      drawCards()
+    }
+    function connect() {
+      sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.slice(0,-1) + '/submit')
+      sock.onopen = () => sock.send(location.hash.slice(1))
+      sock.onmessage = ({ data }) => {
+        const result = JSON.parse(data)
+        if ('wall' in result) return renderWall(result)
+        if (result.poll) return render(result.poll)
+        if (result.ready) {
+          retries = 0
+          sock.send(JSON.stringify({ type: 'join', client, resume: !!wall }))
+        }
+        if (result.accepted && field.value === submitted) field.value = ''
+        button.disabled = false
+        statusLine.textContent = result.error || (result.ready ? '已连接 · 仅限本场' : '已提交，等待讲者选用')
+      }
+      sock.onclose = (e) => {
+        board.hidden = true
+        if (edit) edit.pending = false
+        button.disabled = cast.disabled = true
+        const retry = e.code !== 4001 && retries < 4
+        statusLine.textContent = retry
+          ? '连接已结束，正在重连…'
+          : '连接已结束，请确认讲者仍在收集并重新扫码。'
+        if (round?.open) hint.textContent = statusLine.textContent
+        if (retry) setTimeout(connect, 900 * 2 ** retries++)
+      }
+    }
+    connect()
+    document.querySelector('form').onsubmit = (e) => {
+      e.preventDefault()
+      if (!field.value.trim() || button.disabled || sock.readyState !== 1) return
+      submitted = field.value
+      button.disabled = true
+      sock.send(JSON.stringify({ type: 'idea', text: field.value.trim() }))
+    }
+  </script>
+</html>

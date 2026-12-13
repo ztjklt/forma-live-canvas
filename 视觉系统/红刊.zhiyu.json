@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "红刊",
+  "colors": {
+    "page": "#fffdf7",
+    "surface": "#f3f1e9",
+    "ink": "#191918",
+    "primary": "#cb281d",
+    "secondary": "#1845ae",
+    "accent": "#efab1c",
+    "extra": "#548e82"
+  },
+  "motion": {
+    "enter": "slide",
+    "hover": "ring",
+    "wire": "still",
+    "duration": 240,
+    "camera": 380
+  },
+  "layout": "poster",
+  "type": "sans",
+  "texture": "plain",
+  "line": "elbow",
+  "art": "graphite",
+  "radius": 0
+}

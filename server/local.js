@@ -1,3 +1,4 @@
+import { glossary, creditLine } from '../src/terms.js'
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -6,8 +7,9 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const python = join(root, '.venv/bin/python')
-const embedding = join(root, '.models/speaker.onnx')
+const speechHome = process.env.ZHIYU_SPEECH_HOME || root
+const python = join(speechHome, '.venv/bin/python')
+const embedding = join(speechHome, '.models/speaker.onnx')
 function modelDir() {
   const cached = join(
     homedir(),
@@ -17,7 +19,7 @@ function modelDir() {
   try {
     dirs = readdirSync(cached).map((id) => join(cached, id))
   } catch {}
-  return [process.env.FORMA_ASR_PATH, join(root, '.models/whisper'), ...dirs].find(
+  return [process.env.FORMA_ASR_PATH, join(speechHome, '.models/whisper'), ...dirs].find(
     (p) => p && ['model.bin', 'tokenizer.json', 'config.json'].every((file) => existsSync(join(p, file))),
   )
 }
@@ -26,6 +28,7 @@ export const localSupport = () => ({
   speakers: existsSync(embedding),
 })
 export function createWorker(hints, groupSpeakers, onReady, onError) {
+  const terms = glossary(hints)
   const child = spawn(
     python,
     [join(root, 'server/local_asr.py'), modelDir(), ...(groupSpeakers ? [embedding] : [])],
@@ -37,6 +40,8 @@ export function createWorker(hints, groupSpeakers, onReady, onError) {
         OMP_NUM_THREADS: '4',
         OPENAI_API_KEY: '',
         GEMINI_API_KEY: '',
+        DEEPSEEK_API_KEY: '',
+        DASHSCOPE_API_KEY: '',
       },
     },
   )
@@ -65,17 +70,22 @@ export function createWorker(hints, groupSpeakers, onReady, onError) {
     }
     if (msg.ready) onReady()
     else if (job) {
-      job.resolve(msg)
+      if (creditLine(msg.text)) {
+        msg.uncertainText = msg.text
+        msg.text = ''
+      }
+      const corrected = terms.correct(msg.text)
+      job.resolve(corrected === msg.text ? msg : { ...msg, text: corrected, heard: msg.text })
       job = null
     }
   })
   return {
     stop,
-    run(pcm) {
+    run(pcm, mode = 'final') {
       return new Promise((resolve, reject) => {
         if (stopped || job) return reject(new Error('worker unavailable'))
         job = { resolve, reject }
-        child.stdin.write(JSON.stringify({ audio: pcm.toString('base64'), hints }) + '\n')
+        child.stdin.write(JSON.stringify({ audio: pcm.toString('base64'), hints: terms.prompt, mode }) + '\n')
       })
     },
   }

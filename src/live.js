@@ -1,4 +1,7 @@
+import { reportSource, reportMarkdown } from './ai.js'
 import { branches, createMap, coverFor } from './model.js'
+import { seriesFor } from './series.js'
+import { symbolFor } from './visuals.js'
 
 // Persistent slot IDs let a speaker keep a branch in focus during a rewrite.
 export function normalizeOutline(raw, limit = 4, maxPoints = 2) {
@@ -85,13 +88,19 @@ export function startsTurn(records, incoming) {
 
 export function metricsFor(points) {
   if (points.length !== 2) return null
+  if (points.some((t) => /约|可能|至少|估计|大概|预计|将近|超过|不足|少于|不|更正|左右|[~～]/.test(t)))
+    return null
   const metrics = points.map((t) =>
     t.match(
       /^([^0-9+-]{1,6}?)\s*(\d{1,6}(?:\.\d{1,2})?|[零一二两三四五六七八九十]{1,3})\s*(分钟|小时|秒|天|%|％|元|万元|美元|人|公里|千米|米|次|个|件)$/u,
     ),
   )
   if (metrics.some((m) => !m || !m[1].trim() || m[1].trim().length > 5 || numeral(m[2]) < 0)) return null
-  if (metrics[0][3] !== metrics[1][3] && !metrics.every((m) => durations[m[3]])) return null
+  if (
+    metrics[0][1].trim() === metrics[1][1].trim() ||
+    (metrics[0][3] !== metrics[1][3] && !metrics.every((m) => durations[m[3]]))
+  )
+    return null
   const values = metrics.map((m) => numeral(m[2]) * (durations[m[3]] || 1))
   const max = Math.max(...values)
   if (!max) return null
@@ -103,13 +112,33 @@ export function metricsFor(points) {
   }))
 }
 
+// A complete, explicitly titled list of observations can go straight to a chart.
+// Never extract a subset of a turn containing corrections, conditions or other comments.
+export function chartTurn(text) {
+  const parts = text.trim().match(/^([\p{Script=Han}]{2,6})[，,:：]\s*(.+)$/su)
+  if (!parts) return null
+  const [, label, list] = parts
+  const points = list
+    .replace(/[。；;]$/u, '')
+    .split(/[，,、；;。\n]+/u)
+    .map((s) => s.trim())
+  if (points.length < 3 || points.some((p) => p.length > 20) || !seriesFor(points, label)) return null
+  return { label, points }
+}
+
 export function liveMap(session, positions = {}) {
   const base = createMap()
   const nodes = [
     {
       ...base[0],
       label: session.title,
-      desc: session.subtitle || '现场记录',
+      desc:
+        session.subtitle ||
+        (session.title === '现场记录'
+          ? session.outline.length
+            ? '讨论全景'
+            : '等待第一段发言'
+          : '现场记录'),
       image: coverFor(session),
       abstract: !coverFor(session),
     },
@@ -119,9 +148,29 @@ export function liveMap(session, positions = {}) {
     const group = branches[i],
       slot = base.find((n) => n.id === group)
     const side = Math.sign(slot.x)
-    nodes.push({ ...slot, label, w: Math.max(151, 62 + label.length * 19), x: side * 276 })
+    const symbol = symbolFor(label, group)
+    const emphasis = Object.hasOwn(session.emphasis || {}, label) ? session.emphasis[label] : undefined
+    // An excerpt placeholder can use the recurring term for display. The
+    // original title stays intact as the key for edits, pictures and sources.
+    const placeholder = /^(片段|原文片段|记录)\s*\d+$/.test(label) || /·\d+$/.test(label)
+    const tier = emphasis?.level
+    const w = tier === 2 ? 206 : tier === 1 ? 190 : Math.max(151, 62 + label.length * 19)
+    nodes.push({
+      ...slot,
+      label,
+      headline: emphasis && placeholder ? emphasis.term : label,
+      symbol,
+      w,
+      h: tier === 2 ? 101 : tier === 1 ? 79 : slot.h,
+      emphasis,
+      x: side * 276,
+    })
     const photo = session.photos?.[label]
-    if (photo)
+    const series = seriesFor(points, label)
+    const metrics =
+      !series && !points.slice(2).some((p) => /\d|[%％]/u.test(p)) ? metricsFor(points.slice(0, 2)) : null
+    const anchor = photo?.anchor && !series && !metrics ? points.indexOf(photo.anchor) : -1
+    const addPicture = () =>
       nodes.push({
         id: group + '-photo',
         group,
@@ -133,58 +182,84 @@ export function liveMap(session, positions = {}) {
         x: side * 515,
         y: slot.y,
       })
-    const metrics = metricsFor(points.slice(0, 2))
-    if (metrics) {
+    if (photo && anchor < 0) addPicture()
+    if (series || metrics) {
       nodes.push({
         id: group + '-0',
         group,
         kind: 'chart',
+        series,
         metrics,
-        label: label.endsWith('对比') ? label : label + '对比',
-        w: 226,
-        h: 150,
+        label: series || label.endsWith('对比') ? label : label + '对比',
+        w: series ? 236 : 226,
+        h: series ? 158 : 150,
         x: side * 515,
         y: slot.y,
       })
     }
     const cite = session.citations?.[label]
     points.forEach((p, k) => {
-      if (metrics && k < 2) return
+      if (series || (metrics && k < 2)) return
       const quote = cite?.point === k
+      const reaction = session.reactions?.[label]
+      const mood = !quote && reaction?.point === k ? reaction.mood : null
       nodes.push({
         id: group + '-' + k,
         group,
         kind: quote ? 'quote' : 'text',
         label: p,
         citation: quote ? cite : null,
-        w: quote ? 236 : 214,
-        h: quote ? 136 : p.length > 10 ? 72 : 54,
+        mood,
+        w: quote || mood ? 236 : 214,
+        h: quote ? 136 : mood ? (p.length > 16 ? 98 : 82) : p.length > 10 ? 72 : 54,
         x: side * 515,
         y: slot.y + (k ? 54 : -54),
       })
+      if (k === anchor) addPicture()
     })
   })
-  for (const b of nodes.filter((n) => n.kind === 'branch')) {
+  const hubs = nodes.filter((n) => n.kind === 'branch')
+  for (const b of hubs) {
     const children = nodes.filter((n) => n.group === b.id && n.id !== b.id)
     const h = children.reduce((h, n) => h + n.h + 22, 0) - 22
     const dir = Math.sign(b.y)
-    b.y = dir * Math.max(Math.abs(b.y), h / 2 + 20)
+    // Center an unpaired column so two opposing arguments sit at eye level.
+    const paired = hubs.some((other) => other !== b && Math.sign(other.x) === Math.sign(b.x))
+    b.y = paired ? dir * Math.max(Math.abs(b.y), h / 2 + 20) : 0
     let y = b.y - h / 2
     for (const n of children) {
       n.y = y + n.h / 2
       y += n.h + 22
     }
   }
+  for (const n of nodes) if (n.group !== 'root') n.symbol = nodes.find((m) => m.id === n.group).symbol
   return nodes.map((n) => ({ ...n, ...positions[n.id] }))
 }
 export function liveMarkdown(session) {
-  const lines = ['# ' + session.title, '', session.subtitle, '']
+  const lines = ['# ' + session.title, '']
+  if (session.subtitle) lines.push(session.subtitle, '')
+  if (session.aiReport) {
+    const { stamp, rows } = reportSource(session)
+    if (stamp === session.aiReport.stamp)
+      lines.push(
+        reportMarkdown(session.aiReport, rows, session.title)
+          .replace(/^# [^\n]+/, '## AI 纪要')
+          .replace(/^## (?!AI 纪要)/gm, '### '),
+        '',
+      )
+  }
   for (const b of session.outline) lines.push('## ' + b.label, '', ...b.points.map((p) => '- ' + p), '')
   if (session.records?.length)
     lines.push(
       '## 输入记录',
       '',
       ...session.records.map((r) => [r.at, r.speaker, r.text].filter(Boolean).join('　') + '\n'),
+    )
+  if (session.reviews?.length)
+    lines.push(
+      '## 本机长段复听稿',
+      '',
+      ...session.reviews.map((r) => r.at + ' – ' + r.to + '　' + r.text + '\n'),
     )
   const sources = [session.coverSource, ...Object.values(session.photos || {})].filter((m) => m?.source)
   if (sources.length)
@@ -200,7 +275,7 @@ export function liveMarkdown(session) {
 export function collect(outline, record) {
   const next = outline.map((b) => ({ ...b, points: [...b.points] }))
   const part = record.text
-    .split(/[，,。！？?!；;\n]/)
+    .split(/[，,。！!；;\n]|(?<=[？?])/u)
     .map((x) => x.trim())
     .filter(Boolean)
     .sort((a, b) => Math.min(20, b.length) - Math.min(20, a.length))[0]

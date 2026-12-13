@@ -8,6 +8,7 @@ import config from '../vite.config.js'
 test('Local HTTP + WebSocket gateway with mock upstream, no real API calls', async (t) => {
   process.env.GEMINI_API_KEY = 'test-only-key'
   process.env.OPENAI_API_KEY = ''
+  process.env.DEEPSEEK_API_KEY = ''
   const opts = config({ mode: 'test' })
   const vite = await createServer({
     ...opts,
@@ -34,6 +35,16 @@ test('Local HTTP + WebSocket gateway with mock upstream, no real API calls', asy
   assert.equal(typeof enabled.whisper, 'boolean')
   assert.equal((await post('status', {}, 'https://example.org')).status, 403)
   assert.equal((await post('outline', { provider: 'openai' })).status, 409)
+  const secret = 'test-only-secret-value'
+  const setting = { provider: 'deepseek', action: 'save', persist: false, secret }
+  assert.equal((await post('credentials', setting, 'https://example.org')).status, 403)
+  assert.equal((await post('minutes', { provider: 'deepseek' })).status, 409)
+  assert.equal((await post('credentials', { ...setting, persist: true })).status, 400)
+  const reply = await (await post('credentials', setting)).json()
+  assert.equal(reply.credentials.deepseek.source, 'memory')
+  assert.equal(JSON.stringify(reply).includes(secret), false)
+  assert.equal((await post('credentials', { action: 'remove', provider: 'deepseek' })).status, 200)
+  assert.equal((await post('minutes', { provider: 'deepseek' })).status, 409)
   let hits = 0
   t.mock.method(globalThis, 'fetch', async (url, opts) => {
     assert.ok(url.startsWith('https://generativelanguage.googleapis.com/'))
@@ -68,4 +79,11 @@ test('Local HTTP + WebSocket gateway with mock upstream, no real API calls', asy
   })
   assert.deepEqual(await result.json(), { outline: [{ label: '主题', points: ['一叶小舟'] }] })
   assert.equal(hits, 2)
+  const stats = await (await post('usage', {})).json()
+  assert.equal(stats.providers.gemini.calls, 2)
+  assert.equal(stats.providers.gemini.missing, 1)
+  assert.equal(stats.providers.gemini.unpriced, 2)
+  assert.equal(stats.providers.openai.calls, 0)
+  assert.doesNotMatch(JSON.stringify(stats), /一叶小舟|test-only/)
+  assert.equal((await post('usage', {}, 'https://example.org')).status, 403)
 })

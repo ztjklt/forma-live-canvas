@@ -1,0 +1,190 @@
+/* The Mac window uses the system traffic lights, never painted stand-ins. */
+.mac-studio .app-header {
+  -webkit-app-region: drag;
+  user-select: none;
+  height: 62px;
+  padding-inline: 90px 18px;
+  background: linear-gradient(180deg, #fff 0%, #fcfdff 100%);
+  border-bottom: 1px solid #182c5a15;
+  font-size: 13px;
+}
+.mac-studio .app-header :is(button, .popover, .menu-wrap) {
+  -webkit-app-region: no-drag;
+}
+.mac-studio .studio-mark {
+  flex: none;
+}
+.studio-identity {
+  border-radius: 10px;
+  padding: 3px 6px;
+  gap: 7px;
+}
+.studio-identity:hover,
+.studio-identity[aria-expanded='true'] {
+  background: #eef3fa;
+}
+.studio-identity strong {
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  font-weight: 670;
+  color: #131f37;
+}
+.studio-launcher {
+  left: -8px;
+  width: 244px;
+}
+.studio-launcher button kbd {
+  margin-left: auto;
+  color: #8290a8;
+  font-size: 12px;
+}
+.studio-launcher .local-save {
+  border-top: 1px solid #e7ecf4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 11px 7px;
+  color: #78859a;
+  font-size: 12px;
+}
+.mac-studio .left-head > .v-rule {
+  margin: 0 9px;
+}
+.mac-studio .doc-title {
+  color: #34445e;
+  font-size: 13px;
+}
+.mac-studio .right-head {
+  gap: 5px;
+}
+.mac-studio .right-head :is(.action, .ai-entry, .top-tool) {
+  height: 33px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.mac-studio .primary-group {
+  border-radius: 11px;
+  background: linear-gradient(#4379ff, #2457ed);
+  box-shadow:
+    0 2px 3px #284adf24,
+    inset 0 1px 2px #ffffff59;
+}
+.mac-studio .primary-group button {
+  height: 34px;
+}
+.mac-studio .primary {
+  padding-inline: 13px;
+}
+.mac-studio .app-header .ai-entry:not(.ai-report-open) span {
+  display: none;
+}
+.mac-studio .app-header .ai-entry:not(.ai-report-open) {
+  width: 33px;
+  padding: 0;
+}
+.mac-studio .app-header .right-head > .v-rule {
+  margin: 0 7px 0 3px;
+}
+.mac-studio :is(.player, .zoom, .follow, .add-note, .topic-rail) {
+  box-shadow:
+    0 8px 26px -9px #25346220,
+    0 2px 5px #26365608,
+    inset 0 1px 0 #fff;
+  background: #ffffffea;
+  border-color: #1d315a1b;
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.mac-studio .player {
+  border-radius: 20px;
+}
+.topic-rail {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 18px;
+  max-width: calc(100% - 48px);
+  padding: 4px;
+  gap: 3px;
+  z-index: 3;
+  border-radius: 15px;
+  user-select: none;
+}
+.topic-rail button {
+  color: #536075;
+  min-width: 0;
+  border-radius: 11px;
+  padding: 0 14px;
+  font-weight: 510;
+  font-size: 12.5px;
+  height: 31px;
+  gap: 7px;
+}
+.topic-rail button span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.topic-rail button:hover {
+  color: #18233d;
+  background: #f3f6fb;
+}
+.topic-rail i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hue);
+  flex: none;
+}
+.topic-rail .rail-idea {
+  --hue: #4f82ff;
+}
+.topic-rail .rail-time {
+  --hue: #13b593;
+}
+.topic-rail .rail-limits {
+  --hue: #ff9841;
+}
+.topic-rail .rail-human {
+  --hue: #996cf5;
+}
+.topic-rail button[aria-current] {
+  background: #eaf1ff;
+  color: #1b57d9;
+  font-weight: 590;
+}
+.mac-studio.is-sketch .topic-rail {
+  background: #fffdf6ef;
+  border-color: #38230f26;
+}
+.mac-studio.is-sketch .topic-rail button[aria-current] {
+  background: #faebbe;
+  color: #634a14;
+}
+.mac-studio.is-night .topic-rail {
+  background: #1e2c47e6;
+  box-shadow: 0 4px 16px #0002;
+  border-color: #ffffff25;
+}
+.mac-studio.is-night .topic-rail button {
+  color: #cbd4ec;
+}
+.mac-studio.is-night .topic-rail button:is(:hover, [aria-current]) {
+  background: #364f80;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .mac-studio .app-header .right-head .action:not(.live-open) span {
+    display: none;
+  }
+  .mac-studio .right-head {
+    gap: 2px;
+  }
+  .mac-studio .app-header .right-head .action {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 970px) {
+  .mac-studio .app-header .right-head :is(.action, .ai-entry) span {
+    display: none;
+  }
+}

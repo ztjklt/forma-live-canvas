@@ -10,32 +10,32 @@ import {
   X,
   Pencil,
   Play,
+  MonitorPlay,
   Projector,
   RotateCcw,
   ImagePlus,
   PanelRight,
-  Mic,
+  Quote,
   ArrowLeft,
   Smartphone,
   FileImage,
+  Sparkles,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { durationLabel, speakers, branches, titles } from './model'
+import { serverAvailable, isDesktop } from './ai'
 import { transcript } from './Player'
+import symbol from '../desktop/icons/weave.svg?inline'
+import { StudioMark } from './Desktop'
+import { Shelf } from './Shelf'
+import { useMaterials } from './materials'
+import { imageTypes, readImage, Artwork } from './Media'
 
 function Logo() {
   return (
     <span className="logotype">
-      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => (
-          <path
-            key={angle}
-            transform={'rotate(' + angle + ' 20 20)'}
-            d="M17 2.8Q17 1 18.8 1H24.6Q26.7 1 26 3.1L21.2 17.7Q20.6 19.6 18.8 19.6H17Z"
-            fill={i === 1 || i === 2 ? '#6585ff' : 'currentColor'}
-          />
-        ))}
-      </svg>
-      Forma
+      <img width="32" height="32" src={symbol} alt="" />
+      织语
     </span>
   )
 }
@@ -57,14 +57,26 @@ export function Header({
   capturing,
   handset,
   poster,
+  visualMenu,
+  runCommand,
 }) {
   return (
     <header className="app-header">
       <div className="left-head">
-        <Logo />
+        {isDesktop ? (
+          <StudioMark
+            saved={saved}
+            live={live}
+            open={menu === 'brand'}
+            toggle={() => choose('brand')}
+            run={runCommand}
+          />
+        ) : (
+          <Logo />
+        )}
         <div className="v-rule" />
         {live ? (
-          <button className="doc-title" title="返回示例" onClick={exitLive}>
+          <button className="doc-title" title="返回首页" onClick={exitLive}>
             <ArrowLeft size={16} />
             <span>{name}</span>
           </button>
@@ -101,7 +113,7 @@ export function Header({
             )}
           </div>
         )}
-        {saved && (
+        {saved && !isDesktop && (
           <span className="cloud" title="保存在当前浏览器" aria-label="保存在当前浏览器">
             <CloudCheck size={17} />
           </span>
@@ -109,9 +121,9 @@ export function Header({
       </div>
       <div className="right-head">
         {!live ? (
-          <button className="action live-open" title="新建现场画布" aria-label="现场画布" onClick={startLive}>
-            <Mic size={17} />
-            <span>现场画布</span>
+          <button className="action live-open" title="返回首页" aria-label="返回首页" onClick={startLive}>
+            <ArrowLeft size={17} />
+            <span>返回首页</span>
           </button>
         ) : capturing ? (
           <span className="rec-dot">
@@ -122,6 +134,26 @@ export function Header({
                 : capturing}
           </span>
         ) : null}
+        {visualMenu}
+        <button
+          className="action dr-launch"
+          aria-label="讲者工作台"
+          title="讲者工作台"
+          onClick={() => open('director')}
+        >
+          <MonitorPlay size={17} />
+          <span>工作台</span>
+        </button>
+        <button
+          className="action iv-entry"
+          aria-label="访谈取句"
+          title={live && !live.records.length ? '有定稿后即可选取原话' : '访谈取句'}
+          disabled={!!live && !live.records.length}
+          onClick={() => open('interview')}
+        >
+          <Quote size={16} />
+          <span>访谈取句</span>
+        </button>
         <button
           className={'action' + (sidebar ? ' picked' : '')}
           aria-label={live ? '现场记录' : '访谈记录'}
@@ -131,6 +163,23 @@ export function Header({
           <PanelRight size={17} />
           <span>{live ? '现场记录' : '访谈记录'}</span>
         </button>
+        {serverAvailable && (
+          <>
+            <button
+              className="ai-entry ai-report-open"
+              aria-label="AI 纪要"
+              title="AI 纪要"
+              onClick={() => open('minutes')}
+            >
+              <Sparkles size={16} />
+              <span>AI 纪要</span>
+            </button>
+            <button className="ai-entry" aria-label="AI 设置" title="AI 设置 (⌘K)" onClick={() => open('ai')}>
+              <SlidersHorizontal size={16} />
+              <span>AI 设置</span>
+            </button>
+          </>
+        )}
         {handset.active && (
           <button
             className="top-tool linked"
@@ -182,6 +231,10 @@ export function Header({
           </div>
           {menu === 'stage' && (
             <div className="popover stage-menu">
+              <button onClick={() => open('director')}>
+                <MonitorPlay />
+                讲者工作台
+              </button>
               <button onClick={present}>
                 <Fullscreen />
                 全屏演示<kbd>F</kbd>
@@ -190,7 +243,7 @@ export function Header({
                 <Projector />
                 打开独立投影窗口
               </button>
-              {import.meta.env.DEV && (
+              {serverAvailable && (
                 <button onClick={() => open('remote')}>
                   <Smartphone />
                   手机遥控
@@ -260,7 +313,11 @@ export function Transcript({ index, active, playing, jump, close, download }) {
     </aside>
   )
 }
-export function Dialog({ view, close, name, save, group }) {
+function DemoShelf(props) {
+  const { items } = useMaterials()
+  return <Shelf {...props} library={items} />
+}
+export function Dialog({ view, close, name, save, group, visuals }) {
   const [value, set] = useState(view === 'rename' ? name : '')
   const [branch, setBranch] = useState(branches.includes(group) ? group : 'idea')
   const [image, setImage] = useState(null)
@@ -269,22 +326,16 @@ export function Dialog({ view, close, name, save, group }) {
   const rename = view === 'rename',
     help = view === 'help',
     reset = view === 'reset'
-  function handleImage(e) {
+  async function handleImage(e) {
     const file = e.target.files?.[0]
     if (!file) return
-    if (
-      !['image/png', 'image/jpeg', 'image/webp', 'image/avif'].includes(file.type) ||
-      file.size > 2 * 1024 * 1024
-    ) {
-      setError('请选择小于 2 MB 的 PNG、JPG、WebP 或 AVIF 图片。')
-      return
-    }
-    const r = new FileReader()
-    r.onload = () => {
-      setImage(r.result)
+    e.target.value = ''
+    try {
+      setImage(await readImage(file, 2))
       setError('')
+    } catch (error) {
+      setError(error.message)
     }
-    r.readAsDataURL(file)
   }
   const max = rename ? 38 : image ? 12 : 28
   return (
@@ -294,9 +345,24 @@ export function Dialog({ view, close, name, save, group }) {
         if (e.target === e.currentTarget) close()
       }}
     >
-      <section className="dialog" role="dialog" aria-modal="true" aria-label="画布选项">
+      <section
+        className={'dialog' + (view === 'shelf' ? ' demo-shelf' : '')}
+        role="dialog"
+        aria-modal="true"
+        aria-label="画布选项"
+      >
         <div className="side-title">
-          <h2>{rename ? '重命名访谈' : help ? '关于这场访谈' : reset ? '恢复示例画布？' : '添加观点'}</h2>
+          <h2>
+            {rename
+              ? '重命名访谈'
+              : help
+                ? '关于这场访谈'
+                : reset
+                  ? '恢复示例画布？'
+                  : view === 'shelf'
+                    ? '本地素材库'
+                    : '添加观点'}
+          </h2>
           <button className="tool" aria-label="关闭" onClick={close}>
             <X />
           </button>
@@ -346,6 +412,17 @@ export function Dialog({ view, close, name, save, group }) {
                     </select>
                   </label>
                 )}
+                {view === 'shelf' && (
+                  <DemoShelf
+                    visuals={visuals}
+                    choice={image}
+                    select={(a) => {
+                      setImage(a.src)
+                      set(a.caption)
+                      setError('')
+                    }}
+                  />
+                )}
                 <label>
                   {rename ? '访谈名称' : image ? '图片标题' : '观点内容'}
                   <input
@@ -359,16 +436,10 @@ export function Dialog({ view, close, name, save, group }) {
                 </label>
                 {!rename && (
                   <>
-                    <input
-                      type="file"
-                      hidden
-                      ref={input}
-                      onChange={handleImage}
-                      accept="image/png,image/jpeg,image/webp,image/avif"
-                    />
+                    <input type="file" hidden ref={input} onChange={handleImage} accept={imageTypes} />
                     {image ? (
                       <div className="uploaded">
-                        <img src={image} alt="待添加图片" />
+                        <Artwork visuals={visuals} src={image} alt="待添加图片" />
                         <button
                           type="button"
                           className="tool"
@@ -381,7 +452,7 @@ export function Dialog({ view, close, name, save, group }) {
                     ) : (
                       <button type="button" onClick={() => input.current?.click()} className="inline-add">
                         <ImagePlus size={16} />
-                        添加配图
+                        上传图片或 GIF
                       </button>
                     )}
                     {(error || value.length > max) && (

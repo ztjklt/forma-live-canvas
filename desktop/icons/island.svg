@@ -1,0 +1,27 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1=".1" y1="0" x2=".67" y2=".92">
+      <stop stop-color="#2064ff"/><stop offset=".43" stop-color="#60bafe"/><stop offset=".76" stop-color="#aeeefe"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".16" y2="1">
+      <stop stop-color="#fff4be"/><stop offset=".48" stop-color="#ffda68"/><stop offset="1" stop-color="#ff8153"/>
+    </linearGradient>
+    <linearGradient id="bay" x1="0" y1=".28" x2=".93" y2=".54">
+      <stop stop-color="#15dbd1"/><stop offset=".38" stop-color="#18a8f9"/><stop offset="1" stop-color="#1e38cb"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".2" y1=".88" x2=".9" y2=".16">
+      <stop stop-color="#1611ba"/><stop offset=".5" stop-color="#314fff"/><stop offset="1" stop-color="#2889ff"/>
+    </linearGradient>
+    <clipPath id="isle">
+      <path d="M128 20C199 20 240 60 240 119C240 181 193 217 127 217C113 217 103 216 92 213L43 237C35 241 30 235 32 227L42 184C25 167 16 146 16 119C16 60 57 20 128 20Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#isle)">
+    <path fill="url(#sky)" d="M0 0H256V256H0Z"/>
+    <circle fill="url(#sun)" cx="158" cy="92" r="38"/>
+    <path fill="url(#bay)" d="M-1 111C73 33 97 159 186 127S259 122 259 122V258H0Z"/>
+    <path fill="#173fca" opacity=".25" d="M16 121C71 70 109 169 176 136L163 204H16Z"/>
+    <path fill="#f7feff" d="M0 123C37 105 61 128 99 134C155 143 176 72 254 113L261 239H-5Z"/>
+    <path fill="url(#sea)" d="M-3 119C36 112 46 157 105 155C164 154 188 79 260 115L266 262H-4Z"/>
+  </g>
+</svg>

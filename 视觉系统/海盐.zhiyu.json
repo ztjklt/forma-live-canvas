@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "海盐",
+  "colors": {
+    "page": "#f0f7f8",
+    "surface": "#ffffff",
+    "ink": "#102f42",
+    "primary": "#09657a",
+    "secondary": "#8a4345",
+    "accent": "#dc9655",
+    "extra": "#6595ca"
+  },
+  "motion": {
+    "enter": "rise",
+    "hover": "lift",
+    "wire": "trace",
+    "duration": 380,
+    "camera": 620
+  },
+  "layout": "editorial",
+  "type": "serif",
+  "texture": "dots",
+  "line": "dash",
+  "art": "natural",
+  "radius": 16
+}

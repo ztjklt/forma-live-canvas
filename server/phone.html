@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Forma 遥控</title>
+    <title>织语 · VoxWeave 遥控</title>
     <style>
       * {
         box-sizing: border-box;
@@ -113,6 +113,26 @@
         color: white;
         background: #315dfb;
       }
+      #take {
+        color: white;
+        background: #126952;
+        font-size: 18px;
+      }
+      #topics.directing {
+        grid-template-columns: 1fr 1fr;
+      }
+      #topics.directing .topic {
+        padding: 0;
+        overflow: hidden;
+      }
+      #topics.directing .topic button {
+        min-height: 64px;
+        font-size: 16px;
+      }
+      #topics.directing .selected {
+        color: #fff;
+        background: #315dfb;
+      }
       #msg {
         font-size: 14px;
         color: #697288;
@@ -124,10 +144,14 @@
   </head>
   <body>
     <header>
-      <span><span style="color: #315dfb">✳</span> Forma</span><small id="status">连接中</small>
+      <span><b style="color: #315dfb">织语</b></span
+      ><small id="status">连接中</small>
     </header>
     <h1 id="title">手机遥控</h1>
-    <nav><button id="home" disabled>回到全景</button><button id="play" hidden>播放访谈</button></nav>
+    <nav>
+      <button id="home" disabled>回到全景</button><button id="play" hidden>播放访谈</button
+      ><button id="take" hidden>确认上屏</button>
+    </nav>
     <p id="msg">连接电脑后可选择话题</p>
     <section id="topics"></section>
     <footer>
@@ -142,9 +166,14 @@
           ['#efe8ff', '#dbcefa', '#673bbf'],
         ]
       let ws,
+        revision,
         retries = 0
       const send = (command, id) => {
-        if (ws.readyState === 1) ws.send(JSON.stringify({ command, id }))
+        if (ws.readyState === 1) ws.send(JSON.stringify({ command, id, revision }))
+      }
+      el('take').onclick = () => {
+        el('take').disabled = true
+        send('take')
       }
       for (const key of ['home', 'next', 'previous', 'play']) el(key).onclick = () => send(key)
       function connect() {
@@ -152,7 +181,7 @@
           el('status').textContent = '请扫码配对'
           return
         }
-        ws = new WebSocket('ws://' + location.host + '/control')
+        ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.slice(0,-1) + '/control')
         ws.onopen = () => ws.send(location.hash.slice(1))
         ws.onmessage = (e) => {
           const data = JSON.parse(e.data)
@@ -165,7 +194,19 @@
           for (const b of document.querySelectorAll('button')) b.disabled = false
           const container = el('topics')
           container.replaceChildren()
+          const d = data.director
+          revision = d?.revision
+          el('take').hidden = !d
+          el('home').hidden = !!d
+          container.classList.toggle('directing', !!d)
           el('msg').textContent = data.items.length ? '轻触话题或要点，即可在大屏聚焦' : '等待画布生成话题'
+          if (d) {
+            el('take').disabled = !d.ready
+            el('previous').disabled = !d.previous
+            el('next').disabled = !d.next
+            el('take').textContent = d.ready ? (d.connected ? '确认上屏' : '切换本机画面') : '请在电脑上操作'
+            el('msg').textContent = '讲者遥控 · 选卡片只改变电脑预览。请核对后再送出。'
+          }
           let row,
             index = 0
           for (const item of data.items) {

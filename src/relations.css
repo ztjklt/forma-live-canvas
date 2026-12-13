@@ -1,0 +1,231 @@
+.rl-screen {
+  padding: 5.7cqw 6.5cqw;
+  display: grid;
+  gap: 2.8cqw;
+  grid-template-rows: auto 1fr;
+  text-align: left;
+  white-space: normal;
+}
+.sf-debate .rl-screen {
+  padding-block: 4.45cqw;
+  gap: 2.2cqw;
+  grid-template-rows: auto auto 1fr;
+}
+.rl-meta,
+.rl-meta strong,
+.rl-side > div,
+.rl-credit {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+}
+.rl-meta,
+.rl-side > div {
+  justify-content: space-between;
+}
+.rl-meta,
+.rl-credit {
+  font-size: 2.02cqw;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rl-meta strong {
+  color: var(--accent1);
+  font-size: 2.25cqw;
+}
+.rl-meta svg {
+  width: 1.18em;
+  height: 1.18em;
+  color: inherit;
+}
+.rl-screen p {
+  font-size: var(--rl-size);
+  font-weight: 580;
+  line-height: 1.38;
+}
+.rl-credit {
+  min-width: min-content;
+}
+.rl-credit > span {
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.rl-clause {
+  display: inline-block;
+  max-width: 100%;
+}
+.rl-credit time {
+  flex: none;
+}
+.rl-flow,
+.rl-split {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  position: relative;
+  align-content: center;
+}
+.rl-flow {
+  padding-bottom: 3cqw;
+}
+.sf-timeline .rl-track {
+  position: relative;
+  padding-bottom: 2.4cqw;
+}
+.sf-timeline .rl-track::before {
+  position: absolute;
+  content: '';
+  background: currentColor;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  border-radius: 50%;
+  left: 0;
+  bottom: 0;
+}
+.sf-timeline .rl-flow > div:not(:last-child) .rl-track::after {
+  position: absolute;
+  left: 1.4cqw;
+  right: 0;
+  bottom: 0.57cqw;
+}
+.sf-timeline .rl-flow p {
+  margin-top: 1.65cqw;
+}
+.rl-flow p {
+  padding-right: 2.25cqw;
+  margin-top: 2.5cqw;
+  text-wrap: pretty;
+}
+.rl-track {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding-right: 1.4cqw;
+  font-size: 2.68cqw;
+  color: var(--accent1);
+  line-height: 1.25;
+}
+.rl-track strong {
+  flex: none;
+}
+.rl-flow > div:not(:last-child) .rl-track::after {
+  content: '';
+  height: 0.25cqw;
+  flex: 1;
+  background: color-mix(in srgb, var(--accent1) 55%, var(--light));
+}
+.rl-flow > div:last-child .rl-track {
+  color: var(--other);
+}
+.rl-split {
+  gap: 7cqw;
+}
+.rl-side {
+  --side: var(--accent1);
+  border-top: 0.4cqw solid var(--side);
+  padding-top: 2.1cqw;
+  min-height: 23cqw;
+}
+.rl-side:nth-child(2) {
+  --side: var(--other);
+}
+.rl-side strong {
+  font-size: 2.67cqw;
+  line-height: 1.23;
+  color: var(--side);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rl-side p {
+  margin-top: 2.55cqw;
+}
+.rl-screen .rl-link {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+}
+.sf-sketch .rl-side {
+  border-radius: 5% 1% 0 0;
+}
+.sf-sketch .rl-track::after {
+  border-radius: 60% 25% 50% 20%;
+}
+.rl-picker {
+  border: 0;
+  border-radius: 18px;
+  width: min(620px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 22px;
+  color: #172640;
+  overflow: auto;
+  box-shadow: 0 20px 76px #101f3940;
+}
+.rl-picker::backdrop {
+  background: #14264160;
+  backdrop-filter: blur(4px);
+}
+.rl-picker[open],
+.rl-picker label {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rl-picker label {
+  gap: 7px;
+  font-weight: 600;
+}
+.rl-picker-head,
+.rl-picker-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+}
+.rl-picker-head h2 {
+  font-size: 18px;
+}
+.rl-picker :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-weight: 420;
+  line-height: 1.55;
+  border: 1px solid #d6dfec;
+  color: #182c48;
+  border-radius: 8px;
+  background: white;
+  padding: 8px;
+}
+.rl-picker textarea {
+  margin-top: 7px;
+  resize: vertical;
+}
+.rl-picker small {
+  color: #a12e15;
+}
+.rl-preview {
+  aspect-ratio: 16/9;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #dfe6f4;
+}
+.rl-picker-foot {
+  font-size: 13px;
+  color: #536684;
+  line-height: 1.6;
+}
+.rl-picker-foot button {
+  font-size: 14px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #315be9;
+  color: white;
+}
+.director .rl-picker-foot button:hover:enabled {
+  background: #2444bf;
+}

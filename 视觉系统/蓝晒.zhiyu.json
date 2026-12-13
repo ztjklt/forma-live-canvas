@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "蓝晒",
+  "colors": {
+    "page": "#082e60",
+    "surface": "#103d73",
+    "ink": "#edf6ff",
+    "primary": "#79e7ff",
+    "secondary": "#f6cf75",
+    "accent": "#9fafff",
+    "extra": "#70d5ab"
+  },
+  "motion": {
+    "enter": "slide",
+    "hover": "ring",
+    "wire": "trace",
+    "duration": 300,
+    "camera": 460
+  },
+  "layout": "panel",
+  "type": "sans",
+  "texture": "grid",
+  "line": "elbow",
+  "art": "cyanotype",
+  "radius": 4
+}

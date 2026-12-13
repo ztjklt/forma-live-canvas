@@ -8,3 +8,5 @@ dist/
 .venv/
 .models/
 __pycache__/
+
+release/

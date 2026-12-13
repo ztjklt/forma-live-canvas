@@ -8,7 +8,9 @@
     "build": "vite build && node scripts/standalone.mjs",
     "test": "node --test tests/*.test.js",
     "check:asr": "node scripts/check-asr.mjs",
-    "check:writer": "node scripts/check-writer.mjs"
+    "check:writer": "node scripts/check-writer.mjs",
+    "build:mac": "vite build --mode desktop --outDir release/site && node scripts/icons.mjs && node scripts/build-mac.mjs",
+    "install:mac": "node scripts/install-mac.mjs"
   },
   "dependencies": {
     "@napi-rs/keyring": "^2.1.2",
@@ -19,6 +21,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "prettier": "^3.10.2",
     "vite": "^7.3.0",
     "ws": "^8.23.2"

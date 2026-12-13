@@ -1,19 +1,44 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const read = (file) => readFileSync(new URL('../dist/' + file, import.meta.url))
+// Web and desktop fetch the handwriting font only when the sketch theme
+// is used. Keep the offline page completely self-contained.
+function offlineStyle(path) {
+  const css = read(path).toString()
+  return (
+    '<style>' +
+    css.replace(
+      /url\(\s*['"]?(\/assets\/[\w-]+\.woff2)['"]?\s*\)/g,
+      (_, url) => 'url(data:font/woff2;base64,' + read(url).toString('base64') + ')',
+    ) +
+    '</style>'
+  )
+}
 let html = read('index.html').toString()
 const media = Array.from(html.matchAll(/src="([^"]+\.js)"/g))[0][1]
 let js = read(media).toString()
-for (const filename of ['muse.png', 'lake.png', 'interview.mp3']) {
-  const type = filename.includes('mp3') ? 'audio/mpeg' : 'image/png'
+for (const filename of ['muse.png', 'lake.png', 'interview.mp3', 'celebrate.gif']) {
+  const type = filename.endsWith('mp3') ? 'audio/mpeg' : filename.endsWith('.gif') ? 'image/gif' : 'image/png'
   const url = '/art/' + filename
   if (!js.includes(url)) throw Error('Missing bundled asset ' + url)
   js = js.replaceAll(url, 'data:' + type + ';base64,' + read(url).toString('base64'))
 }
 html = html
   .replace(/<script[^>]+src="[^"]+\.js"[^>]*><\/script>/, '')
-  .replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g, (m, path) => '<style>' + read(path) + '</style>')
+  .replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g, (m, path) => offlineStyle(path))
 html = html.replace(
   '</body>',
   () => '<script type="module">' + js.replaceAll('</script', '<\\/script') + '</script></body>',
 )
+if (!html.includes('data:font/woff2;base64,') || /url\(['"]?\/assets\//.test(html))
+  throw Error('Standalone font or style asset missing')
+const notices = ['../src/fonts/OFL.txt', '../node_modules/lucide-react/LICENSE']
+  .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8').trim())
+  .join('\n\n')
+html += '\n<!--\n' + notices.replaceAll('--', '—').replace(/[ \t]+\n/g, '\n') + '\n-->\n'
 writeFileSync(new URL('../Forma.html', import.meta.url), html)
+
+// The archive view can travel alone. Original audio and full transcripts remain on this Mac.
+writeFileSync(
+  new URL('../previews/织语四轮实测.html', import.meta.url),
+  html.replace('<html ', '<html data-start="archive" '),
+)

@@ -1,0 +1,26 @@
+{
+  "format": "zhiyu.visual.v1",
+  "name": "日蚀",
+  "colors": {
+    "page": "#191815",
+    "surface": "#252320",
+    "ink": "#fff5df",
+    "primary": "#ffa155",
+    "secondary": "#f4da84",
+    "accent": "#ee684c",
+    "extra": "#bda3ff"
+  },
+  "motion": {
+    "enter": "zoom",
+    "hover": "lift",
+    "wire": "trace",
+    "duration": 420,
+    "camera": 640
+  },
+  "layout": "poster",
+  "type": "sans",
+  "texture": "halo",
+  "line": "curve",
+  "art": "screenprint",
+  "radius": 10
+}

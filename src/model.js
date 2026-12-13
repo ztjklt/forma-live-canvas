@@ -28,7 +28,7 @@ export function createMap(overrides = {}, extras = []) {
     ['root', 'root', 'hero', 0, 0, 254, 244, 'AI 与创造力', '人类独特的价值在哪里？'],
     ['idea', 'idea', 'branch', -293, -133, 151, 57, '灵感激发'],
     ['lake', 'idea', 'photo', -508, -198, 214, 136, '一叶轻舟，落日群山'],
-    ['style', 'idea', 'text', -481, -68, 159, 47, '探索多种视觉风格'],
+    ['style', 'idea', 'text', -508, -72, 222, 70, '探索多种视觉风格'],
     ['time', 'time', 'branch', 291, -137, 151, 57, '效率提升'],
     ['chart', 'time', 'chart', 510, -192, 222, 150, '初稿耗时对比'],
     ['detail', 'time', 'text', 490, -62, 165, 47, '把时间留给细节'],
@@ -39,7 +39,11 @@ export function createMap(overrides = {}, extras = []) {
     ['taste', 'human', 'text', 489, 77, 166, 47, '审美与判断力'],
     ['quote', 'human', 'quote', 519, 200, 236, 129, 'AI 给出可能性，\n人决定什么值得留下。'],
   ].map(([id, group, kind, x, y, w, h, label, desc]) => ({ id, group, kind, x, y, w, h, label, desc }))
-  return [...items, ...extras].map((node) => ({ ...node, ...overrides[node.id] }))
+  return [...items, ...extras].map((node) => ({
+    ...node,
+    ...(node.id === 'style' ? { mood: 'wow' } : {}),
+    ...overrides[node.id],
+  }))
 }
 export function frameFor(items, margin = 0) {
   const left = Math.min(...items.map((n) => n.x - n.w / 2)) - margin
@@ -179,7 +183,7 @@ export function balancedMap(nodes) {
     const side = i % 2 === 0 ? -1 : 1,
       dir = i < 2 ? -1 : 1
     const leaves = nodes.filter((n) => n.group === group && n.id !== group)
-    result.push({ ...hub, balanced: true, x: side * 232, y: dir * 127 })
+    result.push({ ...hub, balanced: true, x: side * (hub.emphasis ? 248 : 232), y: dir * 127 })
     let offset = 199
     const notes = leaves.filter((n) => n.kind === 'text')
     if (leaves.length === 3 && notes.length === 2 && notes.every((n) => n.w <= 214)) {
