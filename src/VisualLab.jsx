@@ -16,10 +16,12 @@ import {
 import { StageCard, MapProof } from './StageCard'
 import { ThemeMark } from './ThemeMark.jsx'
 import { artworks } from './art.js'
-import { themeArt } from './themeArt.js'
+import { catalogue, portraits, plates, examples } from './inkArt.js'
+import { nativeTheme } from './visualIdentity.js'
+import { Artwork } from './Media.jsx'
 import { roundtable } from './roundtable.js'
 import { arrange } from './composition.js'
-import { styles } from './visuals.js'
+import { styles, defaultTheme } from './visuals.js'
 import { colorKeys, styleId, systemFor, specimen, parseStyle } from './visualSystem.js'
 import { designPrompt } from './visualPrompt.js'
 import { savedStyles, saveStyles, styleName } from './styleLibrary.js'
@@ -52,7 +54,7 @@ const subtitles = {
   studio: '剪纸 · 叠景',
   sketch: '钢笔 · 手账',
   night: '月影 · 星轨',
-  ink: '宋体 · 木刻',
+  ink: '宋体 · 手绘版画',
   flare: '剪影 · 丝印',
   blue: '网格 · 制图',
   iris: '柔雾 · 水粉',
@@ -78,7 +80,7 @@ export function LabButton({ theme, open, disabled = false }) {
       title="选择或自定义视觉系统"
     >
       <Palette size={15} />
-      <span>{systemFor(theme) ? styleName(theme) : '视觉系统'}</span>
+      <span>{theme === defaultTheme ? '视觉系统' : systemFor(theme) ? styleName(theme) : '视觉系统'}</span>
     </button>
   )
 }
@@ -115,7 +117,9 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
   const name = imported ? imported.name : selected?.name
   const palette = style ? colorKeys.map((k) => style.colors[k]) : natives[id] || natives.studio
   const prompt = designPrompt(topic, active || specimen)
-  const pages = current ? { 当前页: current, ...samples } : samples
+  const ink = nativeTheme(id) === 'ink'
+  const pages = { ...(current && { 当前页: current }), ...samples, ...(ink && { 人物: null }) }
+  const activePage = page === '人物' && !ink ? '插画' : page
   const pending = step !== 'gallery'
   const change = (next) => {
     go(next)
@@ -167,10 +171,11 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
       notify('文件读取失败，请粘贴 JSON。')
     }
   }
-  const preview = pages[page]
+  const preview = pages[activePage]
   return createPortal(
     <dialog
       ref={dialog}
+      data-theme={nativeTheme(id)}
       className={'vlab' + (motion ? '' : ' motion-off')}
       aria-label="视觉系统库"
       onPointerDown={(e) => e.stopPropagation()}
@@ -332,21 +337,42 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
         <main>
           <div className="vl-top">
             <strong>{name}</strong>
-            <button onClick={() => play((v) => v + 1)} title="重播入场动效" aria-label="重播动效">
-              <RefreshCw size={14} />
-              重播
-            </button>
+            {activePage === '人物' || activePage === '插画' ? (
+              <small>向下滚动查看更多</small>
+            ) : (
+              <button onClick={() => play((v) => v + 1)} title="重播入场动效" aria-label="重播动效">
+                <RefreshCw size={14} />
+                重播
+              </button>
+            )}
           </div>
           <div className="vl-display" key={id + '-' + page + '-' + replay}>
-            {page === '插画' ? (
+            {activePage === '人物' ? (
+              <section className="vl-portraits" aria-label="人物动作和表情" tabIndex={0}>
+                {Object.entries(portraits).map(([mood, [label, ...images]]) => (
+                  <div key={mood}>
+                    <span>
+                      {label}
+                      <small>「{examples[mood]}」</small>
+                    </span>
+                    {images.map((src, i) => (
+                      <img key={i} className="ink-portrait" src={src} alt={label + ' · ' + (i + 1)} />
+                    ))}
+                  </div>
+                ))}
+              </section>
+            ) : activePage === '插画' ? (
               <section
                 className="vl-prints"
                 aria-label="内置插画样张"
                 style={{ background: palette[0], color: style?.colors.ink || natives[id]?.at(-1) }}
               >
-                {artworks.map(({ id: artId, src, caption }) => (
+                {(ink
+                  ? [...catalogue, { id: 'lake', src: plates.lake, caption: '落日与小舟' }]
+                  : artworks
+                ).map(({ id: artId, src, caption }) => (
                   <div key={artId}>
-                    <img src={themeArt(src, id)} alt={caption} />
+                    <Artwork src={src} visuals={{ theme: id }} alt={caption} />
                     <span>{caption}</span>
                   </div>
                 ))}
@@ -366,7 +392,7 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
           </div>
           <div className="vl-scenes">
             {Object.keys(pages).map((k) => (
-              <button key={k} aria-pressed={page === k} onClick={() => setPage(k)}>
+              <button key={k} aria-pressed={activePage === k} onClick={() => setPage(k)}>
                 {k}
               </button>
             ))}
@@ -377,16 +403,26 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
                 <i key={i} style={{ background: v }} title={v} />
               ))}
             </div>
-            {style && (
+            {ink ? (
               <span>
-                {
-                  { fade: '淡入', rise: '上浮', zoom: '缩放', slide: '平移', none: '无入场' }[
-                    style.motion.enter
-                  ]
-                }
-                {style.motion.enter !== 'none' && ' ' + style.motion.duration + ' ms'} · 镜头{' '}
-                {style.motion.camera} ms
+                {activePage === '人物'
+                  ? '16 种动作与表情 · 每种 3 幅'
+                  : activePage === '插画'
+                    ? '36 幅本地插画'
+                    : '沿用画布动效'}
               </span>
+            ) : (
+              style && (
+                <span>
+                  {
+                    { fade: '淡入', rise: '上浮', zoom: '缩放', slide: '平移', none: '无入场' }[
+                      style.motion.enter
+                    ]
+                  }
+                  {style.motion.enter !== 'none' && ' ' + style.motion.duration + ' ms'} · 镜头{' '}
+                  {style.motion.camera} ms
+                </span>
+              )
             )}
           </div>
           <footer>
@@ -411,7 +447,7 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
                           const next = library.filter((_, i) => i !== customIndex)
                           saveStyles(next)
                           setLibrary(next)
-                          select('studio')
+                          select(defaultTheme)
                           confirm('')
                           notify('已从风格库移除，旧画面保留原样。')
                         } catch (e) {

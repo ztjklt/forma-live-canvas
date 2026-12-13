@@ -37,12 +37,12 @@ function Marker({ x, y, w }) {
   )
 }
 
-export const SketchFrame = memo(function SketchFrame({ node }) {
+export const SketchFrame = memo(function SketchFrame({ node, ink = false }) {
   const { w, h, id, kind } = node
   const hero = kind === 'hero',
     branch = kind === 'branch'
   const p = pen(String(id)),
-    r = hero ? 12 : branch ? 14 : 7
+    r = ink ? (branch ? Math.min(23, h / 2) : 8) : hero ? 12 : branch ? 14 : 7
   const edge = outline(w, h, r, p)
   const shadow = hero ? 5 : branch ? 4 : 2.5
   // The PNG renderer retains computed styles only on the SVG root. Children
@@ -66,8 +66,8 @@ export const SketchFrame = memo(function SketchFrame({ node }) {
       />
       <path d={edge} strokeWidth={hero ? 2.1 : branch ? 1.8 : 1.25} />
       <path d={outline(w, h, r, p)} fill="none" strokeWidth=".85" opacity=".56" />
-      {branch && <Marker x={41} y={h / 2 + 1} w={w - 54} />}
-      {hero && (
+      {!ink && branch && <Marker x={41} y={h / 2 + 1} w={w - 54} />}
+      {!ink && hero && (
         <>
           <Marker x={w * 0.14} y={h - 56} w={w * 0.72} />
           <path
@@ -83,7 +83,7 @@ export const SketchFrame = memo(function SketchFrame({ node }) {
   )
 })
 
-export const SketchWire = memo(function SketchWire({ d, color, main, emphasis = 0 }) {
+export const SketchWire = memo(function SketchWire({ d, color, main, emphasis = 0, ink = false }) {
   // Connectors use absolute M/C/L/Q commands. Move only the Bézier controls,
   // so paths keep their endpoints and the narrow rails in the square layout.
   const p = pen(d)
@@ -97,14 +97,14 @@ export const SketchWire = memo(function SketchWire({ d, color, main, emphasis = 
         className="wire sketch-wash"
         pathLength="1"
         d={d}
-        style={{ strokeWidth: main ? 7 + emphasis * 1.8 : 5 }}
-        opacity=".23"
+        style={{ strokeWidth: ink ? 1.2 : main ? 7 + emphasis * 1.8 : 5 }}
+        opacity={ink ? 0.56 : 0.23}
       />
       <path
         className="wire sketch-stroke"
         pathLength="1"
         d={loose}
-        style={{ strokeWidth: main ? 2.55 + emphasis * 1.15 : 1.65 }}
+        style={{ strokeWidth: ink ? (main ? 1.95 + emphasis : 1.25) : main ? 2.55 + emphasis * 1.15 : 1.65 }}
       />
     </g>
   )

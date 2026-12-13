@@ -5,8 +5,7 @@ import { artInstruction, directionFor } from './artDirection'
 import { tagsFor, houseArt } from './editorial'
 import { Artwork, imageTypes, readImage, isGif } from './Media.jsx'
 import { Shelf } from './Shelf.jsx'
-import { metricsFor } from './live.js'
-import { seriesFor } from './series.js'
+import { chartFor } from './live.js'
 export async function searchPublicImages(term, fetcher = fetch) {
   const params = new URLSearchParams({
     action: 'query',
@@ -82,7 +81,7 @@ export function Illustrate({ session, commit, draw, close, services, setLibrary,
   const [anchor, setAnchor] = useState(old?.anchor || '')
   const placement = label ? 'point' : 'cover'
   const points = session.outline.find((b) => b.label === label)?.points || []
-  const allowAnchor = !!label && !seriesFor(points, label) && !metricsFor(points.slice(0, 2))
+  const allowAnchor = !!label && !chartFor(points, label)
   const input = useRef()
   async function run(name, fn) {
     wait(name)

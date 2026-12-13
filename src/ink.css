@@ -1,0 +1,398 @@
+:root {
+  --pen: #192e26;
+  --seal: #bd492b;
+  --page: #f6efe5;
+  --book: 'Songti SC', STSong, 'Noto Serif CJK SC', 'Forma Sketch', serif;
+  --ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.app.is-ink,
+.loom-home {
+  --accent: #234b3c;
+  --muted: #666c60;
+  --soft: #e9e9dd;
+  --line: #d8d6c9;
+  --shadow: 0 1px 2px #332a1510, 0 5px 14px -7px #38281830;
+}
+.board[data-board='ink'] .node.node {
+  isolation: isolate;
+  overflow: visible;
+  border: 1px solid transparent;
+  background: none;
+  box-shadow: none;
+  --sheet: #fffaf1;
+  --mark: #303c332e;
+  --outline: #425044;
+  font-weight: 600;
+}
+.board[data-board='ink'] .node .sketch-frame {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+  color: var(--mark);
+  stroke: var(--outline);
+  fill: var(--sheet);
+}
+.board[data-board='ink'] .node.branch {
+  --sheet: var(--tone);
+  --outline: var(--vs-branch);
+  --mark: color-mix(in srgb, var(--vs-branch) 28%, transparent);
+}
+.board[data-board='ink'] .node.branch[data-emphasis='2'] {
+  --sheet: var(--vs-primary);
+}
+.board[data-board='ink'] .branch > .lucide {
+  color: var(--vs-branch);
+}
+.board[data-board='ink'] .node:is(:hover, :focus-visible, .active-node) {
+  --outline: var(--seal);
+  --mark: #b54e2838;
+}
+.board[data-board='ink'] .node:is(:hover, :focus-visible, .active-node) .sketch-frame > path:nth-child(2) {
+  stroke-width: 2.4;
+}
+.board[data-board='ink'] .node :is(img, .cover-pattern) {
+  border-radius: 5px;
+}
+.board[data-board='ink'] .node img.ink-print {
+  object-fit: contain;
+}
+.board[data-board='ink'] .node.hero h1 {
+  font-weight: 900;
+}
+.board[data-board='ink'] .avatar,
+.app.is-ink .closeup .avatar {
+  border: 1px solid var(--line);
+  color: var(--pen);
+  background: #eae4d6;
+}
+.board[data-board='ink'] .node .track > div,
+.board[data-board='ink'] .fs-track > div {
+  background: repeating-linear-gradient(112deg, var(--vs-primary) 0 3px, #496b56 3px 4px);
+}
+.board[data-board='ink'] .node .track.improved > div {
+  background: var(--vs-secondary);
+}
+.node img.ink-portrait,
+.focus-copy img.ink-portrait,
+.sf-single img.ink-portrait {
+  object-fit: contain;
+  width: 51px;
+  height: 51px;
+  mix-blend-mode: multiply;
+  flex: none;
+}
+.node.quote.has-reaction .reaction {
+  float: left;
+  margin-right: 8px;
+}
+.node.quote.has-reaction .quote-glyph {
+  display: none;
+}
+.node.quote.has-reaction blockquote {
+  white-space: normal;
+  text-wrap: wrap;
+}
+.focus-copy img.ink-portrait {
+  width: clamp(76px, 12cqw, 140px);
+  height: auto;
+}
+.sf-single img.ink-portrait {
+  width: 11cqw;
+  height: 11cqw;
+}
+.sf-stage.sf-ink .sf-picture img.ink-print,
+.sf-stage.sf-ink .at-title img.ink-print {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  mask-image: none;
+}
+.app.is-ink .app-header,
+.is-ink :is(.dock, .popover, .transcript, .dialog, .focus-sheet, .ca-drawer) {
+  color: var(--pen);
+  background: #fffbf2;
+  border-color: var(--line);
+}
+.app.is-ink .app-header,
+.app.is-ink .app-header button,
+.app.is-ink .dock,
+.is-ink .studio-identity strong {
+  font-family: var(--book);
+  font-weight: 700;
+}
+.app.is-ink
+  :is(
+    .logotype,
+    .studio-identity strong,
+    .doc-title,
+    .action,
+    .ai-entry,
+    .top-tool,
+    .tool,
+    .readout,
+    .mini-back button
+  ) {
+  color: var(--pen);
+}
+.app.is-ink :is(.primary-group, .confirm:not(.danger), .play-button) {
+  background: var(--pen);
+  box-shadow: none;
+  color: #fffdf7;
+}
+.app.is-ink :is(.primary-group button, .confirm:not(.danger), .play-button):hover {
+  background: #325a49;
+}
+.app.is-ink
+  :is(
+    .action.picked,
+    .ca-save-button:not([data-error='true']),
+    .ai-report-open,
+    .scene-select,
+    .action:hover,
+    .top-tool:hover,
+    .ai-entry:hover,
+    .studio-identity:hover,
+    .tool:hover,
+    .vl-launch
+  ) {
+  color: var(--accent);
+  background: #e9eee4;
+}
+.app.is-ink .app-header .v-rule {
+  background: #c8c7bb;
+}
+.is-ink .look-ink .swatch,
+.is-ink .style-gallery .look[aria-pressed='true'] {
+  background: var(--page);
+  border-color: var(--accent);
+  color: var(--pen);
+  box-shadow: none;
+}
+.ss-print,
+.ink-portrait,
+.ink-print {
+  filter: contrast(1.14) brightness(1.13);
+  mix-blend-mode: multiply;
+}
+/* Sheet edges on auxiliary surfaces. The board itself uses a measured SVG per node. */
+.app.is-ink :is(.dock, .back-demo, .focus-sheet, .dr-monitor, .dr-strip > button > div),
+.vlab[data-theme='ink'] .vl-display {
+  border-radius: 8px 13px 8px 12px / 12px 8px 13px 8px;
+  box-shadow:
+    1.5px 1.5px 0 #30433628,
+    0 0 0 1px #30433630;
+}
+.app.is-ink .back-demo {
+  background: #fffaf1;
+  color: var(--pen);
+}
+.app.is-ink :is(.sc-lab, .director),
+.vlab[data-theme='ink'] .vl-body > main {
+  color: var(--pen);
+  background: var(--page);
+}
+.app.is-ink :is(.dr-head, .sc-head nav, .sc-pages, .sc-exit),
+.vlab[data-theme='ink'] {
+  background: #fffcf5;
+  color: var(--pen);
+  border-color: #333a252a;
+}
+.app.is-ink :is(.dr-head, .sc-lab, .dr-monitors header strong, .dr-brand strong),
+.vlab[data-theme='ink'] :is(.vl-top strong, header) {
+  font-family: var(--book);
+  font-weight: 700;
+}
+.app.is-ink
+  :is(
+    .sc-head button,
+    .sc-foot button,
+    .dr-head button,
+    .dr-section button,
+    .dr-strip button > span,
+    .dr-origin
+  ) {
+  color: var(--pen);
+}
+.app.is-ink :is(.dr-hint, .dr-mode, .dr-section small, .dr-origin > span, .director button:hover:enabled),
+.vlab[data-theme='ink'] :is(.vl-create, .vl-choice[aria-pressed='true'], .vl-scenes [aria-pressed='true']) {
+  background: #e6e9dd;
+  color: var(--pen);
+}
+.app.is-ink
+  :is(
+    .dr-send .dr-go,
+    .sc-foot .sc-action,
+    .sc-head button[aria-pressed='true'],
+    .sc-pages button[aria-pressed='true']
+  ),
+.vlab[data-theme='ink'] button.vl-primary {
+  background: var(--pen);
+  color: #fffdf7;
+  box-shadow: none;
+}
+.app.is-ink .dr-send .dr-go:hover:enabled,
+.is-ink .sc-foot .sc-action:hover,
+.vlab[data-theme='ink'] button.vl-primary:hover {
+  background: #315843;
+}
+.app.is-ink .dr-strip > button[aria-pressed='true'] > div {
+  outline-color: var(--seal);
+}
+.app.is-ink .dr-strip > button[aria-pressed='true'] > span {
+  color: var(--seal);
+}
+.app.is-ink .dr-monitors section + section header > strong > i {
+  background: var(--seal);
+  box-shadow: 0 0 0 4px #bd492b15;
+}
+.app.is-ink .sc-note,
+.app.is-ink .sc-root,
+.app.is-ink .sc-branch :is(button, div),
+.app.is-ink .sc-side,
+.sf-ink .bs-paper {
+  border-radius: 7px 12px 5px 9px / 13px 5px 11px 6px;
+  box-shadow:
+    2px 3px 0 #34423023,
+    0 0 0 1.25px #20362aae;
+}
+.app.is-ink .sc-root,
+.app.is-ink .sc-branch div,
+.app.is-ink .sc-solo:not(.frame-2) {
+  color: var(--pen);
+  background: #fffaf0;
+}
+.app.is-ink .sc-note {
+  color: var(--pen);
+  background: #f7e8bf;
+}
+.app.is-ink .sc-note.paper-1 {
+  background: #f3dbcc;
+}
+.app.is-ink .sc-note.paper-2 {
+  background: #dce8da;
+}
+.app.is-ink .sc-orbit svg path {
+  stroke: #667769;
+}
+.app.is-ink .sc-orbit > div svg path {
+  fill: #f1cc79;
+  stroke: var(--pen);
+}
+.app.is-ink .sc-note[aria-pressed='true'] b {
+  background: var(--pen);
+  color: white;
+}
+.sc-echo {
+  display: none;
+}
+.app.is-ink .sc-echo {
+  display: block;
+  opacity: 0.58;
+  stroke-width: 1.25;
+}
+.app.is-ink .branch-0 {
+  --wire: #315947;
+  --tint: #e2ebdf;
+}
+.app.is-ink .branch-1 {
+  --wire: #aa4427;
+  --tint: #f3e4da;
+}
+.app.is-ink .branch-2 {
+  --wire: #815b23;
+  --tint: #f4e9c9;
+}
+.app.is-ink .sc-solo.frame-2 {
+  background: var(--pen);
+}
+.app.is-ink .sc-bars > div i {
+  background: var(--accent);
+}
+.app.is-ink .sc-bars > div:nth-child(2) i {
+  background: var(--seal);
+}
+.app.is-ink .sc-bars > div:nth-child(3) i {
+  background: #bc8b3b;
+}
+.vlab[data-theme='ink'] .vl-prints,
+.vl-portraits {
+  overflow: auto;
+  scrollbar-width: thin;
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+  gap: 17px 2%;
+  font-family: var(--book);
+  font-weight: 700;
+}
+.vlab[data-theme='ink'] .vl-prints img {
+  object-fit: contain;
+}
+.vl-portraits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  container-type: size;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #fffaf1;
+  padding: 3%;
+}
+.vl-portraits > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid #1e342633;
+  gap: 1cqw;
+  padding-bottom: 2cqw;
+  font-size: 2.1cqw;
+}
+.vl-portraits img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.vl-portraits small {
+  display: block;
+  font: 1.64cqw/1.6 var(--ui);
+  color: #6a6a5c;
+  margin: 0.4em 0 0 -0.4em;
+}
+.app.is-ink .sc-side.camp-0 {
+  --camp: var(--accent);
+  --wash: #dfe8de;
+}
+.app.is-ink .sc-solo img.ink-print,
+.app.is-ink .shelf-grid img.ink-print {
+  object-fit: contain;
+}
+.app.is-ink .sc-solo:not(.frame-2) section > span {
+  color: var(--seal);
+}
+.app.is-ink .sc-solo:not(.frame-2) p {
+  color: #5c6259;
+}
+.app.is-ink .sc-solo.frame-2 :is(section > span, p, time) {
+  color: #f4d79e;
+}
+.app.is-ink .sc-steps span {
+  background: #f4d79e;
+}
+.app.is-ink .sc-steps > div + div span:before {
+  background: #f4d79e85;
+}
+.app.is-ink .sc-note[data-winner='true'] {
+  outline: 2px solid var(--seal);
+}
+.app.is-ink .sc-lab .sc-note b {
+  color: var(--pen);
+}
+.app.is-ink .sc-lab .sc-note[aria-pressed='true'] b {
+  color: white;
+}
+.app.is-ink .sc-map .sc-branch button[aria-pressed='true'] {
+  color: white;
+}
+.sf-ink .sf-single .ink-portrait {
+  object-fit: contain;
+}

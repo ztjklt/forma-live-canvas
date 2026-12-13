@@ -1,4 +1,4 @@
-import { artworks } from './art.js'
+import { catalogue as artworks } from './inkArt.js'
 import { excerptNumber } from './publicMap.js'
 import { cardName, kindName, publishScene, imageFor } from './composition.js'
 import { cueKey, reviewFor, sceneModes, sourcesFor } from './playbook.js'
@@ -78,7 +78,8 @@ function opening(body, live, mode, groups) {
   const title = live.title?.trim()
   const label = compact(title) && !offRecord.test(title) ? title : sceneModes[mode]
   const cover = artworks.find((a) => a.src === live.cover)
-  const matched = !cover && live.autoArt !== false && imageFor(label)
+  const matched =
+    !cover && !live.coverSource && !live.needsReview && live.autoArt !== false && imageFor(label)
   const art = cover || artworks.find((a) => a.src === matched)
   const items = [],
     indices = new Set()

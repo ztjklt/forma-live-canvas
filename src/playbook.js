@@ -3,11 +3,35 @@ import { relationCards } from './relations.js'
 import { focusCards, recentFocus, focusActivity } from './emphasis.js'
 import { interviewRows, possibleQuestion } from './interview.js'
 
-export function cueList(records, live, enabled, rules, mode = 'auto') {
+// Only copy an explicit attachment onto a turn if it belongs to that
+// turn alone. One recording batch may have several unrelated branches.
+function manualFor(live) {
+  const choices = new Map()
+  if (!live?.photos || live.needsReview) return choices
+  const linked = new Set()
+  for (const { label } of live.outline || []) {
+    const ids = sourcesFor({ label }, live)
+    const requested = Object.hasOwn(live.photos, label) && !live.photos[label]?.automatic
+    for (const id of ids) {
+      if (linked.has(id) && (choices.has(id) || requested)) choices.set(id, null)
+      else if (requested) choices.set(id, ids.length === 1 ? live.photos[label] : null)
+      linked.add(id)
+    }
+  }
+  return choices
+}
+
+export function cueList(records, live, enabled, rules, mode = 'auto', showReactions = true) {
   const outline = live?.outline || []
   const all = enabled ? focusActivity(focusCards(outline, live?.emphasis), records, rules) : []
   const recent = live && enabled ? recentFocus(outline, records, rules) : null
-  const cards = arrange(records, outline, live?.autoArt !== false)
+  const cards = arrange(
+    records,
+    outline,
+    live?.autoArt !== false && !live?.needsReview,
+    showReactions && !live?.needsReview,
+    manualFor(live),
+  )
   // The synthetic audio lesson has a fixed cue order. Real canvases use
   // relationships in place of single quotes and pair opposite turns.
   const relations = live ? relationCards(records, outline) : []

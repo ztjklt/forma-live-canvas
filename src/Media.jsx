@@ -1,6 +1,8 @@
 import { systemFor } from './visualSystem.js'
 import React, { useEffect, useState } from 'react'
-import { themeArt } from './themeArt.js'
+import { portraits, localPrints } from './inkArt.js'
+import { nativeTheme } from './visualIdentity.js'
+import { printFor } from './themeArt.js'
 
 export const imageTypes = 'image/png,image/jpeg,image/webp,image/avif,image/gif'
 export function readImage(blob, mb = 6) {
@@ -52,11 +54,33 @@ function Frozen({ src, alt }) {
 }
 export function Artwork({ src, alt, visuals }) {
   if (visuals?.motion === false && isGif(src)) return <Frozen key={src} src={src} alt={alt} />
-  return <img src={themeArt(src, visuals?.theme)} alt={alt} draggable="false" />
+  const image = printFor(src, visuals?.theme)
+  return (
+    <img
+      className={localPrints.has(image) ? 'ink-print' : undefined}
+      src={image}
+      alt={alt}
+      draggable="false"
+    />
+  )
 }
 
-// The same emphasis as a marginal pen mark, never a separate illustrated character.
-export function Reaction({ mood, theme }) {
+// Reactions annotate the phrase without replacing its content.
+export function Reaction({ mood, theme, text = '' }) {
+  if ((nativeTheme(theme) === 'ink' || !['wow', 'cheer'].includes(mood)) && Object.hasOwn(portraits, mood)) {
+    const [label, ...choices] = portraits[mood]
+    // The same utterance keeps its illustration on stage and in the replay.
+    let hash = 0
+    for (const ch of text) hash = (Math.imul(hash, 31) + ch.codePointAt(0)) >>> 0
+    return (
+      <img
+        className="reaction ink-portrait"
+        src={choices[hash % choices.length]}
+        alt={label}
+        draggable={false}
+      />
+    )
+  }
   const wow = mood === 'wow'
   const sketch = theme === 'sketch'
   const night = theme === 'night'

@@ -1,8 +1,9 @@
 import { interviewRows, possibleQuestion } from './interview.js'
-import { timeComparison, metricsFor, chartTurn } from './live.js'
+import { timeComparison, chartFor, chartTurn } from './live.js'
 import { seriesFor } from './series.js'
-import { artworks } from './art.js'
-import { lakeAsset } from './model.js'
+import { catalogue as artworks } from './inkArt.js'
+import { artCandidates } from './editorial.js'
+import { isGesture, reactionFor, gestureIsAction } from './visuals.js'
 import { relationFrame, relationNames } from './relations.js'
 import { brainstormFrame } from './brainstorm.js'
 import { excerptNumber } from './publicMap.js'
@@ -23,7 +24,7 @@ export const kindName = {
   focus: '讨论焦点',
 }
 export function chartForm(card) {
-  if (card.kind !== 'bars' || card.bars.length < 3) return 'bars'
+  if (card.kind !== 'bars' || card.bars.length === 2) return 'bars'
   return (
     seriesFor(
       card.bars.map((v) => v.label + ' ' + v.count + v.unit),
@@ -39,34 +40,21 @@ const size = (text) => Array.from(text).length
 const uncertain = /预计|将来|更正|口误|不对|假设|估计|可能|大概|如果|大约|至少|最多|暂定|[?？]/u
 
 export function imageFor(text) {
-  if (/禁止|不配图|不放图|不要|请勿|别用|别放|去掉|不展示|不使用/.test(text)) return
-  if (/湖面|小舟/.test(text) && /夕阳|群山/.test(text)) return lakeAsset
-  // Prefer concrete clues to a generic "business" or "meeting" illustration.
-  const best = artworks
-    .map((a) => ({ a, score: a.tags.filter((t) => text.includes(t)).reduce((s, t) => s + t.length, 0) }))
-    .sort((a, b) => b.score - a.score)[0]
-  return best?.score >= 3 ? best.a.src : undefined
+  return artCandidates({ points: [text] })[0]?.asset.src
 }
 
 function comparison(label, points) {
-  if (
-    uncertain.test(label + points.join('')) ||
-    points.some((p) => /下降了|上升了|取消|其实|并非|没到/.test(p))
-  )
-    return
-  const pair = metricsFor(points)
-  if (pair && pair.every((m) => !/[％%]/.test(m.unit) || Number(m.count) <= 100)) return pair
-  const series = seriesFor(points, label)
-  if (!series || series.values.length < 2) return
-  const values = series.values
-  const max = Math.max(...values.map((v) => v.count))
-  if (!max || values.some((v) => v.unit === '%' && v.count > 100)) return
+  const chart = chartFor(points, label)
+  if (!chart) return
+  if (chart.metrics) return points.length <= 2 ? chart.metrics : undefined
+  const values = chart.series.values
+  const max = values.length === 1 ? 100 : Math.max(...values.map((v) => v.count))
   return values.map((v) => ({ ...v, width: (v.count / max) * 100 }))
 }
 
 // Do not truncate a long utterance or synthesize a missing conclusion. The
 // speaker can select a shorter excerpt in the transcript picker.
-export function arrange(records, outline = [], allowArt = true) {
+export function arrange(records, outline = [], allowArt = true, showReactions = true, manual = new Map()) {
   const rows = interviewRows(records)
   const cards = []
   for (const [index, { text, speaker, at }] of rows.entries()) {
@@ -81,7 +69,9 @@ export function arrange(records, outline = [], allowArt = true) {
     const base = { id: 'r' + index, indices: [index], text, speaker, at, source: '原文' }
     const durations = !uncertain.test(text) && timeComparison(text)
     const series = chartTurn(text)
-    const rawPair = text.match(/^([\p{Script=Han}]{2,6})[：:]\s*(.+)$/u)
+    const rawPair =
+      text.match(/^([\p{Script=Han}]{2,6})[：:]\s*(.+)$/u) ||
+      text.match(/^([\p{Script=Han}]{1,4}(?:率|占比|比重|份额))[,，]?\s*(\d+(?:\.\d+)?[%％][。]?)$/u)
     const points =
       durations ||
       series?.points ||
@@ -90,13 +80,20 @@ export function arrange(records, outline = [], allowArt = true) {
         .split(/[，,、；;]/u)
         .map((s) => s.trim())
     const label = durations ? '用时对比' : series?.label || rawPair?.[1]
-    const bars = points && comparison(label, points)
-    const asking = /[?？]/.test(text)
+    const asking = /[?？]|(?:吗|呢)[。！!]*$/.test(text)
+    const bars = points && !asking && comparison(label, points)
     const before = possibleQuestion(rows, index)
-    const img = allowArt && !asking ? imageFor(text) : null
+    const mood = showReactions && !manual.has(index) && !bars && !asking && reactionFor(text)
+    const img =
+      !bars &&
+      !asking &&
+      size(text) <= 42 &&
+      (manual.has(index)
+        ? manual.get(index)?.src
+        : allowArt && (!mood || gestureIsAction(mood)) && imageFor(text))
     if (bars) cards.push({ ...base, kind: 'bars', label, bars })
     else if (asking) cards.push({ ...base, kind: 'question' })
-    else if (img && size(text) <= 42) cards.push({ ...base, kind: 'illustration', img })
+    else if (img) cards.push({ ...base, kind: 'illustration', img })
     else if (
       before === index - 1 &&
       before >= 0 &&
@@ -111,7 +108,7 @@ export function arrange(records, outline = [], allowArt = true) {
         question: rows[before].text,
         host: rows[before].speaker,
       })
-    else cards.push({ ...base, kind: 'quote' })
+    else cards.push({ ...base, kind: 'quote', ...(mood ? { mood } : {}) })
   }
   for (const [index, b] of outline.entries()) {
     if (!b.points?.length || !b.label) continue
@@ -164,6 +161,7 @@ export function publishScene(card, theme, showNames = true) {
   } else {
     frame.text = card.text
     if (kind === 'illustration') frame.img = card.img
+    if (kind === 'quote' && isGesture(card.mood)) frame.mood = card.mood
     if (kind === 'pair') {
       frame.question = card.question
       if (showNames) frame.host = card.host

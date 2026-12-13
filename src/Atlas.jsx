@@ -1,14 +1,15 @@
 import { nativeTheme } from './visualIdentity.js'
 import { systemFor } from './visualSystem.js'
 import React from 'react'
-import { artworks } from './art.js'
-import { themeArt, themePattern } from './themeArt.js'
+import { catalogue } from './inkArt.js'
+import { Artwork } from './Media.jsx'
+import { themePattern } from './themeArt.js'
 import { Phrasing } from './Interview.jsx'
 import { chartForm } from './composition.js'
 import './atlas.css'
 
 export function Atlas({ scene, onChapter }) {
-  const art = artworks.find((a) => a.id === scene.artId)
+  const art = catalogue.find((a) => a.id === scene.artId)
   const Row = onChapter ? 'button' : 'div'
   return (
     <div className="at-cover" data-count={scene.items.length} style={{ '--chapters': scene.items.length }}>
@@ -19,7 +20,11 @@ export function Atlas({ scene, onChapter }) {
             <Phrasing text={scene.label} />
           </h2>
         </div>
-        <img alt="" src={art ? themeArt(art.src, scene.theme) : themePattern(scene.label, scene.theme)} />
+        {art ? (
+          <Artwork alt="" src={art.src} visuals={{ theme: scene.theme }} />
+        ) : (
+          <img alt="" src={themePattern(scene.label, scene.theme)} />
+        )}
       </div>
       <div className="at-index">
         {scene.items.map(({ text, tag }, index) => (
@@ -269,6 +274,9 @@ export function Chart({ scene }) {
     return (
       <div className="at-share">
         <svg viewBox="0 0 360 360" aria-hidden="true">
+          {values.length === 1 && (
+            <circle cx="180" cy="180" r={r} stroke="var(--rule)" fill="none" strokeWidth={width} />
+          )}
           {values.map((v, i) => {
             const offset = total
             total += v.count
@@ -290,10 +298,10 @@ export function Chart({ scene }) {
           })}
           <RingBezel theme={theme} />
           <text x="180" y="174" fill="var(--writing)" fontSize="49" fontWeight="640">
-            100%
+            {values.length === 1 ? values[0].count + '%' : '100%'}
           </text>
           <text x="180" y="214" fill="var(--muted)" fontSize="22">
-            合计
+            {values.length === 1 ? values[0].label : '合计'}
           </text>
         </svg>
         <div>

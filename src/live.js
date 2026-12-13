@@ -88,7 +88,13 @@ export function startsTurn(records, incoming) {
 
 export function metricsFor(points) {
   if (points.length !== 2) return null
-  if (points.some((t) => /约|可能|至少|估计|大概|预计|将近|超过|不足|少于|不|更正|左右|[~～]/.test(t)))
+  if (
+    points.some((t) =>
+      /约|可能|至少|至多|最多|估计|大概|预计|将近|超过|不足|多于|少于|高于|低于|不|没|更正|左右|[~～]/.test(
+        t,
+      ),
+    )
+  )
     return null
   const metrics = points.map((t) =>
     t.match(
@@ -103,13 +109,42 @@ export function metricsFor(points) {
     return null
   const values = metrics.map((m) => numeral(m[2]) * (durations[m[3]] || 1))
   const max = Math.max(...values)
-  if (!max) return null
+  if (!max || metrics.some((m, i) => /[%％]/.test(m[3]) && values[i] > 100)) return null
   return metrics.map((m, i) => ({
     label: m[1].trim(),
     count: m[2],
     unit: m[3],
     width: (100 * values[i]) / max,
   }))
+}
+
+// A single chart decision for the map, artwork picker and speaker's desk.
+// A pair may have a trailing note on a map, but the note must remain visible.
+export function chartFor(points, label = '') {
+  if (
+    !points?.length ||
+    /[?？]|暂定|假设|计划|目标|更正|纠正|说错|改口|并未|错误|未定|待定|保密|不要上屏|不公开|别上屏|不对|口误|如果|可能|将来|预计|约|至少|至多|估计|待核|有误|其实|并非|没到|取消|下降了|上升了/.test(
+      [label, ...points].join('\n'),
+    )
+  )
+    return null
+  const series = seriesFor(points, label)
+  if (series) return { series, metrics: null }
+  if (
+    points
+      .slice(2)
+      .some((p) => /\d|[%％]|[零一二两三四五六七八九十百千万](?:人|元|次|分钟|秒|小时|天|件|个)/u.test(p))
+  )
+    return null
+  const pair =
+    points.length === 1
+      ? points[0]
+          .replace(/[。；;]$/u, '')
+          .split(/[，,、；;。\n]/u)
+          .map((p) => p.trim())
+      : points.slice(0, 2)
+  const metrics = metricsFor(pair)
+  return metrics ? { series: null, metrics } : null
 }
 
 // A complete, explicitly titled list of observations can go straight to a chart.
@@ -166,9 +201,7 @@ export function liveMap(session, positions = {}) {
       x: side * 276,
     })
     const photo = session.photos?.[label]
-    const series = seriesFor(points, label)
-    const metrics =
-      !series && !points.slice(2).some((p) => /\d|[%％]/u.test(p)) ? metricsFor(points.slice(0, 2)) : null
+    const { series, metrics } = chartFor(points, label) || {}
     const anchor = photo?.anchor && !series && !metrics ? points.indexOf(photo.anchor) : -1
     const addPicture = () =>
       nodes.push({
@@ -202,7 +235,7 @@ export function liveMap(session, positions = {}) {
       if (series || (metrics && k < 2)) return
       const quote = cite?.point === k
       const reaction = session.reactions?.[label]
-      const mood = !quote && reaction?.point === k ? reaction.mood : null
+      const mood = reaction?.point === k ? reaction.mood : null
       nodes.push({
         id: group + '-' + k,
         group,

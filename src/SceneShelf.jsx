@@ -1,3 +1,5 @@
+import { plates } from './inkArt.js'
+import { nativeTheme } from './visualIdentity.js'
 import { ThemeMark } from './ThemeMark.jsx'
 import { styleTokens } from './visualSystem.js'
 import { LabButton, VisualLab } from './VisualLab.jsx'
@@ -6,12 +8,12 @@ import { Check, CirclePlay } from 'lucide-react'
 import { sceneModes } from './playbook.js'
 import { styles } from './visuals.js'
 import { artworks } from './art.js'
-import { themeArt } from './themeArt.js'
+import { printFor } from './themeArt.js'
 import './sceneShelf.css'
 
 const view = artworks.find((a) => a.id === 'river').src
 export const hints = {
-  auto: '实时转写，按内容生成导图和演示画面',
+  auto: '实时转写，自动整理成画布',
   interview: '优先配对问题和回答，保留发言人和时间',
   debate: '将正反双方的发言并排展示，核实后再上屏',
   brainstorm: '把发言和观众投稿整理为便签，分组后发起投票',
@@ -19,6 +21,15 @@ export const hints = {
 }
 
 function Graphic({ id, theme }) {
+  if (nativeTheme(theme) === 'ink')
+    return (
+      <img
+        className="ss-print"
+        draggable={false}
+        alt=""
+        src={plates[id === 'interview' ? 'interview-mode' : id]}
+      />
+    )
   const ink = 'var(--ss-ink)',
     page = 'var(--ss-paper)',
     blue = 'var(--ss-blue)',
@@ -61,7 +72,7 @@ function Graphic({ id, theme }) {
             y="25"
             width="45"
             height="30"
-            href={themeArt(view, theme)}
+            href={printFor(view, theme)}
             preserveAspectRatio="xMidYMid slice"
             style={{ clipPath: 'inset(0 round 4px)' }}
           />
@@ -149,7 +160,11 @@ function Graphic({ id, theme }) {
 export function SceneShelf({ mode, change, theme, setTheme, trial, disabled }) {
   const [lab, show] = React.useState(() => new URLSearchParams(location.search).get('open') === 'styles')
   return (
-    <section {...styleTokens(theme)} className={'scene-shelf ss-theme-' + theme} aria-label="演示场景">
+    <section
+      {...styleTokens(theme)}
+      className={'scene-shelf ss-theme-' + nativeTheme(theme)}
+      aria-label="演示场景"
+    >
       <header>
         <strong>演示场景</strong>
         {trial && (

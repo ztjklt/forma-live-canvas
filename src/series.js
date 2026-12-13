@@ -54,6 +54,7 @@ export function seriesFor(points, label = '') {
   if (values.some((v) => !v || v.unit !== values[0].unit)) return null
   if (new Set(values.map((v) => v.label)).size !== values.length) return null
   const percent = values[0].unit === '%'
+  if (percent && values.some((v) => v.count > 100)) return null
   if (values.length === 1) {
     if (!percent || values[0].count > 100 || /增|降|涨|跌|变化|同比|环比/u.test(topic + values[0].label))
       return null

@@ -1,3 +1,4 @@
+import { plates } from './inkArt.js'
 import { SceneShelf, hints as sceneHints } from './SceneShelf.jsx'
 import { roundtable } from './roundtable.js'
 import React, { useState, useEffect, useRef } from 'react'
@@ -24,7 +25,7 @@ import { Library } from './CanvasLibrary.jsx'
 import { ListeningArchive } from './ListeningArchive.jsx'
 import { routesFor, textCanvas } from './launch'
 import { visualExample, pierExample } from './editorial'
-import symbol from '../desktop/icons/weave.svg?inline'
+import { RidgeSignature } from './RidgeSignature.jsx'
 import { emphasisExample } from './FrequencyDemo'
 import { Scenarios } from './Scenarios'
 
@@ -43,84 +44,6 @@ const options = {
   ],
   writer: Object.entries(routes.writer.options),
 }
-const threads = Array.from({ length: 31 }, (_, i) => {
-  const v = i / 30
-  return (
-    'M-30 ' +
-    (134 - v * 104) +
-    ' C72 ' +
-    (132 - v * 168) +
-    ' 151 ' +
-    (15 + v * 130) +
-    ' 240 ' +
-    (89 + v * 6) +
-    ' S354 ' +
-    (177 - v * 123) +
-    ' 438 ' +
-    (118 - v * 30) +
-    ' S549 ' +
-    (71 + v * 48) +
-    ' 616 ' +
-    (90 + v * 9)
-  )
-})
-const right = Array.from({ length: 31 }, (_, i) => {
-  const v = i / 30
-  return (
-    'M824 ' +
-    (99 - v * 8) +
-    ' C917 ' +
-    (90 + v * 32) +
-    ' 930 ' +
-    (52 + v * 68) +
-    ' 1018 ' +
-    (66 + v * 71) +
-    ' S1150 ' +
-    (146 - v * 120) +
-    ' 1245 ' +
-    (86 + v * 6) +
-    ' S1350 ' +
-    (28 + v * 132) +
-    ' 1470 ' +
-    (36 + v * 120)
-  )
-})
-const Signature = React.memo(function Signature() {
-  return (
-    <div className="loom-signature">
-      <div className="loom-silk" aria-hidden="true">
-        <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="strandL">
-              <stop stopColor="#697bff" />
-              <stop offset=".52" stopColor="#1a96ff" />
-              <stop offset=".84" stopColor="#0ad1c1" />
-              <stop offset="1" stopColor="#20cab7" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="strandR">
-              <stop stopColor="#6885ed" stopOpacity="0" />
-              <stop offset=".18" stopColor="#6c79ff" />
-              <stop offset=".6" stopColor="#884bff" />
-              <stop offset="1" stopColor="#cf7ed8" />
-            </linearGradient>
-          </defs>
-          {[threads, right].map((curves, i) => (
-            <g key={i} stroke={i ? 'url(#strandR)' : 'url(#strandL)'} fill="none" strokeWidth=".86">
-              {curves.map((d, k) => (
-                <path d={d} key={d} strokeOpacity={0.15 + 0.29 * Math.sin((Math.PI * k) / 30)} />
-              ))}
-            </g>
-          ))}
-        </svg>
-      </div>
-      <img src={symbol} width="96" height="96" draggable={false} alt="" />
-      <h1>
-        织语<span>VoxWeave</span>
-      </h1>
-    </div>
-  )
-})
-
 function Route({ kind, id, values, change, icon: Icon }) {
   return (
     <label className="loom-route" title={kind === 'speech' ? '选择转写方式' : '选择观点整理模型'}>
@@ -261,9 +184,13 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
     }
   }
   if (drawer === 'archive') return <ListeningArchive close={() => library(true)} enter={enter} />
-  if (scenes) return <Scenarios close={() => preview(false)} modal={modal} />
+  if (scenes) return <Scenarios theme={visuals.theme} close={() => preview(false)} modal={modal} />
   return (
-    <section className="loom-home" aria-label="织语首页">
+    <section
+      className="loom-home"
+      style={{ '--paper-grain': 'url(' + plates.paper + ')' }}
+      aria-label="织语首页"
+    >
       <header className="loom-top">
         <div className="ca-shortcuts">
           <button aria-label="画布库" className="loom-library" onClick={() => library(true)} disabled={busy}>
@@ -282,7 +209,12 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
           </button>
         </div>
         <div className="loom-tools">
-          <button className="loom-scenarios" onClick={() => preview(true)} disabled={busy}>
+          <button
+            className="loom-scenarios"
+            aria-label="场景预览"
+            onClick={() => preview(true)}
+            disabled={busy}
+          >
             <Layers size={16} />
             场景预览
           </button>
@@ -344,7 +276,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
       </header>
       <div className="loom-scroll">
         <div className="loom-center">
-          <Signature />
+          <RidgeSignature motion={visuals.motion} mode={mode} scene={sceneMode} />
           <div className="loom-content">
             <form className="loom-compose" onSubmit={submit}>
               <fieldset disabled={busy}>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { styles } from './visuals.js'
 import { artworks } from './art.js'
-import { themeArt } from './themeArt.js'
+import { Artwork } from './Media.jsx'
 
 const view = artworks.find((a) => a.id === 'river').src
 export function VisualMenu({ expanded, toggle, visuals, setVisuals, showExample, browse }) {
@@ -52,7 +52,7 @@ export function VisualMenu({ expanded, toggle, visuals, setVisuals, showExample,
                 }}
               >
                 <div className="swatch">
-                  <img alt="" src={themeArt(view, id)} />
+                  <Artwork alt="" src={view} visuals={{ theme: id }} />
                   <i />
                   <i />
                 </div>
@@ -84,7 +84,7 @@ export function VisualMenu({ expanded, toggle, visuals, setVisuals, showExample,
           <hr />
           {[
             ['emphasis', '突出反复提及的主题', TrendingUp],
-            ['reactions', '情绪贴纸', Smile],
+            ['reactions', '情绪与动作插画', Smile],
             ['motion', '播放动效与 GIF', Clapperboard],
           ].map(([key, title, Icon]) => (
             <button

@@ -38,7 +38,7 @@ function createStudio() {
     height: Math.min(area.height, 906),
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#f8faff',
+    backgroundColor: '#f7f1e7',
     titleBarStyle: 'hidden',
     trafficLightPosition: { x: 18, y: 24 },
     webPreferences: {
@@ -92,7 +92,7 @@ function createStudio() {
       overrideBrowserWindowOptions: {
         ...bounds,
         title: '织语 · 投影',
-        backgroundColor: '#f8faff',
+        backgroundColor: '#f7f1e7',
         titleBarStyle: 'default',
         webPreferences: {
           contextIsolation: true,

@@ -117,8 +117,20 @@ export function Director({
     recent,
     all,
   } = useMemo(
-    () => cueList(records, live, visuals.emphasis !== false, desk.topicRules, program),
-    [records, live?.outline, live?.autoArt, live?.emphasis, visuals.emphasis, desk.topicRules, program],
+    () => cueList(records, live, visuals.emphasis !== false, desk.topicRules, program, visuals.reactions),
+    [
+      records,
+      live?.outline,
+      live?.photos,
+      live?.sources,
+      live?.needsReview,
+      live?.autoArt,
+      live?.emphasis,
+      visuals.emphasis,
+      desk.topicRules,
+      program,
+      visuals.reactions,
+    ],
   )
   const normalDeck = useMemo(() => programFor(cues, program), [cues, program])
   const checks = useMemo(() => findCorrections(records), [records])

@@ -22,6 +22,11 @@ for (const filename of ['muse.png', 'lake.png', 'interview.mp3', 'celebrate.gif'
   if (!js.includes(url)) throw Error('Missing bundled asset ' + url)
   js = js.replaceAll(url, 'data:' + type + ';base64,' + read(url).toString('base64'))
 }
+// Inline only known packaged artwork, never user-provided URLs.
+js = js.replace(
+  /\/art\/ink-[a-z0-9-]+\.webp/g,
+  (url) => 'data:image/webp;base64,' + read(url.slice(1)).toString('base64'),
+)
 html = html
   .replace(/<script[^>]+src="[^"]+\.js"[^>]*><\/script>/, '')
   .replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g, (m, path) => offlineStyle(path))

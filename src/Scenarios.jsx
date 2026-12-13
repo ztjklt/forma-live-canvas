@@ -1,3 +1,4 @@
+import { Artwork } from './Media.jsx'
 import React, { useEffect, useState } from 'react'
 import {
   ArrowLeft,
@@ -294,7 +295,7 @@ const survey = [
   ['担心赶不上车', 18],
   ['怕影响邻居', 12],
 ]
-function Speech({ index }) {
+function Speech({ index, theme }) {
   const [part, title, sub] = slides[index]
   return (
     <div className={'sc-solo sc-appear frame-' + index} key={index}>
@@ -306,7 +307,7 @@ function Speech({ index }) {
         <p>{sub}</p>
       </section>
       {index === 0 ? (
-        <img src={river} alt="河畔的城市与帆船" />
+        <Artwork src={river} visuals={{ theme }} alt="河畔的城市与大桥" />
       ) : index === 1 ? (
         <div className="sc-bars">
           {survey.map(([name, n]) => (
@@ -344,16 +345,30 @@ const branches = [
   ['邻里', '散场音量', '居民反馈'],
   ['交通', '步行路线', '末班接驳'],
 ]
-function MindMap({ branch, focus }) {
+function MindMap({ branch, focus, theme }) {
   return (
     <div className="sc-map">
       <div className="sc-root">
-        <img src={river} alt="" />
+        <Artwork src={river} visuals={{ theme }} alt="" />
         老码头之夜
       </div>
       {branches.map(([item, a, b], i) => (
         <div className={'sc-branch branch-' + i} key={item} data-dim={branch !== -1 && branch !== i}>
           <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              className="sc-echo"
+              d={
+                'M240 150C374 146 305 ' +
+                (55 + i * 100) +
+                ' 449 ' +
+                (50 + i * 100) +
+                'M550 ' +
+                (50 + i * 100) +
+                'c106 2 38 -26 154 -21M550 ' +
+                (50 + i * 100) +
+                'c95 -1 48 26 154 21'
+              }
+            />
             <path d={'M240 150C380 150 300 ' + (50 + i * 100) + ' 449 ' + (50 + i * 100)} />
             <path
               d={
@@ -392,7 +407,7 @@ function Pages({ items, index, select }) {
     </div>
   )
 }
-export function Scenarios({ close, modal }) {
+export function Scenarios({ close, modal, theme }) {
   const [mode, change] = useState(0)
   const [wide, expand] = useState(false)
   const [sorted, sort] = useState(false)
@@ -465,8 +480,8 @@ export function Scenarios({ close, modal }) {
           )}
           {id === 'debate' && <Debate index={index} />}
           {id === 'talk' && <Interview index={index} trio={trio} />}
-          {id === 'solo' && <Speech index={index} />}
-          {id === 'map' && <MindMap branch={index} focus={focus} />}
+          {id === 'solo' && <Speech theme={theme} index={index} />}
+          {id === 'map' && <MindMap theme={theme} branch={index} focus={focus} />}
         </div>
       </div>
       <footer className="sc-foot">

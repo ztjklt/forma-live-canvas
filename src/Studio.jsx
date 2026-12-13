@@ -983,8 +983,8 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     }
   }
   const stage = useMemo(
-    () => stageView(session, visuals.emphasis, desk.topicRules),
-    [session, visuals.emphasis, desk.topicRules],
+    () => stageView(session, visuals.emphasis, desk.topicRules, visuals.reactions),
+    [session, visuals.emphasis, desk.topicRules, visuals.reactions],
   )
   const recordNodes = useRef(null)
   const speakerChecks = useMemo(

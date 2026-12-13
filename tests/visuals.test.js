@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { catalogue } from '../src/inkArt.js'
 import { artworks, sketchSrc } from '../src/art.js'
 import { houseArt, visualExample, stageView, matchPhotos } from '../src/editorial.js'
 import { chartTurn, liveMap } from '../src/live.js'
@@ -8,7 +9,7 @@ import { visualSettings, visualKey } from '../src/visuals.js'
 import { deepOutline, qwenOutline, summarize } from '../server/providers.js'
 
 test('all local drawings have a stable alternate rendition, other assets are unchanged', () => {
-  assert.equal(houseArt.length, 11)
+  assert.equal(houseArt.length, catalogue.length + 3)
   const sources = new Set()
   for (const a of artworks) {
     assert.equal(sketchSrc(a.src), sketchSrc(a.src))
@@ -29,7 +30,7 @@ test('explicit choice wins on normal loads, style links only override their own 
     globalThis.window = { matchMedia: () => ({ matches: true }) }
     globalThis.location = { search: '' }
     globalThis.localStorage = { getItem: () => null }
-    assert.deepEqual(visualSettings(), { theme: 'studio', motion: false, reactions: true, emphasis: true })
+    assert.deepEqual(visualSettings(), { theme: 'ink', motion: false, reactions: true, emphasis: true })
     globalThis.localStorage = {
       getItem: (k) =>
         k === visualKey

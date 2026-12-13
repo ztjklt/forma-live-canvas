@@ -233,6 +233,7 @@ export function systemFor(id) {
 export function handStyle(id) {
   return id === 'sketch' || systemFor(id)?.type === 'hand'
 }
+const inkId = styleId(systems.ink)
 export function styleTokens(id) {
   const s = systemFor(id)
   if (!s) return {}
@@ -266,6 +267,7 @@ export function styleTokens(id) {
   return {
     style: vars,
     'data-visual': s.layout,
+    'data-native-motion': id === 'ink' || id === inkId ? '' : undefined,
     'data-texture': s.texture,
     'data-art': s.art,
     'data-hover': s.motion.hover,
@@ -276,7 +278,7 @@ export function styleTokens(id) {
 export const artStyles = {
   natural: '明亮自然的分层插画，提炼真实物体的轮廓和空间关系。',
   graphite: '单色石墨速写，黑白大关系，细排线刻画质感，主色只做小面积套印。',
-  woodcut: '东方木刻套色，松墨刀痕、飞白、纸纹和大片留白。远处山水由浅至深，少量朱印色点睛。',
+  woodcut: '纸本手绘版画，墨绿钢笔细描、短排线、木刻飞白，米白纸纹和大片留白。朱砂仅作小面积套色。',
   cyanotype: '蓝晒工程图，深蓝底和浅色轮廓，正交结构、细格线与清晰的几何剖面。',
   gouache: '柔和的水粉拼贴，圆润剪影层叠、干刷边缘和细腻的纸张颗粒。',
   screenprint: '复古丝网印刷，强烈明暗、克制的网点、清晰大色块和聚光构图。',

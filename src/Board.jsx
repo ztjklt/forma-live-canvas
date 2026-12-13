@@ -76,7 +76,7 @@ function Tile({ node: n, visuals }) {
         ) : (
           <Artwork
             visuals={visuals}
-            alt={n.image ? n.label : '蓝色像素中的古典雕塑'}
+            alt={n.image ? n.label : '古典雕塑与数字艺术'}
             src={n.image || rootAsset}
           />
         )}
@@ -129,7 +129,12 @@ function Tile({ node: n, visuals }) {
         <div className="quote-glyph" aria-hidden="true">
           “
         </div>
-        <blockquote>{n.label}</blockquote>
+        <blockquote>
+          {n.mood && visuals?.reactions !== false && (
+            <Reaction theme={visuals?.theme} mood={n.mood} text={n.label} />
+          )}
+          {n.label}
+        </blockquote>
         <div className="byline">
           <span className="avatar small">
             {n.citation ? n.citation.name.match(/\d+$/)?.[0] || n.citation.name[0] : '林'}
@@ -147,7 +152,9 @@ function Tile({ node: n, visuals }) {
     )
   return (
     <>
-      {n.mood && visuals?.reactions !== false && <Reaction theme={visuals?.theme} mood={n.mood} />}
+      {n.mood && visuals?.reactions !== false && (
+        <Reaction theme={visuals?.theme} mood={n.mood} text={n.label} />
+      )}
       <span>{n.label}</span>
     </>
   )
@@ -166,6 +173,7 @@ export const Board = memo(function Board({
   visuals,
 }) {
   const sketch = visuals?.theme === 'sketch'
+  const ink = nativeTheme(visuals?.theme) === 'ink'
   const system = systemFor(visuals?.theme)
   const group = parentOf(nodes, focus)
   const view = nodes.filter((n) => shown.has(n.id))
@@ -208,8 +216,8 @@ export const Board = memo(function Board({
                 (dim(n) || (main && focus !== 'root' && !story) || isolated ? ' blurred' : '')
               }
             >
-              {sketch ? (
-                <SketchWire d={link.d} color={wireColor} main={main} emphasis={n.emphasis?.level} />
+              {sketch || ink ? (
+                <SketchWire ink={ink} d={link.d} color={wireColor} main={main} emphasis={n.emphasis?.level} />
               ) : (
                 <path
                   fill="none"
@@ -278,7 +286,7 @@ export const Board = memo(function Board({
           onClick={(e) => onNode(n, e)}
           style={{ left: n.x - n.w / 2, top: n.y - n.h / 2, width: n.w, height: n.h }}
         >
-          {sketch && <SketchFrame node={n} />}
+          {(sketch || ink) && <SketchFrame node={n} ink={ink} />}
           <Tile node={n} visuals={visuals} />
         </button>
       ))}
@@ -347,7 +355,9 @@ export function Spotlight({ node, branch, source, space, onBack, visuals }) {
               {branch.headline || branch.label}
             </div>
           )}
-          {node.mood && visuals?.reactions !== false && <Reaction theme={visuals?.theme} mood={node.mood} />}
+          {node.mood && visuals?.reactions !== false && (
+            <Reaction theme={visuals?.theme} mood={node.mood} text={node.label} />
+          )}
           {node.series ? (
             <Series
               theme={visuals?.theme}

@@ -316,20 +316,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-visual] .board:not(.instant) {
+  [data-visual]:not([data-native-motion]) .board:not(.instant) {
     transition-duration: var(--vs-camera);
   }
-  [data-visual] .wire {
+  [data-visual]:not([data-native-motion]) .wire {
     animation-duration: var(--vs-time);
   }
-  [data-visual] .node.node,
-  .sf-stage[data-visual] .sf-inner {
+  [data-visual]:not([data-native-motion]) .node.node,
+  .sf-stage[data-visual]:not([data-native-motion]) .sf-inner {
     animation: var(--vs-enter) var(--vs-time) cubic-bezier(0.22, 0.7, 0.16, 1) both;
   }
   [data-hover='lift'] .board .node:hover {
     transform: translateY(-3px);
   }
-  [data-hover='ring'] .board .node:hover {
+  [data-hover='ring']:not([data-native-motion]) .board .node:hover {
     box-shadow: 0 0 0 3px var(--vs-primary);
   }
   [data-hover='none'] .board .node:hover {
@@ -973,44 +973,7 @@
   fill: #fff;
   stroke-width: 2.2;
 }
-.board[data-board='ink'] .node.hero {
-  background: linear-gradient(0deg, #fffcf8c9, transparent);
-  box-shadow: none;
-  border: 1px solid #65796330;
-  border-inline: 0.14em solid #677d6344;
-  border-radius: 24px 4px;
-}
-.board[data-board='ink'] .node.hero img {
-  border-radius: 50%;
-  width: 144px;
-  outline: 1px solid #45665277;
-  outline-offset: 4px;
-}
-.board[data-board='ink'] .node.text {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--edge);
-  box-shadow: none;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.board[data-board='ink'] .node.branch:not([data-emphasis='2']) {
-  border: none;
-  border-inline-start: 4px solid var(--vs-branch);
-  background: linear-gradient(90deg, var(--tone), var(--vs-page));
-  box-shadow: none;
-}
-.board[data-board='ink'] .wire {
-  stroke-width: 1.85;
-}
-.board[data-board='ink'] .node.branch svg {
-  color: var(--vs-branch);
-}
-.board[data-board='ink'] .node.chart {
-  border: 1px solid var(--edge);
-  box-shadow: none;
-}
+
 .board[data-board='blue'] .node {
   background-color: color-mix(in srgb, var(--vs-card) 76%, transparent);
   border-color: var(--edge);

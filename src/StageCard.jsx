@@ -1,8 +1,8 @@
+import { Reaction, Artwork } from './Media.jsx'
 import { nativeTheme } from './visualIdentity.js'
 import { styleTokens } from './visualSystem.js'
 import React from 'react'
 import { Quote, MessagesSquare } from 'lucide-react'
-import { themeArt } from './themeArt.js'
 import { kindName } from './composition'
 import { relationNames } from './relations'
 import { RelationScene } from './Relations.jsx'
@@ -149,7 +149,7 @@ export function StageCard({ scene, onChapter }) {
               </p>
               <Caption scene={scene} />
             </div>
-            <img alt="" src={themeArt(scene.img, theme)} />
+            <Artwork alt="" src={scene.img} visuals={{ theme }} />
           </div>
         ) : kind === 'pair' ? (
           <div className="sf-duo">
@@ -169,7 +169,13 @@ export function StageCard({ scene, onChapter }) {
           </div>
         ) : (
           <div className="sf-single">
-            {kind === 'idea' ? <MessagesSquare /> : kind !== 'question' && <Quote fill="currentColor" />}
+            {kind === 'quote' && scene.mood ? (
+              <Reaction mood={scene.mood} text={text} theme={theme} />
+            ) : kind === 'idea' ? (
+              <MessagesSquare />
+            ) : (
+              kind !== 'question' && <Quote fill="currentColor" />
+            )}
             <p>
               <Phrasing text={text} />
             </p>

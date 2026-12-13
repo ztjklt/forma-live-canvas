@@ -1,3 +1,6 @@
+import { plates } from './inkArt.js'
+import { rootAsset, lakeAsset } from './model.js'
+import { nativeTheme } from './visualIdentity.js'
 import { artworks, sketchSrc } from './art.js'
 import { systemFor } from './visualSystem.js'
 import {
@@ -226,6 +229,16 @@ export function themePattern(title, theme) {
   const s = Array.from(String(title)).reduce((n, c) => (n * 31 + c.codePointAt(0)) % 29, 1)
   return print('cover:' + theme + ':' + s, family, colors.page, () => motif(family, colors, s))
 }
+// Keep original IDs in saved sessions. Only resolve the local print at display time.
+export function printFor(src, theme) {
+  if (nativeTheme(theme) === 'ink') {
+    if (src === rootAsset) return plates.ai
+    if (src === lakeAsset) return plates.lake
+    return plates[bySource.get(src)] || src
+  }
+  return themeArt(src, theme)
+}
+
 export function themeArt(src, theme) {
   const id = bySource.get(src)
   if (!id) return src

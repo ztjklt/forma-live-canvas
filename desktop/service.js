@@ -9,6 +9,7 @@ const mime = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',

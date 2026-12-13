@@ -21,6 +21,8 @@ export const rootAsset = '/art/muse.png',
   lakeAsset = '/art/lake.png',
   soundtrack = '/art/interview.mp3'
 export function coverFor(session) {
+  if (session.cover === null || (!session.cover && (session.autoArt === false || session.needsReview)))
+    return null
   return session.cover || (/创意|创作|艺术|绘画|美学|雕塑|创造力/.test(session.title) ? rootAsset : null)
 }
 export function createMap(overrides = {}, extras = []) {
