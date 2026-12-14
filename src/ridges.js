@@ -97,17 +97,17 @@ function wash(ctx, length, stops, origin = 0) {
   return gradient
 }
 
-export function createLandscape(ctx, width, height, ratio) {
+export function createLandscape(ctx, width, height, ratio, stage = '') {
   const center = width / 2
-  const gap = ridgeMargin(width)
+  const gap = stage ? 0 : ridgeMargin(width)
   const length = Math.max(1, center - gap)
   const steps = Math.ceil(length / 2.5)
   const dx = length / steps
   const columns = new Float32Array((steps + 1) * 7)
   const line = new Float32Array(steps + 1)
   const scale = Math.min(1, height / 205, length / 420)
-  const density = Math.max(0.38, scale)
-  const sunSize = Math.max(4.5, 13 * scale)
+  const density = Math.max(0.38, scale) * (stage ? 0.82 : 1)
+  const sunSize = Math.max(4.5, (stage ? 15 : 13) * scale)
   const ink = wash(ctx, length, [
     [0, '#304c3f00'],
     [0.16, '#355f52b3'],
@@ -129,9 +129,12 @@ export function createLandscape(ctx, width, height, ratio) {
   ])
 
   function drawSun(time, touch) {
-    const x = length * 0.402 + scale * (3 * sin(time * 0.3) - touch.strength * touch.x * 6)
-    const y = height * 0.248 + scale * (3 * cos(time * 0.42) - touch.y * touch.strength * 7)
+    const x = length * (stage ? 0.492 : 0.402) + scale * (3 * sin(time * 0.3) - touch.strength * touch.x * 6)
+    const y =
+      height * (stage ? 1 - 0.714 * stage.rise : 0.248) +
+      scale * (3 * cos(time * 0.42) - touch.y * touch.strength * 7)
     ctx.save()
+    if (stage) ctx.globalAlpha = stage.sun
     ctx.translate(x, y)
     const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, sunSize * 3.4)
     glow.addColorStop(0, '#d45b2925')
@@ -205,11 +208,14 @@ export function createLandscape(ctx, width, height, ratio) {
       ctx.beginPath()
       for (let k = 0; k <= steps; k++) {
         const i = k * 7
+        const vHeight = insideFrame(
+          columns[i + offset] * (1 - depth) + columns[i + offset + 1] * depth + columns[i + 6] * bend,
+        )
+        // The home waves meet at the knot. On stage, lower the centre
+        // into a valley and leave the upper field clear for the speaker.
         const y =
           height *
-          insideFrame(
-            columns[i + offset] * (1 - depth) + columns[i + offset + 1] * depth + columns[i + 6] * bend,
-          )
+          (stage ? 1 - stage.rise * (0.21 - (vHeight - 0.49) * (0.54 + (0.82 * k) / steps)) : vHeight)
         line[k] = y
         ctx.lineTo(dx * k, y)
       }
@@ -241,7 +247,7 @@ export function createLandscape(ctx, width, height, ratio) {
       ctx.save()
       ctx.translate(center + gap * side, 0)
       ctx.scale(side, 1)
-      if (side === 1) drawSun(time, touch)
+      if (side === 1 && (!stage || stage.sun > 0.01)) drawSun(time, touch)
       for (let k = 0; k <= steps; k++) sample(k / steps, side, time, touch, pulses, columns, k * 7)
       const color = side === 1 ? copper : ink
       sheet(0, Math.round(19 * density), time, ink, side, 0.22)

@@ -47,7 +47,7 @@ export function seriesFor(points, label = '') {
       .replace(/[。；;]$/u, '')
       .split(/[，,、；;。\n]/u),
   )
-  if (!clauses.length || clauses.length === 2 || clauses.length > 5) return null
+  if (!clauses.length || clauses.length === 2 || clauses.length > 6) return null
   const values = clauses.map((s) =>
     parseClause(s.trim().replace(/％/gu, '%'), clauses.length === 1 ? topic : ''),
   )
@@ -64,6 +64,7 @@ export function seriesFor(points, label = '') {
   const times = values.map((v) => period(v.label))
   if (times.every((t, i) => t && t[0] === times[0][0] && (!i || t[1] > times[i - 1][1])))
     return { type: 'line', values }
+  if (values.length > 5) return null
   // Compare hundredths to avoid treating a rounded or partial distribution as a whole.
   const total = values.reduce((sum, v) => sum + Math.round(v.count * 100), 0)
   const distribution = percent && total === 10000 && shares.test(topic) && !times.some(Boolean)

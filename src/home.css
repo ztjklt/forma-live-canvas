@@ -391,12 +391,15 @@
   box-shadow: 0 6px 17px #31412d29;
 }
 .loom-scope {
-  min-height: 46px;
   text-align: center;
   padding: 13px 5px 16px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
+}
+.loom-scope:empty {
+  padding: 0;
+  height: clamp(17px, 3.2vh, 32px);
 }
 .loom-scope strong {
   color: #a83e20;
@@ -478,7 +481,6 @@
     font-size: 26px;
   }
   .loom-scope {
-    min-height: 43px;
     padding: 10px 0;
   }
   .loom-body {
@@ -554,7 +556,6 @@
     top: clamp(30px, 9vw, 43px);
   }
   .loom-scope {
-    min-height: 42px;
     font-size: 11px;
   }
 }
@@ -658,7 +659,6 @@
   }
   .loom-scope {
     padding-block: 8px;
-    min-height: 36px;
   }
   .loom-home .ss-list button {
     gap: 7px;
@@ -747,5 +747,25 @@
   }
   .ss-list button:hover .ss-print {
     transform: translateY(-2px) scale(1.04);
+  }
+}
+
+/* Fit the default recording action above the fold on phones in landscape. */
+@media (min-width: 701px) and (max-height: 440px) {
+  .loom-top {
+    height: 46px;
+  }
+  .loom-knot {
+    width: 48px;
+  }
+  .loom-signature h1 {
+    font-size: 22px;
+    margin: 4px 0 10px;
+  }
+  .loom-compose {
+    padding-block: 12px;
+  }
+  .loom-submit {
+    padding-top: 9px;
   }
 }

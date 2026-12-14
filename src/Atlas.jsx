@@ -240,6 +240,7 @@ export function Chart({ scene }) {
             ))}
           <polyline
             points={path}
+            pathLength="1"
             stroke="var(--accent1)"
             strokeWidth={theme === 'blue' ? 2.6 : theme === 'iris' ? 7 : 4.5}
             strokeLinejoin="round"

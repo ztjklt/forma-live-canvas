@@ -1,0 +1,44 @@
+.board .node[data-topic-cue] .repeat-topic {
+  max-width: 100%;
+}
+.board .node[data-topic-cue] .repeat-topic span {
+  line-height: 1.35;
+  font-size: 14px;
+  font-weight: 580;
+}
+.board .node[data-topic-cue='related'] .repeat-topic span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin: 0 7px 1px 0;
+}
+.board .node[data-topic-cue='lead'] .repeat-topic span {
+  letter-spacing: 0.04em;
+}
+.board .topic-stem {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 2 5;
+  stroke-width: 2.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Positions are interpolated together with SVG strokes in drawing space. */
+  .app:not(.motion-off) .board:not(.instant) .node[data-topic] {
+    transition-property: opacity, background-color, color, border-color, box-shadow, transform !important;
+    transition-duration: 300ms !important;
+  }
+  .app:not(.motion-off) .board:not(.instant) .node[data-topic-fading]:not(.blurred) {
+    transition: none !important;
+    opacity: var(--topic-fade) !important;
+    pointer-events: none;
+  }
+  .app:not(.motion-off) .board[data-board='ink']:not(.instant) .node[data-topic] .sketch-frame {
+    transition:
+      fill 300ms,
+      color 300ms,
+      stroke 300ms;
+  }
+}

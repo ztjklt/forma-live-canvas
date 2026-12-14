@@ -1,0 +1,602 @@
+/* Keep the foreground in normal document order. The audience blackout, still
+   exports and the slide picker never mount a landscape. */
+.ink-stage {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 42%;
+  opacity: 0.75;
+  pointer-events: none;
+  user-select: none;
+}
+.ink-stage[data-setting='work'] {
+  opacity: 0.56;
+}
+.ink-stage[data-setting='focus'] {
+  opacity: 0.89;
+}
+.ink-stage[data-setting='words'] {
+  opacity: 0.61;
+}
+.ink-stage[data-setting='dialogue'] {
+  opacity: 0.56;
+}
+.ink-stage[data-setting='detail'] {
+  opacity: 0.38;
+}
+.viewport.manipulating > .ink-stage {
+  opacity: 0.26;
+}
+.sc-room {
+  position: relative;
+}
+.iv-art[data-ink-card] {
+  color: var(--pen);
+  background: linear-gradient(140deg, #fffcf4, #f4f1e6);
+  font-family: var(--book);
+}
+.iv-art[data-ink-card] .iv-sheet {
+  position: relative;
+}
+.iv-art[data-ink-card] .iv-line {
+  border-radius: 0.6cqw 1.2cqw 0.6cqw 0.2cqw;
+  border: 1px solid #2c433b60;
+  background: #fffaf1ef;
+  box-shadow: 0.3cqw 0.4cqw #193c3021;
+}
+.iv-art[data-ink-card] :is(.iv-by:before, .iv-line > svg) {
+  color: var(--seal);
+}
+.iv-art[data-ink-card] .iv-by:before {
+  background: var(--seal);
+}
+
+/* Follow the original wire and its ports. The low-contrast strands remain
+   still after arrival, while the warm stroke only marks a change of focus. */
+.board[data-ink-live] .ink-strand {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 0.61;
+  opacity: 0.22;
+}
+.board[data-ink-live] .ink-flow.trunk .ink-strand {
+  opacity: 0.32;
+  stroke-width: 0.72;
+}
+.ink-drop,
+.ink-edge {
+  opacity: 0;
+  pointer-events: none;
+}
+.ink-drop .ink-tail {
+  stroke: #dd7731;
+  stroke-width: 2.65;
+  stroke-dasharray: 0.2 1.1;
+}
+.ink-drop .ink-nib {
+  stroke: #bd4524;
+  stroke-width: 6.3;
+  stroke-dasharray: 0.001 1.299;
+}
+.ink-drop circle {
+  stroke: var(--seal);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ink-flow.lead {
+  --pass: 0ms;
+}
+.ink-flow.lead .ink-strand {
+  stroke: #c56c30;
+  opacity: 0.66;
+}
+.ink-flow.lead .ink-nib {
+  stroke-width: 7.3;
+}
+.board[data-ink-live] .ink-edge {
+  stroke: var(--outline);
+  stroke-width: 1.6;
+  stroke-dasharray: 0.21 1.15;
+}
+@keyframes ink-ebb {
+  to {
+    d: var(--ebb);
+  }
+}
+@keyframes ink-arrival {
+  from {
+    stroke-dashoffset: var(--start, 0);
+  }
+  to {
+    stroke-dashoffset: calc(-1 + var(--start, 0));
+  }
+}
+@keyframes ink-arrive {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  74% {
+    opacity: 1;
+  }
+}
+.ink-tail {
+  --start: 0.2;
+}
+.ink-edge {
+  --start: 0.21;
+}
+@keyframes ink-pass {
+  from {
+    stroke-dashoffset: var(--start, 0);
+  }
+  to {
+    stroke-dashoffset: calc(-1 + var(--start, 0));
+  }
+}
+@keyframes ink-ring {
+  from {
+    transform: scale(0.22);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+@keyframes ink-bloom {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  21%,
+  68% {
+    opacity: 1;
+  }
+}
+@keyframes ink-unroll {
+  from {
+    clip-path: inset(-6% 101% -6% -6%);
+  }
+  to {
+    clip-path: inset(-6%);
+  }
+}
+@keyframes ink-turn {
+  from {
+    opacity: 0.08;
+    transform: rotate(-47deg) scale(0.87);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes ink-settle {
+  from {
+    translate: 0 0.55em;
+    opacity: 0.08;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes ink-dry {
+  from {
+    opacity: 0.05;
+    clip-path: circle(7% at 45% 52%);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(85% at 45% 52%);
+  }
+}
+@keyframes ink-note {
+  from {
+    opacity: 0.04;
+    translate: 0 1em;
+    rotate: -3deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-ink-live='stage']:not(.instant) {
+    transition-timing-function: cubic-bezier(0.32, 0.04, 0.24, 1);
+  }
+  .board[data-ink-live='stage'] :is(.node.blurred, .wires > .blurred) {
+    transition: opacity 0.43s cubic-bezier(0.5, 0, 0.75, 0.85);
+  }
+  .app:not(.motion-off) .ink-stage {
+    transition: opacity 0.6s ease;
+  }
+  .board[data-ink-live] .ink-strand {
+    stroke-dasharray: 1;
+    animation: trace 0.86s cubic-bezier(0.2, 0.64, 0.36, 1) var(--pass) backwards;
+  }
+  .board[data-ink-live] .ink-drop {
+    animation: ink-bloom calc(var(--travel, 870ms) + 390ms) var(--pass) both;
+  }
+  .board[data-ink-live] .ink-flow:is(.trunk, .lead) .ink-strand {
+    animation:
+      trace 0.9s ease-out var(--pass) backwards,
+      ink-ebb 3.4s ease-in-out var(--pass) infinite alternate;
+  }
+  .board[data-ink-live] .ink-flow.lead .ink-drop {
+    animation-name: ink-arrive;
+  }
+  .board[data-ink-live] .ink-flow.lead .ink-drop path {
+    animation-name: ink-arrival;
+  }
+  .ink-drop path {
+    animation: ink-pass var(--travel, 870ms) cubic-bezier(0.31, 0.66, 0.47, 1) var(--pass) both;
+  }
+  .ink-drop circle {
+    animation: ink-ring 0.51s ease-out calc(var(--pass) + var(--travel, 870ms) - 110ms) both;
+  }
+  .board[data-ink-live] .ink-edge {
+    animation:
+      ink-pass 1.12s ease-in-out var(--arrival, 0.32s) both,
+      ink-bloom 1.12s var(--arrival, 0.32s) both;
+  }
+  .board[data-ink-live] .node[data-cued] .ink-edge {
+    stroke: var(--seal);
+    stroke-width: 2.55;
+    animation-name: ink-arrival, ink-arrive;
+    animation-delay: 0s;
+  }
+  .board[data-ink-live] .hero .ink-edge {
+    animation-delay: 0.06s;
+  }
+  .board[data-ink-live='stage'] [data-stage-topic]:not(.branch) .ink-edge {
+    stroke: var(--seal);
+    stroke-width: 2;
+    animation-duration: 0.78s;
+  }
+  .board[data-ink-live='stage'] .node[data-stage-topic]:not(.branch) > :is(span, blockquote, .photo-caption) {
+    animation: ink-emerge 0.48s ease-out calc(var(--arrival) - 175ms) backwards;
+  }
+  .board[data-ink-live='stage']
+    .node[data-stage-topic]
+    :is(.fs-line > svg, .fs-dial svg, .fs-track > div, .track > div) {
+    animation: ink-plot 0.6s cubic-bezier(0.24, 0.7, 0.35, 1) calc(var(--arrival) - 150ms) backwards;
+  }
+  /* A departing plot should fade with its frame, without restarting its
+     initial draw while the camera is already in flight. */
+  .board[data-ink-live='stage'] .node[data-stage-topic] .fs-line path[pathLength],
+  .board[data-ink-live='stage']
+    .node.blurred
+    :is(.fs-line > svg, .fs-line path[pathLength], .fs-dial svg, .fs-track > div, .track > div) {
+    animation: none;
+  }
+  .board[data-ink-live] .node.branch h2,
+  .board[data-ink-live] .node.hero h1 {
+    animation: ink-unroll 0.64s cubic-bezier(0.18, 0.63, 0.3, 1) 0.14s backwards;
+  }
+  .board[data-ink-live] .node.photo img.ink-print,
+  .board[data-ink-live] .node.hero img.ink-print {
+    animation: ink-dry 0.75s ease-out 0.15s backwards;
+  }
+
+  /* Different content enters in reading order. Numbers and legends remain
+     in place, while only the marks on the chart are revealed. */
+  [data-ink-live] :is(.fs-line > svg, .at-trend svg polygon),
+  .app.is-ink:not(.motion-off) .closeup .fs-line > svg {
+    animation: ink-unroll 0.82s ease-in-out 0.19s backwards;
+  }
+  [data-ink-live] .at-trend polyline[pathLength],
+  [data-ink-live] .fs-line > svg > path[pathLength] {
+    stroke-dasharray: 1;
+    animation: trace 0.83s cubic-bezier(0.2, 0.64, 0.38, 1) 0.19s backwards;
+  }
+  [data-ink-live] :is(.fs-dial svg, .at-share svg),
+  .app.is-ink:not(.motion-off) .closeup .fs-dial svg {
+    animation: ink-turn 0.78s cubic-bezier(0.21, 0.77, 0.2, 1) 0.14s backwards;
+  }
+  [data-ink-live] :is(.fs-track > div, .sf-poll-list i, .sf-activity i),
+  .app.is-ink:not(.motion-off) .closeup .fs-track > div {
+    transform-origin: left center;
+    animation: load 0.72s 0.19s ease-out backwards;
+  }
+  .sf-stage[data-ink-live] :is(.sf-single > p, .sf-highlight h2, .at-title h2, .sf-heading h2),
+  .app.is-ink:not(.motion-off) .closeup :is(h1, .focus-kicker) {
+    animation: ink-unroll 0.72s cubic-bezier(0.2, 0.65, 0.27, 1) 0.09s backwards;
+  }
+  .sf-stage[data-ink-live] :is(.sf-picture img, .sf-single img, .at-title img),
+  .app.is-ink:not(.motion-off) .focus-sheet > img {
+    animation: ink-dry 0.84s 0.09s backwards;
+  }
+  .sf-stage[data-ink-live]
+    :is(
+      .sf-list p,
+      .sf-focus-points p,
+      .rl-flow > div,
+      .at-chapter,
+      .rl-side,
+      .sf-duo > *,
+      .sf-credit,
+      .bs-paper
+    ),
+  .app.is-ink:not(.motion-off) .iv-art[data-ink-card] :is(.iv-line, .iv-question) {
+    animation: ink-settle 0.58s cubic-bezier(0.17, 0.7, 0.25, 1) var(--entry, 0.1s) backwards;
+  }
+  .sf-stage[data-ink-live] .bs-paper {
+    animation-name: ink-note;
+  }
+  .sf-stage[data-ink-live]
+    :is(
+      .sf-list p,
+      .sf-focus-points p,
+      .rl-flow > div,
+      .at-chapter,
+      .rl-side,
+      .sf-duo > *,
+      .bs-paper
+    ):nth-child(2),
+  .app.is-ink .iv-art[data-ink-card] .paired .iv-line {
+    --entry: 0.24s;
+  }
+  .sf-stage[data-ink-live] :is(.sf-list p, .rl-flow > div, .at-chapter, .bs-paper):nth-child(3) {
+    --entry: 0.34s;
+  }
+  .sf-stage[data-ink-live] :is(.sf-list p, .rl-flow > div, .at-chapter, .bs-paper):nth-child(n + 4),
+  .sf-stage[data-ink-live] .sf-credit {
+    --entry: 0.42s;
+  }
+  .sf-stage[data-ink-live] .bs-paper:nth-child(n + 5) {
+    --entry: 0.53s;
+  }
+  .app.is-ink:not(.motion-off)
+    :is(.dr-strip button[aria-pressed='true'] > div, .stage-title, .sc-head [aria-pressed='true']) {
+    animation: ink-settle 0.32s ease-out backwards;
+  }
+}
+
+/* A short finishing mark and a voice print on the larger live cards. */
+.ink-rule {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.ink-rule svg {
+  width: 7em;
+  max-width: 100%;
+  height: 1.2em;
+}
+.sf-stage.sf-ink .sf-single:has(.ink-seal) {
+  background: transparent;
+}
+.sf-stage.sf-ink .sf-single:has(.ink-seal) .sf-credit {
+  background: #fffaf1eb;
+}
+.ink-seal {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: 18%;
+  right: 8%;
+  top: 9%;
+  color: #b14928;
+  opacity: 0.29;
+}
+.ink-seal svg {
+  height: auto;
+  color: inherit;
+  width: 100%;
+  display: block;
+}
+
+/* Debate uses two inks. The interview reveals each speaker's part of the
+   turn strip in order. These cues stop once the slide is legible. */
+.app.is-ink .sc-side.camp-0,
+.app.is-ink .voice-1 {
+  --camp: #245c48;
+  --wash: #dce8da;
+}
+.app.is-ink .sc-side.camp-1,
+.app.is-ink .voice-0 {
+  --camp: #ac4223;
+  --wash: #f7ded0;
+}
+.app.is-ink .sc-side {
+  background: #fffbf2;
+}
+.app.is-ink :is(.sc-crux > span, .sc-crux div, .sc-head > div > span, .sc-check) {
+  color: #665e4e;
+}
+.app.is-ink .sc-side blockquote {
+  color: #415248;
+}
+.app.is-ink .sc-check {
+  background: #fffaf1f5;
+  border: 1px solid #695e4755;
+}
+.app.is-ink .sc-quote {
+  border-radius: 0.6cqw 1cqw 0.4cqw 0;
+  background: linear-gradient(132deg, #fbf9ee, #f8f1e3);
+  box-shadow:
+    2px 3px 0 #34423023,
+    0 0 0 1.25px #20362aae;
+}
+.app.is-ink .sc-quote > svg {
+  color: var(--seal);
+}
+.app.is-ink .sc-solo:not(.frame-2) {
+  border-radius: 1cqw;
+  background: #fffaf0c7;
+  box-shadow: inset 0 0 0 1px #22392e3d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app.is-ink:not(.motion-off) .ink-rule path {
+    stroke-dasharray: 1;
+    animation: trace 0.92s ease-out 0.38s backwards;
+  }
+  .app.is-ink:not(.motion-off) .ink-rule rect {
+    animation: ink-settle 0.36s 0.92s backwards;
+  }
+  [data-ink-live] .ink-seal ellipse {
+    stroke-dasharray: 1;
+    animation: trace 1.38s ease-in-out backwards;
+  }
+  .app.is-ink:not(.motion-off) :is(.sc-quote blockquote, .sc-solo h1, .sc-track svg, .sc-crux div) {
+    animation: ink-unroll 0.76s var(--entry, 0.14s) ease-out backwards;
+  }
+  .app.is-ink:not(.motion-off) :is(.sc-side, .sc-steps > div, .sc-reply, .sc-check) {
+    animation: ink-settle 0.55s ease-out var(--entry, 0.05s) backwards;
+  }
+  .app.is-ink:not(.motion-off) .sc-branch[data-dim='false'] .sc-echo {
+    stroke-dasharray: 1;
+    animation: trace 0.84s ease-out backwards;
+  }
+  .app.is-ink:not(.motion-off) .sc-orbit > svg path {
+    animation: ink-thread 1.18s ease-out backwards;
+  }
+  .app.is-ink:not(.motion-off) .sc-solo img {
+    animation: ink-dry 0.87s 0.12s backwards;
+  }
+  .app.is-ink:not(.motion-off) :is(.sc-track .voice-1, .sc-side.camp-1, .sc-steps > div:nth-child(2)) {
+    --entry: 0.29s;
+  }
+  .app.is-ink:not(.motion-off) :is(.sc-track .voice-2, .sc-steps > div:nth-child(3), .sc-check) {
+    --entry: 0.5s;
+  }
+}
+@keyframes ink-thread {
+  from {
+    stroke-dashoffset: 55;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sf-stage.sf-ink .sf-single:has(.ink-seal) > p {
+  position: relative;
+}
+
+/* The playhead is tied to actual media time, including scrubs and rate changes. */
+.app.is-ink .player .wave span {
+  background: #acbdad;
+}
+.app.is-ink .player .wave .heard {
+  background: #28634d;
+}
+.app.is-ink .player .needle {
+  background: var(--seal);
+  width: 1.5px;
+}
+.app.is-ink .player[data-playing] .needle {
+  opacity: 1;
+}
+.app.is-ink .player .needle::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--seal);
+  left: 50%;
+  top: -1px;
+  transform: translateX(-50%);
+}
+.app.is-ink
+  :is(
+    .clock,
+    .clock span,
+    .dr-head .dr-brand span,
+    .dr-hint textarea::placeholder,
+    .dr-clock svg,
+    .dr-send .dr-number
+  ) {
+  color: #606c61;
+}
+.app.is-ink
+  :is(.player .clock b, .dr-hint textarea, .dr-send .dr-star:not([aria-pressed='true']), .dr-origin button) {
+  color: var(--pen);
+}
+.app.is-ink
+  :is(
+    .dr-section button.dr-priority,
+    .dr-section button.dr-curate,
+    .dr-section button.dr-refresh,
+    .dr-check
+  ) {
+  background: #e4e8db;
+  color: #23553e;
+}
+.app.is-ink
+  :is(
+    .dr-send button:not(.dr-go),
+    .dr-mode button[aria-pressed='true'],
+    .dr-origin button,
+    .dr-head .dr-connect
+  ) {
+  background: #fffcf5;
+  border-color: #cfcfc0;
+}
+.app.is-ink .dr-send button.dr-star[aria-pressed='true'] {
+  color: var(--seal);
+  background: #f6e2d5;
+}
+.app.is-ink .dr-hint:focus-within {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app.is-ink:not(.motion-off) .player .wave .heard:has(+ span:not(.heard)) {
+    animation: ink-play 0.24s ease-out;
+  }
+  .app.is-ink:not(.motion-off) .player[data-playing] .needle::before {
+    animation: ink-tick 1.8s ease-out infinite;
+  }
+  .app.is-ink:not(.motion-off) .dr-go:active:enabled {
+    transform: scale(0.97);
+  }
+}
+@keyframes ink-play {
+  from {
+    transform: scaleY(1.35);
+    background: var(--seal);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes ink-tick {
+  from {
+    box-shadow: 0 0 0 0 #bd492b55;
+  }
+  to {
+    box-shadow: 0 0 0 7px #bd492b00;
+  }
+}
+.app.is-ink.motion-off :is(.sc-lab *, .ink-stage, .player .needle) {
+  animation: none !important;
+  transition: none !important;
+}
+.viewport.manipulating .ink-strand,
+.app:has(dialog[open]) > main .ink-strand {
+  animation-play-state: paused;
+}
+
+@keyframes ink-emerge {
+  from {
+    opacity: 0.48;
+    translate: 0 0.2em;
+  }
+}
+@keyframes ink-plot {
+  from {
+    clip-path: inset(-12% 100% -12% -12%);
+    opacity: 0.52;
+  }
+  to {
+    clip-path: inset(-12%);
+    opacity: 1;
+  }
+}

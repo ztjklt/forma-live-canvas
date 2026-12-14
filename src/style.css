@@ -411,7 +411,7 @@ main,
   box-shadow:
     0 2px 4px -2px #1527460a,
     0 4px 13px -5px #1527460b;
-  animation: land 0.48s cubic-bezier(0.15, 0.72, 0.28, 1.2) both 0.15s;
+  animation: land 0.48s cubic-bezier(0.15, 0.72, 0.28, 1.2) backwards 0.15s;
   border-radius: 13px;
   border: 1px solid #e1e5ed;
   transition:
@@ -1161,6 +1161,23 @@ main,
 .confirm.danger {
   background: #ce393d;
 }
+.modal-layer {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  font: inherit;
+  color: inherit;
+}
+.modal-layer:not([open]) {
+  display: none;
+}
+.modal-layer::backdrop {
+  background: transparent;
+}
 .veil {
   position: fixed;
   z-index: 30;
@@ -1521,13 +1538,6 @@ main,
   height: 7px;
   margin-right: 5px;
 }
-.back-demo {
-  background: white;
-  color: #48556a;
-  box-shadow: var(--shadow);
-  height: 43px;
-  border-radius: 13px;
-}
 .record-scroll {
   overflow: auto;
   min-height: 0;
@@ -1662,5 +1672,65 @@ main,
 @media (max-width: 550px) {
   .app-header .right-head .action {
     width: 29px;
+  }
+}
+
+.stage-topics {
+  display: grid;
+  justify-items: center;
+  max-width: min(38vw, 228px);
+}
+.stage-topics .stage-title {
+  max-width: 100%;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  height: 23px;
+  line-height: 23px;
+  padding-inline: 7px;
+}
+.stage-topics > div {
+  display: flex;
+  align-items: center;
+}
+.stage-topics [data-tip] {
+  position: relative;
+  height: 20px;
+  width: clamp(21px, 5vw, 28px);
+  border-radius: 5px;
+}
+.stage-topics [data-tip] i {
+  width: 6px;
+  height: 6px;
+  border-radius: 5px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.stage-topics [aria-current] i {
+  width: 19px;
+  background: var(--accent);
+  opacity: 1;
+}
+.stage-topics [data-tip]:is(:focus-visible, :hover) i {
+  opacity: 1;
+}
+.stage-topics [data-tip]:is(:focus-visible, :hover)::after {
+  visibility: visible;
+  opacity: 1;
+  bottom: calc(100% + 43px);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.motion-off) .stage-topics i {
+    transition:
+      width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.22s,
+      background 0.22s;
+  }
+}
+@media (max-width: 620px) {
+  .stage-topics > div {
+    display: none;
   }
 }

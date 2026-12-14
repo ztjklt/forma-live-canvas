@@ -2,16 +2,39 @@ import { arrange, publishScene, kindName, cardName } from './composition.js'
 import { relationCards } from './relations.js'
 import { focusCards, recentFocus, focusActivity } from './emphasis.js'
 import { interviewRows, possibleQuestion } from './interview.js'
+import { isBackchannel, isHesitation } from './speechRhythm.js'
 
-// Only copy an explicit attachment onto a turn if it belongs to that
-// turn alone. One recording batch may have several unrelated branches.
+// A hesitation often lands in its own final ASR row. Only bridge short,
+// neutral sounds, never a verbal answer, a third voice or unverified text.
+function questionForCue(records, rows, id) {
+  if (!rows || !id || isBackchannel(rows[id].text)) return -1
+  const before = possibleQuestion(rows, id)
+  if (before < 0 || id - before > 3) return -1
+  const prompt = records[before]
+  if (prompt.partial || prompt.final === false) return -1
+  if (id === before + 1) return before
+  const voice = rows[id].speaker
+  if (!voice || !rows[before].speaker || prompt.speakerReview || records[id].speakerReview) return -1
+  for (let i = before + 1; i < id; i++) {
+    const r = records[i]
+    if (r.partial || r.final === false || r.speakerReview || !isHesitation(rows[i].text)) return -1
+    if (rows[i].speaker && rows[i].speaker !== voice) return -1
+  }
+  const delay = records[id].start - (prompt.end ?? prompt.start)
+  return delay > 12 ? -1 : before
+}
+
+// Share already generated illustrations like explicit attachments only
+// when a single source turn is unambiguous. The desk never calls the API.
 function manualFor(live) {
   const choices = new Map()
   if (!live?.photos || live.needsReview) return choices
   const linked = new Set()
   for (const { label } of live.outline || []) {
     const ids = sourcesFor({ label }, live)
-    const requested = Object.hasOwn(live.photos, label) && !live.photos[label]?.automatic
+    const photo = live.photos[label]
+    const requested =
+      Object.hasOwn(live.photos, label) && (!photo?.automatic || photo.generatedBy === 'openai')
     for (const id of ids) {
       if (linked.has(id) && (choices.has(id) || requested)) choices.set(id, null)
       else if (requested) choices.set(id, ids.length === 1 ? live.photos[label] : null)
@@ -48,26 +71,39 @@ export function cueList(records, live, enabled, rules, mode = 'auto', showReacti
     if (paired.has(id)) deck.push(paired.get(id))
     const cue = single.get(id) || raw.get(id)
     if (cue) deck.push(cue)
-    if (
-      rows &&
-      cue?.kind !== 'pair' &&
-      cue?.text &&
-      id > 0 &&
-      Array.from(cue.text).length <= 44 &&
-      possibleQuestion(rows, id) === id - 1 &&
-      !records[id - 1].partial &&
-      records[id - 1].final !== false
-    ) {
+    const before = cue?.kind !== 'pair' && cue?.text ? questionForCue(records, rows, id) : -1
+    if (before >= 0 && Array.from(cue.text).length <= 44) {
+      const question = rows[before].text
+      // Let an explicit timing question become the chart heading. Keep
+      // both source indices so edits, privacy checks and history cover it.
+      const chart = raw.get(id)
+      if (
+        chart?.kind === 'bars' &&
+        chart.label === '用时对比' &&
+        chart.bars.length === 2 &&
+        /多久|多长时间|多少(?:时间|分钟|小时|秒)|快了|更快|节省|省时|用时|耗时/u.test(question) &&
+        !/保密|不要上屏|不公开|请勿展示|别上屏|不要展示|不要记录/u.test(question) &&
+        !records[before].speakerReview &&
+        !records[id].speakerReview
+      ) {
+        deck.push({
+          ...chart,
+          id: 'answer-chart-' + id,
+          label: question,
+          indices: [before, id],
+          answerChart: true,
+        })
+      }
       deck.push({
         id: 'pair-' + id,
         kind: 'pair',
         text: rows[id].text,
-        question: rows[id - 1].text,
-        host: rows[id - 1].speaker,
+        question,
+        host: rows[before].speaker,
         speaker: rows[id].speaker,
         at: rows[id].at,
         source: '原文',
-        indices: [id - 1, id],
+        indices: [before, id],
       })
     }
   }
@@ -183,7 +219,8 @@ export function programFor(cards, mode) {
     talk: ['steps', 'timeline', 'cause', 'contrast', 'bars', 'illustration', 'points'],
   }[mode]
   if (!kinds) return cards
-  const rank = (c) => (kinds.includes(c.kind) ? kinds.indexOf(c.kind) : kinds.length)
+  const rank = (c) =>
+    mode === 'interview' && c.answerChart ? 0 : kinds.includes(c.kind) ? kinds.indexOf(c.kind) : kinds.length
   return cards.slice().sort((a, b) => rank(a) - rank(b))
 }
 

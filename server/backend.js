@@ -5,10 +5,14 @@ import {
   cover,
   summarize,
   liveDeepOutline,
+  analyzeTopics,
+  assetImage,
+  reviewAsset,
   services,
   localWriter,
   qwenOutline,
 } from './providers.js'
+import { topicContext } from './topicEvents.js'
 import { keyStore, macEntries, savedProviders } from './credentials.js'
 import { minutes } from './minutes.js'
 import { illustrate } from './illustration.js'
@@ -22,6 +26,13 @@ function local(req) {
   return /^(127\.0\.0\.1|localhost):\d+$/.test(host) && req.headers.origin === 'http://' + host
 }
 const enabled = (env, p) => ['openai', 'gemini'].includes(p) && services(env)[p]
+const bodyLimits = new Map([
+  ['/minutes', 260000],
+  ['/credentials', 2200],
+  ['/outline', 64000],
+  ['/analyze-topics', 64000],
+  ['/asset-review', Math.ceil((1024 * 1024) / 3) * 4 + 512],
+])
 // Share the same API, speech and projection handlers across Vite and the packaged app.
 export async function createBackend(
   httpServer,
@@ -69,11 +80,11 @@ export async function createBackend(
         return reply(200, await status())
       }
       let body = ''
+      const limit = bodyLimits.get(req.url) || 32000
       req.setEncoding('utf8')
       for await (const chunk of req) {
         body += chunk
-        if (body.length > (req.url === '/minutes' ? 260000 : req.url === '/credentials' ? 2200 : 32000))
-          return reply(413, { error: '内容过长，请分段提交' })
+        if (body.length > limit) return reply(413, { error: '内容过长，请分段提交' })
       }
       const input = JSON.parse(body)
       if (!input || typeof input !== 'object') return reply(400, { error: '请求格式错误' })
@@ -85,6 +96,22 @@ export async function createBackend(
       )
         return reply(403, { error: '云端密钥由 Railway 管理，本机功能请在桌面端使用' })
       if (req.url === '/listening') return await readFixture(input, res, reply)
+      if (req.url === '/analyze-topics' || req.url === '/asset-review') {
+        const analysis = req.url === '/analyze-topics'
+        const provider = analysis ? 'deepseek' : 'gemini'
+        if (input.provider !== provider) return reply(400, { error: '服务选择与任务不匹配' })
+        const data = analysis ? topicContext(input) : assetImage(input.image)
+        if (!data)
+          return reply(400, {
+            error: analysis
+              ? '请检查话题编号和原文，最多 80 个话题、300 段定稿发言，共 12000 字'
+              : '请选择 1 MB 以内的 PNG、JPEG 或 WebP 图片',
+          })
+        await load()
+        await vault.unlock(provider)
+        if (!vault.status()[provider]?.enabled) return reply(409, { error: '请先配置所选服务的密钥' })
+        return reply(200, analysis ? await analyzeTopics(env, data) : await reviewAsset(env, data))
+      }
       if (req.url === '/outline' && input.provider === 'qwen') {
         if (
           typeof input.text !== 'string' ||

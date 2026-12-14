@@ -2,9 +2,10 @@ import { reportSource, reportMarkdown } from './ai.js'
 import { branches, createMap, coverFor } from './model.js'
 import { seriesFor } from './series.js'
 import { symbolFor } from './visuals.js'
+import { overviewNodes } from './overview.js'
 
 // Persistent slot IDs let a speaker keep a branch in focus during a rewrite.
-export function normalizeOutline(raw, limit = 4, maxPoints = 2) {
+export function normalizeOutline(raw, limit = 4, maxPoints = 2, headings = false) {
   const short = (text, n) =>
     typeof text === 'string' ? Array.from(text.replace(/\s+/g, ' ').trim()).slice(0, n).join('') : ''
   if (!Array.isArray(raw)) return []
@@ -15,17 +16,17 @@ export function normalizeOutline(raw, limit = 4, maxPoints = 2) {
         ? [...new Set(b.points.map((p) => short(p, 20)).filter(Boolean))].slice(0, maxPoints)
         : [],
     }))
-    .filter((b) => b.label && b.points.length)
+    .filter((b) => b.label && (headings || b.points.length))
     .slice(0, limit)
 }
 
-export function parseNotes(text, previous = []) {
+export function parseNotes(text, previous = [], headings = false) {
   const entries = previous.map((b) => ({ ...b, points: [...b.points] }))
   for (const row of text
     .split(/\n/)
     .map((x) => x.trim())
     .filter(Boolean)) {
-    const parts = row.match(/^(.{1,6})[：:](.+)$/u)
+    const parts = row.match(/^(.{1,6})[：:](.*)$/u)
     if (!parts) throw Error('每行写一个话题，例如「现场体验：先看全景；再聚焦分支」')
     const label = parts[1].trim()
     const value = parts[2]
@@ -34,13 +35,18 @@ export function parseNotes(text, previous = []) {
       .filter(Boolean)
     const same = entries.find((e) => e.label === label)
     const points = [...new Set([...(same?.points || []), ...value])]
-    if (!label || !points.length || points.length > 6 || points.some((p) => Array.from(p).length > 20))
+    if (
+      !label ||
+      (!headings && !points.length) ||
+      points.length > 6 ||
+      points.some((p) => Array.from(p).length > 20)
+    )
       throw Error('每个话题放 1–6 个要点，每个要点最多 20 字')
     if (same) same.points = points
     else entries.push({ label, points })
   }
   if (entries.length > 80) throw Error('本场最多 80 个话题，请另存后继续')
-  return normalizeOutline(entries, 80, 6)
+  return normalizeOutline(entries, 80, 6, headings)
 }
 export const asNotes = (outline) => outline.map((b) => b.label + '：' + b.points.join('；')).join('\n')
 
@@ -161,7 +167,7 @@ export function chartTurn(text) {
   return { label, points }
 }
 
-export function liveMap(session, positions = {}) {
+export function liveMap(session, positions = {}, layout = 'landscape') {
   const base = createMap()
   const nodes = [
     {
@@ -178,6 +184,8 @@ export function liveMap(session, positions = {}) {
       abstract: !coverFor(session),
     },
   ]
+  if (session.overview && session.outline.length)
+    return overviewNodes(session, nodes[0], positions, layout === 'portrait')
   const start = (session.page || 0) * 4
   session.outline.slice(start, start + 4).forEach(({ label, points }, i) => {
     const group = branches[i],
@@ -188,12 +196,14 @@ export function liveMap(session, positions = {}) {
     // An excerpt placeholder can use the recurring term for display. The
     // original title stays intact as the key for edits, pictures and sources.
     const placeholder = /^(片段|原文片段|记录)\s*\d+$/.test(label) || /·\d+$/.test(label)
-    const tier = emphasis?.level
+    const decision = (session.structure?.decisions || session.decisions)?.includes(start + i)
+    const tier = decision ? 2 : emphasis?.level
     const w = tier === 2 ? 206 : tier === 1 ? 190 : Math.max(151, 62 + label.length * 19)
     nodes.push({
       ...slot,
       label,
       headline: emphasis && placeholder ? emphasis.term : label,
+      ...(decision ? { note: '有会议决定', decision: true } : {}),
       symbol,
       w,
       h: tier === 2 ? 101 : tier === 1 ? 79 : slot.h,
@@ -280,6 +290,30 @@ export function liveMarkdown(session) {
           .replace(/^## (?!AI 纪要)/gm, '### '),
         '',
       )
+  }
+  const links = session.structure?.links || []
+  if (links.length) {
+    lines.push('## 议题关联', '')
+    for (const link of links)
+      lines.push(
+        '- ' +
+          link.concept +
+          ' · ' +
+          link.relation +
+          ' · ' +
+          link.children.map((i) => session.outline[i].label).join('、') +
+          '（第 ' +
+          (link.ref + 1) +
+          ' 段）',
+      )
+    lines.push('')
+  }
+  const groups = session.structure?.groups || []
+  if (groups.length) {
+    lines.push('## 议题分组', '')
+    for (const g of groups)
+      lines.push('- ' + g.label + ' · ' + g.children.map((i) => session.outline[i].label).join('、'))
+    lines.push('')
   }
   for (const b of session.outline) lines.push('## ' + b.label, '', ...b.points.map((p) => '- ' + p), '')
   if (session.records?.length)

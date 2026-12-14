@@ -1,6 +1,7 @@
 import { collect } from './live.js'
 import { pastedExcerpts, sourceRows } from './launch.js'
 import { interviewRows } from './interview.js'
+import { literalTurn } from './topicFlow.js'
 
 // Convert explicit pasted speaker prefixes once. Don't reinterpret a hand-written
 // heading as a person's name, or strip whitespace from a previous split.
@@ -47,7 +48,10 @@ function excerpts(session, records, changedText) {
   }
   let result = { outline: [], sources: {} }
   records.forEach((record, i) => {
-    result = appendExcerpt(result.outline, result.sources, record, i)
+    const next = literalTurn({ ...result, records, writer: 'excerpt' }, record, i)
+    result = next
+      ? { outline: next.outline, sources: next.sources }
+      : appendExcerpt(result.outline, result.sources, record, i)
   })
   return result
 }
@@ -75,6 +79,9 @@ export function correctionPatch(session, draft) {
   const patch = {
     records,
     aiReport: undefined,
+    ...(split || original.text !== text
+      ? { semanticEvents: undefined, acceptedEvents: undefined, dismissedEvents: undefined }
+      : {}),
     pendingBatches: (session.pendingBatches || []).map((batch) => shift(batch, index, split)),
   }
   if (session.writer === 'excerpt' && !session.corrected) {
@@ -106,8 +113,32 @@ export function correctionPatch(session, draft) {
 }
 
 export function correctionUndo(session) {
-  const { records, sources, outline, page, needsReview, aiReport, photos, pendingBatches } = session
-  return { records, sources, outline, page, needsReview, aiReport, photos, pendingBatches }
+  const {
+    records,
+    sources,
+    outline,
+    page,
+    needsReview,
+    aiReport,
+    photos,
+    pendingBatches,
+    semanticEvents,
+    acceptedEvents,
+    dismissedEvents,
+  } = session
+  return {
+    records,
+    sources,
+    outline,
+    page,
+    needsReview,
+    aiReport,
+    photos,
+    pendingBatches,
+    semanticEvents,
+    acceptedEvents,
+    dismissedEvents,
+  }
 }
 
 // Literal, case-insensitive search. Map normalized text back to DOM offsets so

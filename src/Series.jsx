@@ -48,7 +48,14 @@ function Line({ colors, values, max, sketch }) {
           </linearGradient>
         </defs>
         <path d={path + 'L200 70H0Z'} fill={'url(#' + id + '-area)'} />
-        <path d={path} stroke={'url(#' + id + '-ink)'} strokeWidth="2.6" strokeLinejoin="round" fill="none" />
+        <path
+          pathLength="1"
+          d={path}
+          stroke={'url(#' + id + '-ink)'}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+          fill="none"
+        />
         {sketch && (
           <path
             d={path}

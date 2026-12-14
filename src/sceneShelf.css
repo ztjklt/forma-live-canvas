@@ -73,6 +73,8 @@
   gap: 13px;
 }
 .ss-list button {
+  --scene-ratio: 1.84;
+  position: relative;
   flex-direction: column;
   gap: 10px;
   padding: 0;
@@ -80,7 +82,7 @@
 .ss-list button > span {
   width: 100%;
   position: relative;
-  aspect-ratio: 1.84;
+  aspect-ratio: var(--scene-ratio);
   border-radius: 14px;
   background: linear-gradient(140deg, #fbfdff, #e4edff);
   border: 1px solid #dce4f2;
@@ -169,7 +171,7 @@
   stroke: white;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ss-list button > span,
+  .ss-list button:hover > span,
   .ss-list button > span > svg {
     transition:
       transform 0.26s ease,
@@ -183,9 +185,11 @@
   .ss-list {
     gap: 7px;
   }
+  .ss-list button {
+    --scene-ratio: 1.22;
+  }
   .ss-list button > span {
     border-radius: 10px;
-    aspect-ratio: 1.22;
   }
   .ss-list button strong {
     font-size: 11px;

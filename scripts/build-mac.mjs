@@ -81,7 +81,17 @@ try {
   // Only runtime dependencies and production assets can enter the app bundle.
   const include = (path) => cpSync(path, join(root, path), { recursive: true })
   for (const name of ['main.js', 'menu.js', 'service.js', 'preload.cjs']) include('desktop/' + name)
-  for (const name of ['ai', 'artDirection', 'model', 'visuals', 'visualSystem', 'terms', 'live', 'series'])
+  for (const name of [
+    'ai',
+    'artDirection',
+    'model',
+    'visuals',
+    'visualSystem',
+    'terms',
+    'live',
+    'series',
+    'overview',
+  ])
     include('src/' + name + '.js')
   for (const name of [
     'archive',
@@ -97,6 +107,7 @@ try {
     'remote',
     'speech',
     'usage',
+    'topicEvents',
   ])
     include('server/' + name + '.js')
   include('server/phone.html')

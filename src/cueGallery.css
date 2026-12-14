@@ -1,7 +1,7 @@
 .cg {
   width: min(1180px, 95vw);
   max-width: none;
-  max-height: 90dvh;
+  max-height: 94dvh;
   padding: 0;
   overflow: hidden;
   background: #f5f7fb;
@@ -40,7 +40,7 @@
   margin: 0;
 }
 .cg > header {
-  padding-block: 17px 13px;
+  padding-block: 12px 8px;
 }
 .cg > header small,
 .cg-open > span small,
@@ -63,7 +63,7 @@
 }
 .cg > footer {
   border-top: 1px solid #dce4f1;
-  min-height: 53px;
+  min-height: 46px;
   font-variant-numeric: tabular-nums;
 }
 .cg > footer span {
@@ -71,7 +71,7 @@
 }
 .cg-tools {
   border-bottom: 1px solid #dce4f1;
-  padding-bottom: 18px;
+  padding-bottom: 12px;
 }
 .cg-tools label,
 .cg-tools button,
@@ -111,10 +111,10 @@
 }
 .cg-results {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cg-columns), minmax(0, 1fr));
   overflow: auto;
   gap: 12px 18px;
-  padding: 22px 24px 10px;
+  padding: 16px 24px 8px;
 }
 .cg-results > article {
   position: relative;
@@ -173,14 +173,23 @@
 .cg-results .sf-track i {
   animation: none;
 }
-@media (max-width: 950px) {
+@media (min-width: 711px) {
+  .cg {
+    container-type: inline-size;
+    /* Leave room for both toolbars and a caption below every 16:9 preview. */
+    --card-height: calc((94dvh - 164px) / var(--cg-rows) - 50px);
+    max-width: calc((var(--card-height) * 16 / 9 + 18px) * var(--cg-columns) + 30px);
+    min-width: min(95vw, 680px);
+  }
   .cg-results {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Keep search and paging controls still as filters change the number of results. */
+    --thumb-width: calc((100cqw - 30px) / var(--cg-columns) - 18px);
+    height: calc((var(--thumb-width) * 9 / 16 + 50px) * var(--cg-rows) + 12px);
+    align-content: start;
   }
 }
 @media (max-width: 710px) {
   .cg-results {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 16px 12px 8px;
     gap: 9px 12px;
   }
@@ -225,10 +234,4 @@
 }
 .cg-tools input:focus-visible {
   outline: none;
-}
-.cg-page-tip {
-  grid-column: 1/-1;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #526685;
 }

@@ -1,0 +1,322 @@
+.ve-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 13px;
+  border-radius: 10px;
+  width: 100%;
+}
+.ve-toggle strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+.ve-guide {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: #243731;
+  background: var(--panel-paper, #fefdf9);
+  box-shadow: 0 28px 100px #09251f38;
+  overscroll-behavior: contain;
+}
+.ve-guide::backdrop {
+  background: #12251f4f;
+  backdrop-filter: blur(4px);
+}
+.ve-guide header,
+.ve-head,
+.ve-priority,
+.ve-criteria,
+.ve-scores,
+.ve-prep > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ve-guide header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel-paper, #fefdf9);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 20px;
+  font-size: 16px;
+}
+.ve-guide header button,
+.ve-head button {
+  margin-left: auto;
+}
+.ve-guide header span,
+.ve-guide small,
+.ve-criteria,
+.ve-priority span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.ve-body {
+  padding: 18px 22px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ve-head h2 {
+  font-size: 25px;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+.ve-body section,
+.ve-body details {
+  padding-top: 16px;
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.ve-body summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.ve-body p {
+  margin: 9px 0;
+}
+.ve-scores,
+.ve-criteria,
+.ve-prep > div {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.ve-scores button,
+.ve-suggestion button,
+.ve-prep span,
+.ve-switch {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ve-scores button span {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.ve-scores button[aria-pressed='true'],
+.ve-switch,
+.ve-suggestion button:first-of-type {
+  background: var(--accent);
+  color: white;
+}
+.ve-switch[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.ve-suggestion button {
+  margin-right: 8px;
+}
+.ve-sample {
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  position: relative;
+}
+.ve-priority {
+  margin: 6px 0;
+}
+.ve-priority span {
+  margin-left: auto;
+  text-align: right;
+}
+.ve-priority b {
+  color: var(--accent);
+  width: 2em;
+  text-align: right;
+}
+.topic-rehearsal > div {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.topic-rehearsal .ve-toggle {
+  width: auto;
+  padding: 8px 10px;
+  background: var(--soft);
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .ve-body {
+    padding: 16px;
+  }
+  .topic-rehearsal {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .topic-rehearsal button {
+    font-size: 12px;
+  }
+  .topic-rehearsal .ve-toggle {
+    padding: 5px;
+  }
+}
+.transcript .ve-toggle {
+  width: calc(100% - 32px);
+  margin: 0 16px 8px;
+}
+.ve-demo.topic-rehearsal {
+  gap: 5px 16px;
+}
+.ve-demo.topic-rehearsal > div > button {
+  padding: 8px clamp(7px, 1vw, 15px);
+}
+.ve-demo.topic-rehearsal > span {
+  flex-basis: 100%;
+  text-align: center;
+  line-height: 1.6;
+}
+@media (max-width: 740px) {
+  .ve-demo.topic-rehearsal > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+    gap: 2px;
+  }
+  .ve-demo.topic-rehearsal > div > button {
+    padding: 6px 1px;
+  }
+  .ve-demo.topic-rehearsal > span {
+    line-height: 1.4;
+  }
+}
+.is-ink .ve-head h2 {
+  font: 700 26px/1.35 var(--book);
+  color: var(--pen);
+}
+.is-ink .ve-head h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.72em;
+  background: var(--seal);
+  margin-right: 10px;
+}
+.ve-body summary small {
+  margin-left: 6px;
+}
+.ve-body summary:hover {
+  color: var(--accent);
+}
+.ve-view {
+  margin: 14px 0 10px;
+}
+.ve-current,
+.ve-compare {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ve-current::before {
+  content: '';
+  background: var(--accent);
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+}
+.ve-compare {
+  flex-wrap: wrap;
+}
+.ve-compare button {
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+}
+.ve-compare button:hover,
+.ve-compare button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.ve-compare button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.ve-conversation {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-paper, #fff);
+  font-size: 15px;
+  padding: 13px clamp(12px, 3vw, 40px) 15px;
+}
+.ve-conversation > .ve-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+.ve-conversation > .ve-toggle {
+  width: auto;
+  justify-self: end;
+}
+.ve-conversation > div {
+  line-height: 1.65;
+}
+.ve-conversation > div strong {
+  margin-right: 14px;
+  color: var(--accent);
+}
+.is-ink .ve-conversation > div {
+  color: var(--pen);
+  font: 600 17px/1.65 var(--book);
+}
+.is-ink .ve-conversation > div strong {
+  font: 600 13px var(--ui);
+  color: var(--seal);
+}
+.ve-conversation > progress {
+  appearance: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 2px;
+  border: none;
+}
+.ve-conversation > progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.ve-conversation > progress::-webkit-progress-value {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.motion-off) .ve-conversation > progress::-webkit-progress-value {
+    transition: width 0.5s ease;
+  }
+}
+@media (max-width: 840px) {
+  .ve-conversation {
+    grid-template-columns: auto 1fr;
+    padding: 8px 12px 10px;
+    gap: 7px;
+  }
+  .ve-conversation > div {
+    grid-row: 2;
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .is-ink .ve-conversation > div {
+    font-size: 15px;
+  }
+  .ve-conversation > .ve-toggle {
+    padding: 7px;
+    gap: 4px;
+  }
+}

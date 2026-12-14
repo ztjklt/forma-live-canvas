@@ -1,0 +1,76 @@
+.infinite-work {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.infinite-space {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.infinite-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.infinite-stage:active {
+  cursor: grabbing;
+}
+.audience .infinite-stage,
+.dr-monitor .infinite-stage {
+  pointer-events: none;
+}
+.infinite-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 10px max(12px, env(safe-area-inset-bottom));
+  cursor: default;
+}
+.infinite-tools {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 5px;
+}
+.infinite-tools button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding-inline: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #404d61;
+}
+.infinite-tools button:hover {
+  background-color: var(--soft);
+}
+.infinite-tools button[aria-pressed='true'],
+.stage-menu button[aria-pressed='true'] {
+  color: #17604f;
+  background-color: #e7f3ee;
+}
+.stage-controls .infinite-tools {
+  padding: 0;
+}
+@container board (max-width: 560px) {
+  .infinite-dock {
+    gap: 5px;
+    padding: 6px;
+  }
+  .stage-controls .infinite-tools button {
+    padding-inline: 5px;
+  }
+  .stage-controls .infinite-tools svg {
+    display: none;
+  }
+}

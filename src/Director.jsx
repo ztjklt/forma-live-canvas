@@ -1,7 +1,10 @@
+import { ModalLayer } from './ModalLayer'
+import { useArtMist } from './useArtMist.js'
 import { ThemeMark } from './ThemeMark.jsx'
 import { LabButton, VisualLab } from './VisualLab.jsx'
 import React, { useLayoutEffect, useEffect, useRef, useState, useMemo } from 'react'
 import { useInbox, Inbox } from './Polls.jsx'
+import { chooseVisual } from './visualDecision.js'
 import { storyFor } from './story.js'
 import { SceneMode } from './SceneMode.jsx'
 import { programFor, cueKey, defaultPreview } from './playbook'
@@ -45,6 +48,7 @@ import {
 } from 'lucide-react'
 import { cardName, publishScene } from './composition'
 import { PublicCard, MapProof, StageCard } from './StageCard'
+import { InfiniteStage } from './InfiniteStage.jsx'
 
 import { styles } from './visuals'
 import { serverAvailable } from './ai'
@@ -168,6 +172,8 @@ export function Director({
   const [followText, readLive] = useState(!!recording)
   const tail = records.at(-1)
   const currentWords = useRef(null)
+  const previewFrame = useRef(null)
+  useArtMist(previewFrame, mode, visuals.motion)
   const speechMode = live?.speech && live.speech !== 'local'
   useEffect(() => {
     const el = currentWords.current
@@ -202,7 +208,18 @@ export function Director({
     }
   }, [invalidGuest])
   const found = deck.findIndex((c) => c.id === selected)
-  const i = found < 0 ? (route ? 0 : defaultPreview(deck, program, recent)) : found
+  const preferred = useMemo(
+    () =>
+      live && program === 'auto' && !route
+        ? chooseVisual(live, { mode: program, reactions: visuals.reactions }).winner.card
+        : null,
+    [live, route, program, visuals.reactions],
+  )
+  const suggested = preferred
+    ? deck.findIndex((c) => c.kind === preferred.kind && c.indices?.at(-1) === records.length - 1)
+    : -1
+  const i =
+    found < 0 ? (route ? 0 : suggested >= 0 ? suggested : defaultPreview(deck, program, recent)) : found
   const item =
     extra ||
     (entry
@@ -293,7 +310,12 @@ export function Director({
   }, [panel, inboxOpen, blackout, connected])
   useEffect(() => {
     const target = strip.current?.querySelector('[aria-pressed=true]')
-    if (target) target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    // Centre only the filmstrip. Scrolling its ancestors hides the controls on small screens.
+    if (!target) return
+    const rail = strip.current
+    const itemBounds = target.getBoundingClientRect()
+    rail.scrollLeft +=
+      itemBounds.left - rail.getBoundingClientRect().left + (itemBounds.width - rail.clientWidth) / 2
   }, [i, entry])
   function control(e) {
     if (e.key === 'Escape') {
@@ -380,6 +402,7 @@ export function Director({
             disabled={!serverAvailable}
           >
             <Smartphone size={17} />
+            <span>遥控</span>
           </button>
           <button aria-label="头脑风暴" title="将发言和投稿编排成便签" onClick={() => open('brainstorm')}>
             <StickyNote size={17} />
@@ -389,12 +412,12 @@ export function Director({
             <Scale size={17} />
             <span>辩论</span>
           </button>
-          <button onClick={() => showInbox(true)} aria-label="观众投稿">
+          <button onClick={() => showInbox(true)} aria-label="观众投稿" title="观众投稿与投票">
             <Users size={17} />
             <span>观众投稿</span>
             {inbox.ideas.length > 0 && <b>{inbox.ideas.length}</b>}
           </button>
-          <button aria-label="独立投影" className="dr-connect" onClick={openAudience}>
+          <button aria-label="独立投影" title="独立投影窗口" className="dr-connect" onClick={openAudience}>
             <Projector size={17} />
             <span>{connected ? '投影已连接' : '打开投影'}</span>
           </button>
@@ -421,7 +444,7 @@ export function Director({
                 >
                   <MonitorOff size={14} />
                   {blackout ? '恢复投影' : '临时黑屏'}
-                  <kbd>B</kbd>
+                  <kbd aria-hidden="true">B</kbd>
                 </button>
               ) : (
                 <small>本机预演</small>
@@ -434,9 +457,11 @@ export function Director({
                   观众看到纯黑画面
                 </div>
               ) : current ? (
-                <PublicCard quote={current} />
+                <PublicCard quote={current} motion={frame.motion ?? visuals.motion} theme={visuals.theme} />
+              ) : frame.infinite ? (
+                <InfiniteStage {...frame.infinite} motion={frame.visuals.motion} />
               ) : (
-                <MapProof frame={frame} />
+                <MapProof surface frame={frame} />
               )}
             </div>
             <div className="dr-hint">
@@ -512,9 +537,11 @@ export function Director({
                 <LabButton theme={mode} open={() => open('styles')} />
               </div>
             </header>
-            <div className="dr-monitor" data-screen="preview">
+            <div className="dr-monitor" data-screen="preview" ref={previewFrame}>
               {draft ? (
                 <StageCard
+                  surface
+                  motion={visuals.motion}
                   key={item.id}
                   scene={draft}
                   onChapter={
@@ -683,6 +710,8 @@ export function Director({
           )}
           {visible.map((c, j) => {
             const k = startIndex + j
+            const name = cardName(c)
+            const meta = c.scope || (recent && c.kind === 'focus' ? '全场' : c.at || c.source)
             return (
               <button
                 key={c.id}
@@ -695,8 +724,8 @@ export function Director({
                 </div>
                 <span>
                   {stars.includes(cueKey(c)) && <Star size={12} fill="currentColor" />}
-                  {c.id === sent ? <Check size={14} /> : String(k + 1).padStart(2, '0')}　{cardName(c)}
-                  <time>{c.scope || (recent && c.kind === 'focus' ? '全场' : c.at || c.source)}</time>
+                  {c.id === sent ? <Check size={14} /> : String(k + 1).padStart(2, '0')}　{name}
+                  {meta && meta !== name && <time>{meta}</time>}
                 </span>
               </button>
             )
@@ -844,7 +873,7 @@ export function Director({
         />
       )}
       {panel === 'check' && (
-        <div className="dr-curtain">
+        <ModalLayer label="上屏前核对" close={() => open('')} className="dr-curtain" outside={false}>
           <section className="dr-inbox dr-recheck">
             <header>
               <h2>上屏前核对</h2>
@@ -875,7 +904,7 @@ export function Director({
               </button>
             </footer>
           </section>
-        </div>
+        </ModalLayer>
       )}
       {inboxOpen && (
         <Inbox

@@ -10,7 +10,8 @@
     "check:asr": "node scripts/check-asr.mjs",
     "check:writer": "node scripts/check-writer.mjs",
     "build:mac": "vite build --mode desktop --outDir release/site && node scripts/icons.mjs && node scripts/build-mac.mjs",
-    "install:mac": "node scripts/install-mac.mjs"
+    "install:mac": "node scripts/install-mac.mjs",
+    "check:ui": "node scripts/check-ui.mjs"
   },
   "dependencies": {
     "@napi-rs/keyring": "^2.1.2",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
+    "playwright-core": "1.58.2",
     "prettier": "^3.10.2",
     "vite": "^7.3.0",
     "ws": "^8.23.2"

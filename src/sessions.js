@@ -119,6 +119,12 @@ const fields = [
   'review',
   'sceneMode',
   'outline',
+  'overview',
+  'rejectedGroups',
+  'semanticEvents',
+  'acceptedEvents',
+  'dismissedEvents',
+  'artHistory',
   'records',
   'reviews',
   'summaryReview',
@@ -137,6 +143,9 @@ const fields = [
   'positions',
   'page',
   'autoArt',
+  // Store existing pictures and consumed attempts. The live permission to
+  // send new subjects to GPT (artLimit) never survives closing a canvas.
+  'artJobs',
   'photos',
   'cover',
   'coverSource',
@@ -180,6 +189,27 @@ export function canvasData(entry) {
     : 0
   if (!validString(data.speech)) data.speech = 'local'
   if (!validString(data.writer)) data.writer = 'local'
+  if (data.semanticEvents)
+    data.semanticEvents = Array.isArray(data.semanticEvents)
+      ? data.semanticEvents.filter((e) => validString(e?.evidence) && Array.isArray(e.labels)).slice(-300)
+      : []
+  for (const key of ['acceptedEvents', 'dismissedEvents']) {
+    if (data[key]) data[key] = Array.isArray(data[key]) ? data[key].filter(validString).slice(-300) : []
+  }
+  if (data.artHistory)
+    data.artHistory = Array.isArray(data.artHistory)
+      ? data.artHistory.filter((e) => validString(e?.id) && validString(e.topic)).slice(-256)
+      : []
+  if (data.artJobs) {
+    data.artJobs = Array.isArray(data.artJobs)
+      ? data.artJobs.filter(
+          (job) =>
+            validString(job?.key) &&
+            validString(job.theme) &&
+            (!job.src || (validString(job.src) && /^data:image\/(?:webp|png|jpeg);base64,/.test(job.src))),
+        )
+      : []
+  }
   if (
     data.library &&
     (!Array.isArray(data.library) ||

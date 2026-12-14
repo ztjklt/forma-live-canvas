@@ -430,3 +430,72 @@
     justify-content: flex-start;
   }
 }
+/* The preview may scroll on short windows, but the selected style always
+   has an accessible apply action. */
+.vl-body > main {
+  min-width: 0;
+}
+.vlab footer > div {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.vl-scenes button {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  .vlab:not([data-step='gallery']) .vl-body > main {
+    order: 1;
+  }
+  .vlab .vl-scenes button {
+    padding: 6px clamp(6px, 1.9vw, 11px);
+  }
+  .vlab .vl-top strong {
+    font-size: 18px;
+  }
+  .vlab .vl-custom textarea {
+    flex-shrink: 0;
+  }
+  .vlab > header {
+    padding-inline: 16px;
+  }
+}
+@media (min-width: 701px) and (max-height: 560px) {
+  .vlab > header {
+    height: 42px;
+    padding: 0 14px;
+  }
+  .vl-body > main {
+    gap: 6px;
+    padding: 7px 13px 0;
+  }
+  .vl-body > aside {
+    padding: 7px 9px 4px;
+    gap: 6px;
+  }
+  .vlab .vl-top strong {
+    font-size: 16px;
+  }
+  .vlab .vl-top button,
+  .vlab .vl-scenes button {
+    padding: 4px 7px;
+  }
+  .vlab .vl-display {
+    width: min(100%, max(190px, calc((94dvh - 214px) * 1.777)));
+  }
+  .vlab footer {
+    position: sticky;
+    bottom: 0;
+    padding: 5px 0 8px;
+    background: inherit;
+    z-index: 2;
+  }
+  .vlab footer .vl-primary {
+    min-height: 32px;
+    padding-block: 6px;
+  }
+  .vlab .vl-meta i {
+    height: 12px;
+    width: 16px;
+    border-radius: 3px;
+  }
+}

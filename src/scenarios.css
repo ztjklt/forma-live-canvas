@@ -740,6 +740,7 @@
   --tint: #def4ed;
 }
 .sc-branch svg {
+  pointer-events: none;
   width: 100%;
   height: 100%;
   position: absolute;

@@ -6,6 +6,7 @@
   --ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .app.is-ink,
+.vlab.is-ink,
 .loom-home {
   --accent: #234b3c;
   --muted: #666c60;
@@ -176,30 +177,26 @@
   mix-blend-mode: multiply;
 }
 /* Sheet edges on auxiliary surfaces. The board itself uses a measured SVG per node. */
-.app.is-ink :is(.dock, .back-demo, .focus-sheet, .dr-monitor, .dr-strip > button > div),
+.app.is-ink :is(.dock, .focus-sheet, .dr-monitor, .dr-strip > button > div),
 .vlab[data-theme='ink'] .vl-display {
   border-radius: 8px 13px 8px 12px / 12px 8px 13px 8px;
   box-shadow:
     1.5px 1.5px 0 #30433628,
     0 0 0 1px #30433630;
 }
-.app.is-ink .back-demo {
-  background: #fffaf1;
-  color: var(--pen);
-}
 .app.is-ink :is(.sc-lab, .director),
-.vlab[data-theme='ink'] .vl-body > main {
+.vlab.is-ink .vl-body > main {
   color: var(--pen);
   background: var(--page);
 }
 .app.is-ink :is(.dr-head, .sc-head nav, .sc-pages, .sc-exit),
-.vlab[data-theme='ink'] {
+.vlab.is-ink {
   background: #fffcf5;
   color: var(--pen);
   border-color: #333a252a;
 }
 .app.is-ink :is(.dr-head, .sc-lab, .dr-monitors header strong, .dr-brand strong),
-.vlab[data-theme='ink'] :is(.vl-top strong, header) {
+.vlab.is-ink :is(.vl-top strong, header) {
   font-family: var(--book);
   font-weight: 700;
 }
@@ -215,7 +212,7 @@
   color: var(--pen);
 }
 .app.is-ink :is(.dr-hint, .dr-mode, .dr-section small, .dr-origin > span, .director button:hover:enabled),
-.vlab[data-theme='ink'] :is(.vl-create, .vl-choice[aria-pressed='true'], .vl-scenes [aria-pressed='true']) {
+.vlab.is-ink :is(.vl-create, .vl-choice[aria-pressed='true'], .vl-scenes [aria-pressed='true']) {
   background: #e6e9dd;
   color: var(--pen);
 }
@@ -226,14 +223,14 @@
     .sc-head button[aria-pressed='true'],
     .sc-pages button[aria-pressed='true']
   ),
-.vlab[data-theme='ink'] button.vl-primary {
+.vlab.is-ink button.vl-primary {
   background: var(--pen);
   color: #fffdf7;
   box-shadow: none;
 }
 .app.is-ink .dr-send .dr-go:hover:enabled,
 .is-ink .sc-foot .sc-action:hover,
-.vlab[data-theme='ink'] button.vl-primary:hover {
+.vlab.is-ink button.vl-primary:hover {
   background: #315843;
 }
 .app.is-ink .dr-strip > button[aria-pressed='true'] > div {
@@ -395,4 +392,106 @@
 }
 .sf-ink .sf-single .ink-portrait {
   object-fit: contain;
+}
+
+/* Keep quotation selection, captions and the public card on the same paper. */
+.app.is-ink :is(.iv-picker, .caption) {
+  color: var(--pen);
+  background: #fffcf5;
+  border-color: var(--line);
+}
+.app.is-ink .iv-picker::backdrop {
+  background: #18292254;
+}
+.app.is-ink .iv-picker :is(header strong, .iv-large strong) {
+  font-family: var(--book);
+}
+.app.is-ink .iv-picker :is(header, footer, .iv-source, .iv-source label, .iv-tools select) {
+  border-color: var(--line);
+}
+.app.is-ink .iv-picker :is(small, .iv-selection, .iv-source label, .iv-tools label) {
+  color: #59655a;
+}
+.app.is-ink .iv-picker :focus-visible {
+  outline-color: var(--accent);
+}
+.app.is-ink
+  :is(.iv-proof textarea, .iv-tools select, .iv-results button:hover, .iv-picker header button:hover) {
+  color: var(--pen);
+  background: #f3efe4;
+}
+.app.is-ink .iv-picker .iv-source label:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #1735270d;
+}
+.app.is-ink .iv-tools input {
+  accent-color: var(--accent);
+}
+.app.is-ink :is(.iv-results button[aria-pressed='true'], .iv-bar:not([data-held='true'])) {
+  color: var(--pen);
+  border-color: #c3cdbf;
+  background: #e8ede1;
+}
+.app.is-ink :is(.iv-results button[aria-pressed='true'] small, .iv-selection button) {
+  color: #285a44;
+}
+.app.is-ink :is(.iv-picker footer button, .iv-bar button.iv-push) {
+  color: #fffaf1;
+  background: var(--pen);
+}
+.app.is-ink :is(.iv-picker footer button, .iv-bar button.iv-push):hover:enabled {
+  background: #345949;
+}
+.app.is-ink .caption .avatar {
+  background: #eee0cf;
+  color: #93401f;
+}
+.app.is-ink .caption b {
+  border-color: var(--line);
+}
+
+/* Match the desktop shortcuts to the branches they actually lead to. */
+.mac-studio.is-ink .topic-rail button {
+  position: relative;
+  border-radius: 6px 8px 5px 7px;
+  color: #45584e;
+  font-family: var(--book);
+  font-weight: 600;
+}
+.mac-studio.is-ink .topic-rail .rail-root {
+  --hue: var(--pen);
+}
+.mac-studio.is-ink .topic-rail .rail-idea {
+  --hue: var(--vs-primary);
+}
+.mac-studio.is-ink .topic-rail .rail-time {
+  --hue: var(--vs-secondary);
+}
+.mac-studio.is-ink .topic-rail .rail-limits {
+  --hue: var(--vs-accent);
+}
+.mac-studio.is-ink .topic-rail .rail-human {
+  --hue: var(--vs-extra);
+}
+.mac-studio.is-ink .topic-rail button:hover {
+  background: #eeeadd;
+  color: var(--pen);
+}
+.mac-studio.is-ink .topic-rail button[aria-current] {
+  background: color-mix(in srgb, var(--hue) 11%, #fffaf1);
+  color: var(--pen);
+}
+.mac-studio.is-ink .topic-rail button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 11px 2px;
+  height: 2px;
+  background: var(--hue);
+  clip-path: polygon(0 50%, 44% 0, 95% 15%, 100% 60%, 54% 75%, 5% 100%);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mac-studio.is-ink:not(.motion-off) .topic-rail button[aria-current]::after {
+    animation: load 0.42s cubic-bezier(0.17, 0.7, 0.22, 1) backwards;
+  }
 }

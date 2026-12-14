@@ -1,0 +1,44 @@
+.art-library .art-row:has(.asset-criteria) {
+  row-gap: 4px;
+  padding-block: 7px;
+  border-bottom: 1px solid var(--line, #d7dce4);
+}
+.asset-criteria,
+.asset-suggestion {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  font-size: 12px;
+}
+.dialog .art-row .asset-criteria input {
+  flex: 1 1 98px;
+  min-width: 80px;
+  width: 98px;
+  max-width: 170px;
+}
+.dialog .art-row .asset-criteria select {
+  font-size: 13px;
+  width: auto;
+  height: 32px;
+  padding-block: 3px;
+}
+.asset-criteria small {
+  color: var(--muted, #596879);
+  font-size: 12px;
+}
+.asset-suggestion {
+  padding: 9px;
+  line-height: 1.5;
+  border-radius: 8px;
+  background: var(--soft, #eef3fa);
+  overflow-wrap: anywhere;
+}
+.asset-suggestion span {
+  width: 100%;
+}
+.art-row .link {
+  padding: 4px 2px;
+  font-size: 13px;
+}

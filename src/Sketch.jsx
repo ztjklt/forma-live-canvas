@@ -37,7 +37,7 @@ function Marker({ x, y, w }) {
   )
 }
 
-export const SketchFrame = memo(function SketchFrame({ node, ink = false }) {
+export const SketchFrame = memo(function SketchFrame({ node, ink = false, trace }) {
   const { w, h, id, kind } = node
   const hero = kind === 'hero',
     branch = kind === 'branch'
@@ -66,6 +66,7 @@ export const SketchFrame = memo(function SketchFrame({ node, ink = false }) {
       />
       <path d={edge} strokeWidth={hero ? 2.1 : branch ? 1.8 : 1.25} />
       <path d={outline(w, h, r, p)} fill="none" strokeWidth=".85" opacity=".56" />
+      {trace && <path className="ink-edge" key={trace} d={edge} fill="none" pathLength="1" />}
       {!ink && branch && <Marker x={41} y={h / 2 + 1} w={w - 54} />}
       {!ink && hero && (
         <>

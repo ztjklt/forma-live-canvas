@@ -93,6 +93,34 @@ export function portraitMap(nodes) {
   })
 }
 export function connector(a, b) {
+  if (b.spine) {
+    const side = Math.sign(b.x),
+      dir = Math.sign(b.y)
+    const outer = a.id !== 'root'
+    const x1 = outer ? a.x + side * (a.w / 2 - 1) : side * 6
+    const y1 = outer ? a.y : dir * (a.h / 2 - 1)
+    const x2 = b.x + (outer ? side : -side) * (b.w / 2 - 1)
+    const y2 = b.y
+    const rail = outer ? side * 266 : side * 6
+    const d =
+      'M' +
+      x1 +
+      ' ' +
+      y1 +
+      ' H' +
+      rail +
+      ' V' +
+      (y2 - dir * 14) +
+      ' Q' +
+      rail +
+      ' ' +
+      y2 +
+      ' ' +
+      x2 +
+      ' ' +
+      y2
+    return { d, x1, y1, x2, y2 }
+  }
   if (a.balanced && a.id !== 'root') {
     const dir = Math.sign(b.y)
     const x1 = a.x,

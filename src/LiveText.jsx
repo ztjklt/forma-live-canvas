@@ -5,6 +5,7 @@ import { downloadFile } from './sessions'
 import './listening.css'
 
 export function LiveText({
+  guide,
   session,
   partial,
   clearDrafts,
@@ -80,6 +81,7 @@ export function LiveText({
           <X />
         </button>
       </div>
+      {guide}
       <div className="live-meta">
         <span className={active ? 'is-listening' : ''}>
           <i />

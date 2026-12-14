@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { tagsFor } from './editorial.js'
+import { assetMetadata } from './assetMemory.js'
 
 // Personal material stays in a separate store and is never matched in a new session without selection.
 function storeAsset(action) {
@@ -35,13 +36,19 @@ export function useMaterials() {
       active = false
     }
   }, [])
-  async function save({ src, caption, keywords }) {
+  async function save({ src, caption, keywords, ...metadata }) {
     const prior = items.find((a) => a.src === src)
     const tags = tagsFor(keywords)
     if (!prior && items.length >= 16) return warn('本机收藏最多 16 张，请先移除不用的素材。')
     if (!caption.trim() || !tags.length) return warn('请先填写图片说明和关键词。')
     try {
-      const asset = { src, caption: caption.trim(), tags, id: prior?.id || crypto.randomUUID() }
+      const asset = {
+        src,
+        caption: caption.trim(),
+        tags,
+        ...assetMetadata(metadata),
+        id: prior?.id || crypto.randomUUID(),
+      }
       await storeAsset((store) => store.put(asset))
       set((old) => [asset, ...old.filter((a) => a.id !== asset.id)])
       warn('')

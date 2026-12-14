@@ -1,0 +1,66 @@
+.art-mist,
+.art-paper {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+[data-gathering] {
+  opacity: var(--resolved, 0) !important;
+}
+.art-paper {
+  inset: 0 0 auto;
+  aspect-ratio: var(--scene-ratio);
+}
+.ss-list button > span[data-gathering] {
+  filter: blur(calc(5px * (1 - var(--resolved, 0))));
+}
+.node[data-mist-rim] > .art-mist {
+  mask-image:
+    linear-gradient(#000 calc(var(--photo-end) - 12px), transparent calc(var(--photo-end) + 9px)),
+    linear-gradient(
+      90deg,
+      #000 var(--bleed),
+      transparent calc(var(--bleed) + 12px),
+      transparent calc(100% - var(--bleed) - 12px),
+      #000 calc(100% - var(--bleed))
+    );
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-mist,
+  .art-paper {
+    display: none;
+  }
+  [data-gathering] {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Soften just the perimeter of a captioned card. Keep text crisp and
+     leave room outside the border box for ink, paper and cast shadows. */
+  [data-mist-rim] {
+    --mist-color: rgb(0 0 0 / var(--rim-alpha, 0));
+    --mist-wash:
+      var(--mist-color) 68px, #000 84px, #000 calc(100% - 84px), var(--mist-color) calc(100% - 68px);
+    mask-image: linear-gradient(90deg, var(--mist-wash)), linear-gradient(var(--mist-wash));
+    mask-position: center;
+    mask-clip: no-clip;
+    mask-size: calc(100% + 128px) calc(100% + 128px);
+    mask-composite: intersect;
+  }
+  .node[data-mist-rim] > :is(h1, p, .photo-caption) {
+    position: relative;
+    z-index: 1;
+  }
+  .app:not(.motion-off) .scene-shelf header button,
+  .app:not(.motion-off) .ss-list button strong {
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease,
+      box-shadow 0.24s ease;
+  }
+}
+.motion-off .ss-list button > span,
+.motion-off .ss-list button > span > :is(svg, img) {
+  transition: none;
+}

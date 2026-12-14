@@ -1,3 +1,4 @@
+import { ModalLayer } from './ModalLayer'
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import QRCode from 'qrcode'
 import { X, Smartphone } from 'lucide-react'
@@ -31,7 +32,9 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
   useEffect(() => () => sock.current?.close(), [])
   function start() {
     stop()
-    const socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/forma/remote')
+    const socket = new WebSocket(
+      (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/forma/remote',
+    )
     sock.current = socket
     set({ starting: true })
     socket.onopen = () => socket.send(display())
@@ -54,8 +57,8 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
     }
   }
   const dialog = (close) => (
-    <div className="veil" onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className="dialog remote" role="dialog" aria-label="手机遥控">
+    <ModalLayer label="手机遥控" close={close}>
+      <section className="dialog remote">
         <div className="side-title">
           <h2>手机遥控</h2>
           <button className="tool" aria-label="关闭" onClick={close}>
@@ -103,7 +106,7 @@ export function useRemote({ nodes, focus, title, demo, playing, command }) {
           </>
         )}
       </section>
-    </div>
+    </ModalLayer>
   )
   return { dialog, bindPresenter, active: !!info.link, connected: info.connected, stop }
 }

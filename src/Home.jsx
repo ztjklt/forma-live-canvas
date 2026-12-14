@@ -20,10 +20,10 @@ import {
   Gauge,
   Sparkles,
 } from 'lucide-react'
-import { api, routes, isCloud, vendors, serverAvailable, isDesktop } from './ai'
+import { api, routes, isCloud, providerFor, vendors, serverAvailable, isDesktop } from './ai'
 import { Library } from './CanvasLibrary.jsx'
 import { ListeningArchive } from './ListeningArchive.jsx'
-import { routesFor, textCanvas } from './launch'
+import { routesFor, textCanvas, textLimit } from './launch'
 import { visualExample, pierExample } from './editorial'
 import { RidgeSignature } from './RidgeSignature.jsx'
 import { emphasisExample } from './FrequencyDemo'
@@ -45,13 +45,17 @@ const options = {
   writer: Object.entries(routes.writer.options),
 }
 function Route({ kind, id, values, change, icon: Icon }) {
+  const label = kind === 'speech' ? '选择转写方式' : '选择观点整理模型'
+  const medium = kind === 'speech' ? '音频' : '文字'
+  const cloudHint = isCloud(id) ? vendors[providerFor(id)] + ' 处理' + medium + '，可能计费' : undefined
   return (
-    <label className="loom-route" title={kind === 'speech' ? '选择转写方式' : '选择观点整理模型'}>
+    <label className="loom-route" title={cloudHint || label}>
       <Icon size={15} />
       <b>{values.find(([p]) => p === id)?.[1] || '未配置'}</b>
       <ChevronDown size={13} />
       <select
         aria-label={kind === 'speech' ? '输入方式' : '观点整理'}
+        aria-description={cloudHint}
         value={id}
         onChange={(e) => change(e.target.value)}
       >
@@ -130,17 +134,9 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
       (id === 'whisper-speakers' ? status?.whisper && status.speakers : status?.[id]),
   )
   const writerList = options.writer.filter(([id]) => id === 'excerpt' || status?.[id])
-  const cloudAudio = isCloud(speech),
-    cloudText = isCloud(writer)
-  const notice =
-    (cloudAudio ? '音频发送至 ' + vendors[speech] + '。' : '') +
-    (cloudText
-      ? '文字发送至 ' +
-        vendors[writer] +
-        '。' +
-        (importing || isText ? '长文要点不足时最多自动重试一次，按调用计费。' : '')
-      : '')
-  const ready = status && !busy && (isText ? !!text.trim() : !!speech && (!importing || !!file))
+  const length = isText ? text.trim().length : 0
+  const ready =
+    status && !busy && (isText ? length > 0 && length <= textLimit : !!speech && (!importing || !!file))
   function pick(f) {
     if (!f) return
     attach(null)
@@ -183,9 +179,12 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
       pending.current = false
     }
   }
-  if (drawer === 'archive') return <ListeningArchive close={() => library(true)} enter={enter} />
-  if (scenes) return <Scenarios theme={visuals.theme} close={() => preview(false)} modal={modal} />
-  return (
+  if (drawer === 'archive') return <ListeningArchive close={() => library(false)} enter={enter} />
+  if (scenes)
+    return (
+      <Scenarios motion={visuals.motion} theme={visuals.theme} close={() => preview(false)} modal={modal} />
+    )
+  const home = (
     <section
       className="loom-home"
       style={{ '--paper-grain': 'url(' + plates.paper + ')' }}
@@ -302,12 +301,13 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                   {isText ? (
                     <textarea
                       aria-label="发言原文"
-                      maxLength={12000}
+                      aria-invalid={length > textLimit}
                       value={text}
                       onChange={(e) => type(e.target.value)}
                       placeholder="粘贴发言原文、访谈逐字稿或会议笔记…"
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e)
+                        if (!e.nativeEvent.isComposing && e.key === 'Enter' && (e.metaKey || e.ctrlKey))
+                          submit(e)
                       }}
                     />
                   ) : importing ? (
@@ -414,7 +414,12 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                       <Settings2 size={16} />
                     </button>
                   </div>
-                  <button className="loom-go" type="submit" disabled={!ready}>
+                  <button
+                    className="loom-go"
+                    type="submit"
+                    disabled={!ready}
+                    title={isText ? '生成画布 (⌘ / Ctrl + Enter)' : undefined}
+                  >
                     {busy ? (
                       <LoaderCircle size={17} className="spin" />
                     ) : mode === 'voice' ? (
@@ -428,30 +433,24 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
               </fieldset>
             </form>
             <div className="loom-scope" role="status">
-              {error ? (
+              {length > textLimit ? (
                 <strong>
-                  {error}
-                  {notice && '。' + notice + '云端调用可能计费。'}
+                  原文已保留。每次最多 {textLimit} 字，超出 {length - textLimit} 字，请分段生成。
                 </strong>
+              ) : error ? (
+                <strong>{error}</strong>
               ) : offline ? (
                 '本机服务暂时不可用，可先粘贴文字做本地摘录'
-              ) : !status ? (
-                ''
-              ) : !isText && !speech ? (
+              ) : status && !status.waiting && !isText && !speech ? (
                 <strong>
                   {importing
                     ? '导入录音需要本机 Whisper 听写环境'
                     : '请在 AI 设置中配置语音转写，或粘贴文字生成'}
                 </strong>
-              ) : (
-                (status.waiting
-                  ? '正在读取可用服务，可先在本机处理。'
-                  : notice
-                    ? notice + '云端调用可能计费。'
-                    : '在本机处理，不调用付费 API。') + (!isText ? '请先征得发言者同意。' : '')
-              )}
+              ) : null}
             </div>
             <SceneShelf
+              motion={visuals.motion}
               mode={sceneMode}
               change={setSceneMode}
               theme={visuals.theme}
@@ -466,7 +465,19 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
           </div>
         </div>
       </div>
-      {drawer && <Library close={() => library(false)} listening={() => library('archive')} enter={enter} />}
     </section>
+  )
+  return (
+    <>
+      {drawer !== 'library-archive' && home}
+      {drawer && (
+        <Library
+          close={() => library(false)}
+          enter={enter}
+          archive={drawer === 'library-archive'}
+          showArchive={(show) => library(show ? 'library-archive' : true)}
+        />
+      )}
+    </>
   )
 }

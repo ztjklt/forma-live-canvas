@@ -2,9 +2,12 @@ import { lakeAsset, rootAsset, coverFor } from './model.js'
 import { catalogue as artworks } from './inkArt.js'
 import { chartFor } from './live.js'
 import { tunedTopics } from './emphasis.js'
+import { topicStructure } from './topicFlow.js'
 import { reactionsFor, allowDecoration, gestureIsAction } from './visuals.js'
+import { searchCandidates } from './assetSearch.js'
+import { denied, planArtwork } from './artPlan.js'
 
-// Only assets included with the app or explicitly added by the presenter can go on stage automatically.
+// Search local assets before considering a new illustration.
 export const houseArt = [
   ...artworks,
   {
@@ -64,64 +67,14 @@ function quoteOf(b, records) {
 
 // Only visible clues may justify an image. Nearby source words can reinforce
 // a matching subject, but cannot introduce a new subject to the projector.
-const denied =
-  /不(?:要|想|去|能|是|用|再|放|做|看|拍|喝|吃|坐|听|讲)|没有|未曾|取消|并非|拒绝|禁止|错误|失败|失去|搁置|暂缓|不确定/
-const printed = (s) =>
-  s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/\bai\b/g, '人工智能')
-export function artCandidates({ label = '', points, records = [], library = [], focus }) {
-  const visible = printed([label, ...points].join('\n'))
-  if (!allowDecoration(visible) || denied.test(visible)) return []
-  const notes = records.filter((r) => !r.partial && r.final !== false).map((r) => printed(r.text))
-  if (notes.some((t) => /不配图|不要(?:配图|放图|图片|上屏)|不放图|请勿展示/.test(t))) return []
-  const text = [visible, ...notes].join('\n')
-  const matches = []
-  const headline = printed(label)
-  const term = printed(focus?.term || '')
-  const fragments = points.map((p) => ({ p, normalized: printed(p) }))
-  for (const [index, asset] of [...library, ...houseArt].entries()) {
-    const manual = index < library.length
-    if (
-      asset.celebration &&
-      (!/夺冠|冠军|金牌|奖杯|一等奖/.test(visible) ||
-        /未能|没有|错失|未获|无缘|失败|取消|失去|遗憾|希望|争取|目标|冲击|如果|可能|是假|[?？]/.test(text))
-    )
-      continue
-    const hits = asset.tags.filter((t) => visible.includes(t))
-    if (!hits.length) continue
-    if (notes.some((s) => (denied.test(s) || !allowDecoration(s)) && hits.some((t) => s.includes(t))))
-      continue
-    const found = asset.tags
-      .filter((t) => text.includes(t))
-      .filter((t, _, all) => !all.some((other) => other !== t && other.includes(t)))
-    // A specific compound (e.g. 自行车) is as useful as a pair of
-    // shorter clues (e.g. 骑行 + 绿道). No such relaxation for celebrations.
-    if (found.length < (asset.minimum || 1) && (asset.celebration || !hits.some((t) => t.length >= 3)))
-      continue
-    const score =
-      (manual ? 1000 : 0) +
-      hits.reduce((s, t) => s + t.length + (headline.includes(t) ? 5 : 0), 0) +
-      (focus && hits.some((t) => term.includes(t)) ? 3 * focus.level : 0)
-    const anchor = fragments
-      .map(({ p, normalized }) => ({
-        p,
-        weight: hits.reduce((s, t) => s + (normalized.includes(t) ? t.length : 0), 0),
-      }))
-      .filter((v) => v.weight)
-      .sort((a, b) => b.weight - a.weight)[0]?.p
-    matches.push({ score, asset, label, anchor, manual })
-  }
-  return matches.sort((a, b) => b.score - a.score)
-}
+export const artCandidates = (input) => searchCandidates(houseArt, input)
 
-export function matchPhotos(s, emphasis = {}, reactions = {}) {
+export function matchPhotos(s, emphasis = {}, reactions = {}, localHits = new Set()) {
   const selected = Object.fromEntries(Object.entries(s.photos || {}).filter(([, p]) => !p?.automatic))
   if (s.autoArt === false || s.needsReview) return selected
   const chosen = new Set([coverFor(s), ...Object.values(selected).map((p) => p?.src)])
   const matches = []
-  for (const { label, points } of s.outline) {
+  for (const { label, points, topicId } of s.outline) {
     if (Object.hasOwn(selected, label) || pendingBatch(s, label) || chartFor(points, label)) continue
     const records = sourceBatch(s, label)
     for (const candidate of artCandidates({
@@ -130,7 +83,12 @@ export function matchPhotos(s, emphasis = {}, reactions = {}) {
       records,
       library: s.library,
       focus: emphasis[label],
+      theme: s.theme,
+      topicId,
+      history: s.artHistory,
     })) {
+      // A local print reserved by another branch still counts as a match.
+      localHits.add(label)
       if (candidate.manual || !reactions[label] || gestureIsAction(reactions[label].mood))
         matches.push(candidate)
     }
@@ -145,7 +103,7 @@ export function matchPhotos(s, emphasis = {}, reactions = {}) {
 
 // Give specific points first choice. A title may use one remaining local
 // print, but must never resurrect a removed image or an unreviewed claim.
-function openingPrint(s, photos) {
+function openingPrint(s, photos, localHits) {
   if (s.cover && !s.coverSource?.automatic) return s.cover
   if (
     !s.title ||
@@ -158,11 +116,20 @@ function openingPrint(s, photos) {
   )
     return null
   const taken = new Set(Object.values(photos).map((p) => p?.src))
+  const candidates = artCandidates({
+    label: s.title,
+    points: [],
+    library: s.library,
+    theme: s.theme,
+    history: s.artHistory,
+    topicId: 'cover',
+    placement: 'cover',
+  }).filter(({ manual, asset }) => manual || asset.id)
   const fallback = coverFor({ ...s, cover: undefined })
+  if (candidates.length || fallback) localHits.add('')
+  const candidate = candidates.find(({ asset }) => !taken.has(asset.src))
+  if (candidate?.manual) return candidate.asset.src
   if (fallback && !taken.has(fallback)) return fallback
-  const candidate = artCandidates({ label: s.title, points: [] }).find(
-    ({ asset }) => asset.id && !taken.has(asset.src),
-  )
   return candidate?.asset.src || null
 }
 
@@ -181,14 +148,36 @@ export function stageView(s, emphasize = true, rules, showReactions = true) {
     showReactions && !s.needsReview
       ? reactionsFor(s.outline, citations, (label) => sourceBatch(s, label), reserved)
       : {}
-  const photos = matchPhotos(s, emphasis, reactions)
+  const localHits = new Set()
+  const photos = matchPhotos(s, emphasis, reactions, localHits)
   for (const label of Object.keys(photos)) delete reactions[label]
-  const cover = openingPrint(s, photos)
+  const cover = openingPrint(s, photos, localHits)
   const coverSource =
     cover && (cover !== s.cover || s.coverSource?.automatic)
       ? { automatic: true, caption: s.title }
       : s.coverSource
-  return { ...s, cover, coverSource, photos, citations, reactions, emphasis }
+  const structure = topicStructure(s, rules, emphasize)
+  const organized = !!(structure.groups.length || structure.focus || structure.spotlight)
+  const count = s.outline.length
+  const canOverview = count > 4 || organized || !!s.rejectedGroups?.length
+  const automatic = count <= 12 && (organized || (count > 4 && s.outline.some((b) => !b.from)))
+  const overview = canOverview && (s.overview ?? automatic)
+  return planArtwork(
+    s,
+    {
+      ...s,
+      cover,
+      coverSource,
+      photos,
+      citations,
+      reactions,
+      emphasis,
+      structure,
+      overview,
+      canOverview,
+    },
+    localHits,
+  )
 }
 
 export function visualExample() {

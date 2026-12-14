@@ -41,6 +41,20 @@ const notices = ['../src/fonts/OFL.txt', '../node_modules/lucide-react/LICENSE']
   .join('\n\n')
 html += '\n<!--\n' + notices.replaceAll('--', '—').replace(/[ \t]+\n/g, '\n') + '\n-->\n'
 writeFileSync(new URL('../Forma.html', import.meta.url), html)
+writeFileSync(
+  new URL('../previews/织语视觉引擎试演.html', import.meta.url),
+  html.replace('<html ', '<html data-start="topics" '),
+)
+
+writeFileSync(
+  new URL('../previews/织语智能编排试演.html', import.meta.url),
+  html.replace('<html ', '<html data-start="engine" '),
+)
+
+writeFileSync(
+  new URL('../previews/织语-连续发言试演.html', import.meta.url),
+  html.replace('<html ', '<html data-start="rhythm" '),
+)
 
 // The archive view can travel alone. Original audio and full transcripts remain on this Mac.
 writeFileSync(

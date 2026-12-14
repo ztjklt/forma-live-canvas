@@ -5,7 +5,10 @@ import { cardName, kindName, publishScene } from './composition.js'
 import { StageCard } from './StageCard.jsx'
 import './cueGallery.css'
 
-const size = 12
+function galleryGrid() {
+  const columns = window.innerWidth <= 710 ? 2 : window.innerWidth <= 950 ? 3 : 4
+  return { columns, rows: window.innerHeight < 800 ? 2 : 3 }
+}
 export function CueGallery({
   byNumber,
   deck,
@@ -27,7 +30,11 @@ export function CueGallery({
     .match(/^#(\d*)$/u)?.[1]
   const [kind, filter] = useState('')
   const [only, limit] = useState(false)
-  const [page, go] = useState(Math.floor(current / size))
+  const [{ columns, rows }, setGrid] = useState(galleryGrid)
+  const size = columns * rows
+  // Keep the selected card in view when resizing changes the page size.
+  const [anchor, setAnchor] = useState(current)
+  const go = (page) => setAnchor(Math.max(0, page) * size)
   const kinds = useMemo(() => [...new Set(deck.map((c) => c.kind))], [deck])
   const cards = useMemo(() => deck.map((cue, i) => ({ cue, i, key: cueKey(cue) })), [deck])
   const filtered = useMemo(
@@ -41,7 +48,7 @@ export function CueGallery({
     [cards, query, kind, only, stars, numeric],
   )
   const pages = Math.ceil(filtered.length / size)
-  const pos = Math.max(0, Math.min(page, pages - 1))
+  const pos = Math.max(0, Math.min(Math.floor(anchor / size), pages - 1))
   const visible = filtered.slice(pos * size, (pos + 1) * size)
   const select = (i) => {
     choose(i)
@@ -53,7 +60,12 @@ export function CueGallery({
     const input = el.querySelector('input')
     input.focus()
     if (byNumber) input.setSelectionRange(1, 1)
-    return () => el.close()
+    const resize = () => setGrid(galleryGrid())
+    window.addEventListener('resize', resize)
+    return () => {
+      window.removeEventListener('resize', resize)
+      el.close()
+    }
   }, [])
   useEffect(() => {
     dialog.current.querySelector('.cg-results').scrollTop = 0
@@ -61,6 +73,7 @@ export function CueGallery({
   return (
     <dialog
       className="cg"
+      style={{ '--cg-columns': columns, '--cg-rows': Math.min(rows, Math.ceil(deck.length / columns)) || 1 }}
       ref={dialog}
       aria-label="候选总览"
       onCancel={(e) => {
@@ -70,13 +83,26 @@ export function CueGallery({
       }}
       onKeyDown={(e) => {
         e.stopPropagation()
-        if (e.isComposing) return
+        if (e.nativeEvent.isComposing) return
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault()
+          const search = dialog.current.querySelector('input')
+          search.focus()
+          search.select()
+          return
+        }
         if (e.key === 'Escape') {
           e.preventDefault()
           close()
           return
         }
-        if (e.key === 'Enter' && e.target.matches('input') && visible.length && numeric !== '') {
+        if (
+          e.key === 'Enter' &&
+          e.target.matches('input') &&
+          visible.length &&
+          query.trim() &&
+          numeric !== ''
+        ) {
           e.preventDefault()
           select(visible[0].i)
         }
@@ -135,9 +161,6 @@ export function CueGallery({
         </button>
       </div>
       <div className="cg-results">
-        {numeric !== undefined && (
-          <div className="cg-page-tip">输入 1 至 {deck.length} 的编号，按回车预览。投影保持不变。</div>
-        )}
         {visible.map(({ cue, i, key }) => {
           const flag = reviewFor(cue, live, checks)
           return (
@@ -191,7 +214,11 @@ export function CueGallery({
         )}
       </div>
       <footer>
-        <span>选择后只更新预览，确认后才会上屏。</span>
+        <span>
+          {numeric !== undefined
+            ? `输入 1 至 ${deck.length} 的编号，按回车预览。投影保持不变。`
+            : '选择后只更新预览，确认后才会上屏。'}
+        </span>
         {pages > 1 && (
           <>
             <button aria-label="上一页候选" disabled={!pos} onClick={() => go(pos - 1)}>

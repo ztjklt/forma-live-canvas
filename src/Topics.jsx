@@ -55,7 +55,7 @@ export function Topics({ live, visuals, rules, close, save }) {
       <div className="tp-body">
         <div>
           <section className="tp-map">
-            <MapProof frame={frame} />
+            <MapProof surface frame={frame} />
           </section>
           <div className="tp-info">
             <span>全景预览 · 默认布局</span>

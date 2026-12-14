@@ -126,7 +126,7 @@ export function storyFor(cues, live, mode, stars, checks) {
         offRecord.test([c.text, c.label, ...(c.points || [])].join(' '))
       )
         return []
-      const rank = prefs.indexOf(c.kind)
+      const rank = prefs.indexOf(mode === 'interview' && c.answerChart ? 'pair' : c.kind)
       const order = ids.length ? Math.min(...ids) : Infinity
       const score = starred.has(cueKey(c))
         ? -3

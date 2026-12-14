@@ -188,3 +188,102 @@
     display: none;
   }
 }
+
+/* Five primary actions still fit with their labels in the smallest Mac window. */
+@media (min-width: 900px) {
+  .app .app-header .right-head :is(.action:not(.live-open), .ai-report-open) > span {
+    display: inline;
+  }
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  .app-header .right-head .ai-report-open,
+  .mac-studio .app-header .right-head .action {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+}
+.canvas-actions .popover {
+  max-height: calc(100dvh - 84px);
+  overflow: auto;
+}
+.canvas-actions .popover button:focus-visible {
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (max-width: 460px) {
+  .canvas-actions .popover {
+    position: fixed;
+    top: 55px;
+    right: 12px;
+  }
+}
+
+/* The app mark and the back arrow must remain separate click targets. */
+.app-header .left-head {
+  flex: 1;
+  overflow: visible;
+}
+.app-header .left-head .doc-title {
+  min-width: 0;
+}
+.app-header .doc-title > span {
+  min-width: 0;
+}
+.app-header .left-head > .menu-wrap:not(.studio-mark) {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-header .popover {
+  max-height: calc(100dvh - 78px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 640px) {
+  .mac-studio .app-header {
+    padding-inline: 9px;
+  }
+  .mac-studio .studio-identity strong,
+  .mac-studio .left-head > .v-rule {
+    display: none;
+  }
+  .mac-studio .studio-identity {
+    padding-inline: 2px;
+  }
+  .app-header .studio-launcher {
+    left: 0;
+  }
+  .app-header .left-head .doc-title {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  .app-header .left-head .doc-menu {
+    position: fixed;
+    left: 10px;
+    top: 58px;
+  }
+  .app-header .right-head .primary-group .primary {
+    padding-inline: 10px;
+  }
+  .app-header .right-head .primary-group .primary-more {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 410px) {
+  .mac-studio .studio-identity img {
+    width: 25px;
+    height: 25px;
+  }
+  .app-header .left-head > .doc-title span {
+    display: none;
+  }
+  .app-header .left-head > .doc-title {
+    width: 30px;
+    min-width: 28px;
+    justify-content: center;
+  }
+  .app-header .left-head > .menu-wrap:not(.studio-mark) .doc-title {
+    padding-inline: 3px;
+    margin-left: 2px;
+  }
+}

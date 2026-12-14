@@ -1,0 +1,279 @@
+html,
+body,
+#root,
+.demo {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  color: #193e36;
+  background: #fbfaf5;
+  font:
+    15px 'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
+.demo {
+  display: flex;
+  flex-flow: column;
+}
+header,
+footer,
+header div,
+footer div,
+button {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  background: #fffdf8;
+  z-index: 2;
+}
+header {
+  height: 62px;
+  border-bottom: 1px solid #d2d9cd;
+  padding: 0 24px;
+}
+header img {
+  width: 27px;
+  height: 27px;
+  margin-right: 8px;
+}
+header b {
+  font:
+    700 22px 'Songti SC',
+    serif;
+}
+header div:first-child {
+  font:
+    600 20px 'Songti SC',
+    serif;
+  letter-spacing: 0.045em;
+}
+.demo i:not(.field-comparison i) {
+  height: 18px;
+  width: 1px;
+  background: #ced5ca;
+  margin: 0 15px;
+}
+header small {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #536b60;
+}
+.range-hint {
+  color: #566d61;
+  margin-right: 12px;
+  font-size: 14px;
+}
+.scene {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+footer {
+  min-height: 68px;
+  padding: 9px 23px;
+  border-top: 1px solid #d2d9cd;
+}
+button {
+  appearance: none;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+header button,
+footer button {
+  display: inline-flex;
+  justify-content: center;
+  gap: 6px;
+  height: 39px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border-radius: 8px;
+  font-size: 14px;
+}
+header button:hover,
+footer button:hover {
+  background: #e8eee7;
+}
+header svg,
+footer svg {
+  width: 18px;
+  height: 18px;
+}
+.actions {
+  gap: 2px;
+}
+footer button[aria-pressed='true'],
+.listen {
+  background: #e2ebe0;
+  color: #194635;
+}
+.transport,
+.context {
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  color: #587066;
+  font-size: 13px;
+}
+.context {
+  justify-content: flex-end;
+}
+.play {
+  background: #194739;
+  color: #fcfcf4;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.play:hover {
+  background: #306451;
+}
+input {
+  width: 43%;
+  max-width: 168px;
+  accent-color: #1e604d;
+  height: 4px;
+  cursor: pointer;
+}
+.demo output {
+  position: absolute;
+  bottom: 80px;
+  background: #10392ff0;
+  color: #fffdf4;
+  max-width: 87%;
+  border-radius: 10px;
+  padding: 9px 22px;
+  font-size: clamp(16px, 1.6vw, 35px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  pointer-events: none;
+}
+.projection header,
+.projection footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #fffdf8f3;
+  transition: opacity 0.2s;
+}
+.projection header {
+  top: 0;
+}
+.projection footer {
+  bottom: 0;
+}
+.projection.quiet header,
+.projection.quiet footer {
+  opacity: 0;
+  pointer-events: none;
+}
+.projection.quiet output {
+  bottom: 24px;
+}
+@media (max-width: 1030px) {
+  header small,
+  footer .context {
+    display: none;
+  }
+  footer {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 780px) {
+  header {
+    padding: 0 10px;
+    height: 50px;
+  }
+  header div:first-child {
+    font-size: 16px;
+  }
+  footer {
+    flex-direction: column-reverse;
+    gap: 5px;
+    padding: 4px;
+  }
+  footer .transport {
+    flex: none;
+    width: 96%;
+    justify-content: center;
+  }
+  footer .actions {
+    max-width: 100%;
+  }
+  footer .actions button {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+  input {
+    flex: 1;
+    max-width: 64vw;
+  }
+  .demo output {
+    bottom: 101px;
+  }
+  .actions i {
+    display: none;
+  }
+  .range-hint {
+    font-size: 12px;
+    margin: 0;
+  }
+  .actions button[aria-pressed] svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  header {
+    display: none;
+  }
+  footer {
+    min-height: 44px;
+    padding: 3px;
+    flex-direction: row;
+  }
+  .transport {
+    max-width: 32%;
+  }
+  .demo output {
+    bottom: 50px;
+  }
+}
+
+.reset-film {
+  color: #285c49;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #86ab98;
+  margin-right: 8px;
+}
+@media (max-width: 800px) {
+  .reset-film {
+    margin-right: 0;
+    padding-inline: 6px;
+  }
+  .reset-film + .range-hint {
+    display: none;
+  }
+}

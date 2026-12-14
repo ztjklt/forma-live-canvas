@@ -132,68 +132,78 @@ export function DebatePicker({ records, select, close, theme = 'studio', showNam
           <X size={19} />
         </button>
       </div>
-      <label>
-        辩题
-        <input
-          value={label}
-          maxLength={36}
-          onChange={(e) => rename(e.target.value)}
-          placeholder="输入本场辩题，最多 36 字"
-        />
-      </label>
-      {['正方', '反方'].map((tag, i) => {
-        const choice = picked[i]
-        const set = (v) => pick((old) => old.map((r, j) => (i === j ? v : r)))
-        return (
-          <div key={tag}>
-            <label>
-              {tag}
-              <select
-                value={choice?.index ?? ''}
-                onChange={(e) => {
-                  const row = choices.find((r) => String(r.index) === e.target.value)
-                  set(row ? { index: row.index, source: row.text, text: row.text } : null)
-                }}
-              >
-                <option value="">选择一段定稿</option>
-                {choices.map((r) => (
-                  <option
-                    key={r.index}
-                    value={r.index}
-                    disabled={picked[1 - i]?.index === r.index || (r.side && r.side !== tag)}
+      <div className="rl-body">
+        <div className="rl-fields">
+          <label>
+            辩题
+            <input
+              value={label}
+              maxLength={36}
+              onChange={(e) => rename(e.target.value)}
+              placeholder="输入本场辩题，最多 36 字"
+            />
+          </label>
+          {['正方', '反方'].map((tag, i) => {
+            const choice = picked[i]
+            const set = (v) => pick((old) => old.map((r, j) => (i === j ? v : r)))
+            return (
+              <div key={tag}>
+                <label>
+                  {tag}
+                  <select
+                    value={choice?.index ?? ''}
+                    onChange={(e) => {
+                      const row = choices.find((r) => String(r.index) === e.target.value)
+                      set(row ? { index: row.index, source: row.text, text: row.text } : null)
+                    }}
                   >
-                    {[r.at, r.speaker, r.text].filter(Boolean).join(' · ')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {choice && (
-              <>
-                <textarea
-                  aria-label={tag + '原文摘选'}
-                  value={choice.text}
-                  rows={2}
-                  onChange={(e) => set({ ...choice, text: e.target.value })}
-                />
-                {(!pair[i] || !pair[i].text || size(pair[i].text) > quoteLimit) && (
-                  <small role="alert">
-                    请保留不超过 {quoteLimit} 字的连续原话。原文如有更正，请重新选择。
-                  </small>
+                    <option value="">选择一段定稿</option>
+                    {choices.map((r) => (
+                      <option
+                        key={r.index}
+                        value={r.index}
+                        disabled={picked[1 - i]?.index === r.index || (r.side && r.side !== tag)}
+                      >
+                        {[r.at, r.speaker, r.text].filter(Boolean).join(' · ')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {choice && (
+                  <>
+                    <textarea
+                      aria-label={tag + '原文摘选'}
+                      value={choice.text}
+                      rows={2}
+                      onChange={(e) => set({ ...choice, text: e.target.value })}
+                    />
+                    {(!pair[i] || !pair[i].text || size(pair[i].text) > quoteLimit) && (
+                      <small role="alert">
+                        请保留不超过 {quoteLimit} 字的连续原话。原文如有更正，请重新选择。
+                      </small>
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </div>
-        )
-      })}
-      {card && (
-        <div className="rl-preview">
-          <div {...styleTokens(theme)} className={'sf-stage sf-' + theme + ' sf-debate'}>
-            <div className="sf-inner">
-              <RelationScene scene={relationFrame(card, showNames)} />
+              </div>
+            )
+          })}
+        </div>
+        {card ? (
+          <div className="rl-preview">
+            <div {...styleTokens(theme)} className={'sf-stage sf-' + theme + ' sf-debate'}>
+              <div className="sf-inner">
+                <RelationScene scene={relationFrame(card, showNames)} />
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="rl-preview rl-empty">
+            <MessagesSquare size={30} strokeWidth={1.5} />
+            <strong>双方原话预览</strong>
+            <span>选好正反方发言后，在这里核对画面</span>
+          </div>
+        )}
+      </div>
       <div className="rl-picker-foot">
         <span>
           {choices.length < 2 ? '至少需要两段完整发言。' : '请核对立场和原话，选入预览后再确认上屏。'}

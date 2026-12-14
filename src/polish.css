@@ -780,3 +780,39 @@
     min-height: 30px;
   }
 }
+
+/* The title and file actions stay outside the scrollable review area. */
+.studio-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.studio-body > :not(.record-scroll),
+.studio > :is(.side-title, .side-bottom) {
+  flex: none;
+}
+.studio .studio-body .record-scroll {
+  min-height: 148px;
+}
+@media (max-height: 540px) {
+  .studio .studio-body {
+    display: block;
+  }
+  .studio .studio-body :is(.record-scroll, .studio-form, .model-info) {
+    overflow: visible;
+    max-height: none;
+    min-height: 0;
+  }
+  .studio .side-title {
+    padding: 6px 13px 6px 19px;
+  }
+  .studio .side-bottom {
+    padding: 5px 14px;
+  }
+  .studio-body .review-tools {
+    position: static;
+  }
+}

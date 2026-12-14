@@ -1,3 +1,4 @@
+import { ModalLayer } from './ModalLayer'
 import { brainstormCard } from './brainstorm.js'
 import { pollResult, totalVotes, wallGroups, mergeNotes } from './polls.js'
 import React, { useEffect, useRef, useState } from 'react'
@@ -56,7 +57,9 @@ export function useInbox(ideas, setDesk, savedResult = null) {
   function start() {
     stop()
     update({ busy: true })
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/forma/contribute')
+    const ws = new WebSocket(
+      (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/forma/contribute',
+    )
     socket.current = ws
     ws.onmessage = async (e) => {
       if (socket.current !== ws) return
@@ -302,13 +305,8 @@ export function Inbox({ inbox, select, back, savedLocally, previewWall }) {
   const { status, start, stop, ideas, remove, active, result, choices, toggle, question, setQuestion } = inbox
   const unique = new Set(choices.map((entry) => entry.text)).size === choices.length
   return (
-    <div
-      className="dr-curtain"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) back()
-      }}
-    >
-      <section className="dr-inbox" aria-label="观众投稿">
+    <ModalLayer label="观众投稿" close={back} className="dr-curtain">
+      <section className="dr-inbox">
         <header>
           <h2>
             <Users size={19} />
@@ -484,7 +482,7 @@ export function Inbox({ inbox, select, back, savedLocally, previewWall }) {
           不写入逐字稿或 AI 纪要。投稿需手动确认上屏。
         </small>
       </section>
-    </div>
+    </ModalLayer>
   )
 }
 

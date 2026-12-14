@@ -1,3 +1,4 @@
+import { useArtMist } from './useArtMist.js'
 import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -172,11 +173,15 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
     }
   }
   const preview = pages[activePage]
+  const display = useRef(null)
+  const viewKey = id + '-' + page + '-' + replay
+  useArtMist(display, viewKey, motion)
   return createPortal(
     <dialog
       ref={dialog}
       data-theme={nativeTheme(id)}
-      className={'vlab' + (motion ? '' : ' motion-off')}
+      data-step={step}
+      className={'vlab' + (nativeTheme(theme) === 'ink' ? ' is-ink' : '') + (motion ? '' : ' motion-off')}
       aria-label="视觉系统库"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
@@ -346,7 +351,7 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
               </button>
             )}
           </div>
-          <div className="vl-display" key={id + '-' + page + '-' + replay}>
+          <div className="vl-display" key={viewKey} ref={display}>
             {activePage === '人物' ? (
               <section className="vl-portraits" aria-label="人物动作和表情" tabIndex={0}>
                 {Object.entries(portraits).map(([mood, [label, ...images]]) => (
@@ -378,9 +383,10 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
                 ))}
               </section>
             ) : preview ? (
-              <StageCard scene={{ ...preview, theme: id }} />
+              <StageCard scene={{ ...preview, theme: id }} surface motion={motion} />
             ) : (
               <MapProof
+                surface
                 frame={{
                   live: { ...sample, page: 0 },
                   positions: {},
@@ -406,9 +412,9 @@ export function VisualLab({ theme, apply, close, current, motion = true }) {
             {ink ? (
               <span>
                 {activePage === '人物'
-                  ? '16 种动作与表情 · 每种 3 幅'
+                  ? Object.keys(portraits).length + ' 种动作与表情 · 每种 3 幅'
                   : activePage === '插画'
-                    ? '36 幅本地插画'
+                    ? catalogue.length + 1 + ' 幅本地插画'
                     : '沿用画布动效'}
               </span>
             ) : (

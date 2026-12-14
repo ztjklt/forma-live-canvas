@@ -1,6 +1,7 @@
 // Candidates come from the visible outline. Neither transcript excerpts nor
 // speaker identities need to travel to a projection window.
 import { interviewRows } from './interview.js'
+import { seriesFor } from './series.js'
 
 const words = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
 const skip = new Set(
@@ -112,8 +113,13 @@ export function repeatedTopics(outline = [], records = []) {
   const anchors = []
   for (const { label, points } of outline) {
     const locals = new Map()
-    for (const text of [label, ...points]) {
+    // A date on the x-axis is an observation key, not a repeated subject.
+    // Keep dates in agenda headings and in ordinary speech eligible.
+    const axis = seriesFor(points, label)?.type === 'line'
+    for (const text of axis ? [label] : [label, ...points]) {
       for (const word of candidates(text)) {
+        if (word !== label && /^(?:人数|人次|客流|数量|次数|金额|总数|安排|相关|方面|考虑)$/u.test(word))
+          continue
         const term = ensureTerm(word, index)
         const rank = word === label ? 3 : text === label ? 2 : 1
         if (!locals.has(term.key)) locals.set(term.key, { term, word, label, rank })

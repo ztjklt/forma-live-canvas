@@ -1,3 +1,5 @@
+import { InkStage } from './InkStage.jsx'
+import { nativeTheme } from './visualIdentity.js'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -37,11 +39,18 @@ export function Phrasing({ text }) {
     ),
   )
 }
-export function InterviewCard({ card }) {
+export function InterviewCard({ card, theme, motion, paused }) {
   const { prompt, answer } = card
   const size = Array.from(answer.text).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.61 : 1), 0)
   return (
-    <div className="iv-art" aria-label="访谈画面">
+    <div
+      className="iv-art"
+      data-ink-card={nativeTheme(theme) === 'ink' ? '' : undefined}
+      aria-label="访谈画面"
+    >
+      {nativeTheme(theme) === 'ink' && (
+        <InkStage setting="dialogue" motion={motion} paused={paused} cue={answer.text} />
+      )}
       <section className={'iv-sheet' + (prompt ? ' paired' : '')}>
         {prompt && (
           <div className="iv-question">
@@ -64,6 +73,7 @@ export function InterviewCard({ card }) {
 }
 
 export function InterviewPicker({
+  visuals,
   initialNames = true,
   records,
   close,
@@ -162,7 +172,7 @@ export function InterviewPicker({
         <div className="iv-proof">
           <div className="iv-paper">
             {card ? (
-              <InterviewCard card={card} />
+              <InterviewCard key={index} card={card} theme={visuals.theme} motion={visuals.motion} />
             ) : (
               <div className="iv-large">
                 <Quote size={25} />
@@ -261,9 +271,11 @@ export function ProjectionBar({
                   ? '演示画面'
                   : held.quote
                     ? '访谈原话'
-                    : held.focus === 'root' && !held.manual
-                      ? '画布全景'
-                      : '上一处焦点'}
+                    : held.infinite
+                      ? '无限画布'
+                      : held.focus === 'root' && !held.manual
+                        ? '画布全景'
+                        : '上一处焦点'}
               </small>
             )}
             <button title="临时黑屏 · B" onClick={toggleBlackout}>

@@ -1,3 +1,4 @@
+import { ModalLayer } from './ModalLayer'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   SlidersHorizontal,
@@ -42,42 +43,10 @@ const addresses = {
 const storeNames = { env: '环境变量', keychain: 'Mac 钥匙串', memory: '仅本次服务', none: '未配置' }
 const icons = { minutes: FileText, writer: Workflow, art: Image, speech: AudioLines }
 function Frame({ title, close, children, icon: Icon, kind }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    const active = document.activeElement
-    ref.current?.focus()
-    return () => active?.focus()
-  }, [])
   return (
-    <div
-      className="veil ai-veil"
-      onPointerDown={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <section
-        className={'ai-window ' + kind}
-        aria-label={title}
-        role="dialog"
-        aria-modal="true"
-        ref={ref}
-        tabIndex={-1}
-        onKeyDown={(e) => {
-          if (e.key !== 'Tab') return
-          const list = [
-            ...ref.current.querySelectorAll(
-              'button:not(:disabled),select:not(:disabled),input:not(:disabled),a[href]',
-            ),
-          ]
-          if (e.shiftKey && e.target === list[0]) {
-            e.preventDefault()
-            list.at(-1)?.focus()
-          } else if (!e.shiftKey && e.target === list.at(-1)) {
-            e.preventDefault()
-            list[0]?.focus()
-          }
-        }}
-      >
+    <ModalLayer label={title} close={close} className="veil ai-veil">
+      <section className={'ai-window ' + kind}>
+        {' '}
         <header>
           <span className="ai-icon">
             <Icon size={19} />
@@ -90,7 +59,7 @@ function Frame({ title, close, children, icon: Icon, kind }) {
         </header>
         {children}
       </section>
-    </div>
+    </ModalLayer>
   )
 }
 
@@ -287,7 +256,7 @@ function Protocol({ status, choose, provider, update }) {
         <ShieldCheck size={16} />
         <span>
           {provider === 'openai'
-            ? '文字默认使用 GPT-4o mini。生图需手动点击，每次一张低质量档预览。'
+            ? '文字默认使用 GPT-4o mini。生图每次一张省量档，可在「配图 → 自动匹配」为本场开启 GPT 补图。'
             : provider === 'aliyun'
               ? 'Fun-ASR 实时听写使用北京地域，需填写工作空间 ID 和对应 API Key。'
               : '每个服务商只使用自己的密钥。'}
@@ -367,18 +336,18 @@ export function AiSettings({ close, initial = 'deepseek', initialTab = 'keys' })
   }, [tab, status])
   return (
     <Frame title="AI 设置" icon={SlidersHorizontal} close={close} kind="config">
-      <div className="ai-scroll">
-        <div className="ai-tabs">
-          {[
-            ['keys', 'API 密钥'],
-            ['routes', '模型分工'],
-            ['budget', '用量与费用'],
-          ].map(([id, label]) => (
-            <button key={id} aria-pressed={tab === id} onClick={() => page(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
+      <div className="ai-tabs" role="group" aria-label="AI 设置分类">
+        {[
+          ['keys', 'API 密钥'],
+          ['routes', '模型分工'],
+          ['budget', '用量与费用'],
+        ].map(([id, label]) => (
+          <button key={id} aria-pressed={tab === id} onClick={() => page(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="ai-scroll" key={tab}>
         {tab === 'budget' ? (
           <CostPanel />
         ) : error ? (

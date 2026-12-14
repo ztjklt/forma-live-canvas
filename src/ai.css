@@ -97,9 +97,10 @@
   overscroll-behavior: contain;
 }
 .ai-window .ai-tabs {
+  flex: none;
   gap: 22px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
+  margin: 0 25px 16px;
 }
 .ai-window .ai-tabs button {
   height: 40px;
@@ -448,6 +449,10 @@
   .ai-window footer {
     padding-inline: 16px;
   }
+  .ai-window .ai-tabs {
+    margin-inline: 16px;
+    gap: 16px;
+  }
   .ai-window .saved-key {
     gap: 7px;
     padding: 0 9px;
@@ -486,6 +491,46 @@
 }
 .dialog.setup .cta button:not(.city-example) {
   padding-inline: 13px;
+}
+.dialog.setup {
+  display: flex;
+  flex-direction: column;
+  width: min(536px, 94vw);
+}
+.dialog.setup form {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -5px;
+  padding: 0 5px;
+}
+.setup-info summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.setup-info[open] summary {
+  margin-bottom: 6px;
+}
+.dialog.setup .cta {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--line);
+  background: var(--setup-paper, white);
+}
+@media (min-width: 540px) {
+  .dialog.setup form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .dialog.setup form > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .dialog.setup .trial {
+    margin-bottom: 0;
+  }
 }
 .mic-level {
   margin: 10px 18px 0;
@@ -663,4 +708,28 @@
 .actual-usage td[colspan] {
   text-align: left;
   padding: 5px;
+}
+
+@media (max-height: 500px) {
+  .ai-window header {
+    padding-block: 7px;
+  }
+  .ai-window .ai-tabs {
+    margin-bottom: 9px;
+  }
+  .ai-window .connection {
+    margin: 10px 0;
+  }
+  .ai-window :is(.key-actions, .persist) {
+    margin-top: 9px;
+  }
+  .ai-window footer {
+    padding-block: 8px;
+  }
+  .ai-window footer small {
+    margin-top: 6px;
+  }
+  .ai-window .export-report {
+    margin-bottom: 6px;
+  }
 }

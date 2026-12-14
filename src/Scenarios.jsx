@@ -1,3 +1,5 @@
+import { InkStage } from './InkStage.jsx'
+import { nativeTheme } from './visualIdentity.js'
 import { Artwork } from './Media.jsx'
 import React, { useEffect, useState } from 'react'
 import {
@@ -357,6 +359,7 @@ function MindMap({ branch, focus, theme }) {
           <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
             <path
               className="sc-echo"
+              pathLength="1"
               d={
                 'M240 150C374 146 305 ' +
                 (55 + i * 100) +
@@ -407,7 +410,7 @@ function Pages({ items, index, select }) {
     </div>
   )
 }
-export function Scenarios({ close, modal, theme }) {
+export function Scenarios({ close, modal, theme, motion }) {
   const [mode, change] = useState(0)
   const [wide, expand] = useState(false)
   const [sorted, sort] = useState(false)
@@ -473,6 +476,14 @@ export function Scenarios({ close, modal, theme }) {
         </button>
       )}
       <div className="sc-room">
+        {nativeTheme(theme) === 'ink' && (
+          <InkStage
+            setting={id === 'talk' ? 'detail' : 'work'}
+            motion={motion}
+            paused={!!modal}
+            cue={[id, index, sorted, trio, revealed].join('/')}
+          />
+        )}
         <div className="sc-stage" key={id}>
           {title && <h1>{title}</h1>}
           {id === 'ideas' && (

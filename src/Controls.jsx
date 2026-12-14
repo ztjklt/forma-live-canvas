@@ -1,11 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { ModalLayer } from './ModalLayer'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   AudioLines,
   ChevronDown,
   CloudCheck,
-  Download,
+  Ellipsis,
   FileDown,
   Fullscreen,
+  Infinity as InfinityIcon,
   Keyboard,
   X,
   Pencil,
@@ -39,6 +41,84 @@ function Logo() {
     </span>
   )
 }
+
+function CanvasActions({ menu, choose, live, open, poster, download }) {
+  const trigger = useRef(null)
+  const pendingStep = useRef(0)
+  const expanded = menu === 'tools'
+  function stepFocus(step) {
+    const items = [...trigger.current.parentElement.querySelectorAll('.popover button:enabled')]
+    const current = items.indexOf(document.activeElement)
+    const start = step === 1 ? 0 : items.length - 1
+    items[current < 0 ? start : (current + step + items.length) % items.length]?.focus()
+  }
+  useLayoutEffect(() => {
+    if (expanded && pendingStep.current) stepFocus(pendingStep.current)
+    pendingStep.current = 0
+  }, [expanded])
+  function navigate(e) {
+    if (e.key === 'Escape' && expanded) {
+      e.stopPropagation()
+      choose('tools')
+      trigger.current.focus()
+      return
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    const step = e.key === 'ArrowDown' ? 1 : -1
+    if (expanded) stepFocus(step)
+    else {
+      pendingStep.current = step
+      choose('tools')
+    }
+  }
+  return (
+    <div className="menu-wrap canvas-actions" onKeyDown={navigate}>
+      <button
+        className={'action' + (expanded ? ' picked' : '')}
+        ref={trigger}
+        aria-label="更多操作"
+        aria-expanded={expanded}
+        title="取句、导出与设置"
+        onClick={() => choose('tools')}
+      >
+        <Ellipsis size={18} />
+        <span>更多</span>
+      </button>
+      {expanded && (
+        <div className="popover stage-menu" role="group" aria-label="画布操作">
+          <button
+            title={live && !live.records.length ? '有定稿后即可选取原话' : '访谈取句'}
+            disabled={!!live && !live.records.length}
+            onClick={() => open('interview')}
+          >
+            <Quote />
+            访谈取句
+          </button>
+          <hr />
+          <button onClick={poster}>
+            <FileImage />
+            导出全景图<kbd>PNG</kbd>
+          </button>
+          <button onClick={download}>
+            <FileDown />
+            导出纪要<kbd>MD</kbd>
+          </button>
+          {serverAvailable && (
+            <>
+              <hr />
+              <button onClick={() => open('ai')} aria-label="AI 设置">
+                <SlidersHorizontal />
+                AI 设置<kbd>{isDesktop ? '⌘ K' : 'Ctrl K'}</kbd>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 export function Header({
   name,
   saved,
@@ -52,6 +132,8 @@ export function Header({
   download,
   openAudience,
   live,
+  infinite,
+  toggleInfinite,
   startLive,
   exitLive,
   capturing,
@@ -76,7 +158,13 @@ export function Header({
         )}
         <div className="v-rule" />
         {live ? (
-          <button className="doc-title" title="返回首页" onClick={exitLive}>
+          <button
+            className="doc-title"
+            title="返回首页"
+            aria-label="返回首页"
+            aria-description={name}
+            onClick={exitLive}
+          >
             <ArrowLeft size={16} />
             <span>{name}</span>
           </button>
@@ -145,40 +233,26 @@ export function Header({
           <span>工作台</span>
         </button>
         <button
-          className="action iv-entry"
-          aria-label="访谈取句"
-          title={live && !live.records.length ? '有定稿后即可选取原话' : '访谈取句'}
-          disabled={!!live && !live.records.length}
-          onClick={() => open('interview')}
-        >
-          <Quote size={16} />
-          <span>访谈取句</span>
-        </button>
-        <button
           className={'action' + (sidebar ? ' picked' : '')}
           aria-label={live ? '现场记录' : '访谈记录'}
-          title={live ? '现场记录' : '访谈记录'}
+          aria-expanded={sidebar}
+          aria-keyshortcuts="T"
+          title={(live ? '现场记录' : '访谈记录') + ' (T)'}
           onClick={changeSidebar}
         >
           <PanelRight size={17} />
           <span>{live ? '现场记录' : '访谈记录'}</span>
         </button>
         {serverAvailable && (
-          <>
-            <button
-              className="ai-entry ai-report-open"
-              aria-label="AI 纪要"
-              title="AI 纪要"
-              onClick={() => open('minutes')}
-            >
-              <Sparkles size={16} />
-              <span>AI 纪要</span>
-            </button>
-            <button className="ai-entry" aria-label="AI 设置" title="AI 设置 (⌘K)" onClick={() => open('ai')}>
-              <SlidersHorizontal size={16} />
-              <span>AI 设置</span>
-            </button>
-          </>
+          <button
+            className="ai-entry ai-report-open"
+            aria-label="AI 纪要"
+            title="AI 纪要"
+            onClick={() => open('minutes')}
+          >
+            <Sparkles size={16} />
+            <span>AI 纪要</span>
+          </button>
         )}
         {handset.active && (
           <button
@@ -190,33 +264,17 @@ export function Header({
             <Smartphone size={17} />
           </button>
         )}
-        <div className="menu-wrap">
-          <button
-            className="top-tool"
-            aria-label="导出"
-            aria-expanded={menu === 'share'}
-            title="导出"
-            onClick={() => choose('share')}
-          >
-            <Download size={18} />
-          </button>
-          {menu === 'share' && (
-            <div className="popover stage-menu">
-              <button onClick={poster}>
-                <FileImage />
-                导出全景图<kbd>PNG</kbd>
-              </button>
-              <button onClick={download}>
-                <FileDown />
-                导出纪要<kbd>MD</kbd>
-              </button>
-            </div>
-          )}
-        </div>
+        <CanvasActions {...{ menu, choose, live, open, poster, download }} />
         <div className="v-rule" />
         <div className="menu-wrap">
           <div className="primary-group">
-            <button className="primary" onClick={present} aria-label="开始演示">
+            <button
+              className="primary"
+              onClick={present}
+              aria-label="开始演示"
+              title="开始演示 (F)"
+              aria-keyshortcuts="F"
+            >
               <Play fill="currentColor" size={15} />
               <span>演示</span>
             </button>
@@ -231,6 +289,13 @@ export function Header({
           </div>
           {menu === 'stage' && (
             <div className="popover stage-menu">
+              {live && (
+                <button aria-pressed={infinite} aria-label="无限画布投影" onClick={toggleInfinite}>
+                  <InfinityIcon />
+                  无限画布投影
+                  {infinite && <kbd>已开</kbd>}
+                </button>
+              )}
               <button onClick={() => open('director')}>
                 <MonitorPlay />
                 讲者工作台
@@ -249,10 +314,6 @@ export function Header({
                   手机遥控
                 </button>
               )}
-              <button onClick={poster}>
-                <FileImage />
-                导出全景图<kbd>PNG</kbd>
-              </button>
               {!live && (
                 <button onClick={() => open('help')}>
                   <Keyboard />
@@ -264,6 +325,40 @@ export function Header({
         </div>
       </div>
     </header>
+  )
+}
+export function StageTopics({ items, active, jump, labelOf }) {
+  return (
+    <nav className="stage-topics" aria-label="演示话题">
+      <button
+        className="stage-title"
+        title="回到全景 (0)"
+        aria-label="回到全景"
+        aria-keyshortcuts="0"
+        onClick={() => jump('root')}
+      >
+        {!active ? '回到全景' : active === 'root' ? '全景' : labelOf(active)}
+      </button>
+      {items.length > 1 && (
+        <div>
+          {items.map((id, index) => {
+            const label = index ? labelOf(id) : '全景'
+            return (
+              <button
+                key={id}
+                aria-current={active === id ? 'step' : undefined}
+                aria-keyshortcuts={String(index)}
+                aria-label={'切换至' + label}
+                data-tip={index + '  ' + label}
+                onClick={() => jump(id)}
+              >
+                <i />
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </nav>
   )
 }
 export function Transcript({ index, active, playing, jump, close, download }) {
@@ -339,18 +434,8 @@ export function Dialog({ view, close, name, save, group, visuals }) {
   }
   const max = rename ? 38 : image ? 12 : 28
   return (
-    <div
-      className="veil"
-      onPointerDown={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <section
-        className={'dialog' + (view === 'shelf' ? ' demo-shelf' : '')}
-        role="dialog"
-        aria-modal="true"
-        aria-label="画布选项"
-      >
+    <ModalLayer label="画布选项" close={close}>
+      <section className={'dialog' + (view === 'shelf' ? ' demo-shelf' : '')}>
         <div className="side-title">
           <h2>
             {rename
@@ -396,72 +481,76 @@ export function Dialog({ view, close, name, save, group, visuals }) {
               if (reset || (value.trim() && value.trim().length <= max)) save(value.trim(), branch, image)
             }}
           >
-            {reset ? (
-              <p>将清除你添加的观点和配图，恢复默认名称和布局。已导出的纪要不受影响。</p>
-            ) : (
-              <>
-                {!rename && (
-                  <label>
-                    所属分支
-                    <select value={branch} onChange={(e) => setBranch(e.target.value)}>
-                      {branches.map((id) => (
-                        <option key={id} value={id}>
-                          {titles[id]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {view === 'shelf' && (
-                  <DemoShelf
-                    visuals={visuals}
-                    choice={image}
-                    select={(a) => {
-                      setImage(a.src)
-                      set(a.caption)
-                      setError('')
-                    }}
-                  />
-                )}
-                <label>
-                  {rename ? '访谈名称' : image ? '图片标题' : '观点内容'}
-                  <input
-                    autoFocus
-                    onFocus={(e) => e.target.select()}
-                    value={value}
-                    maxLength={max}
-                    placeholder={'最多 ' + max + ' 个字'}
-                    onChange={(e) => set(e.target.value)}
-                  />
-                </label>
-                {!rename && (
+            <div className="edit-fields">
+              {view === 'shelf' && (
+                <DemoShelf
+                  visuals={visuals}
+                  choice={image}
+                  select={(a) => {
+                    setImage(a.src)
+                    set(a.caption)
+                    setError('')
+                  }}
+                />
+              )}
+              <div>
+                {reset ? (
+                  <p>将清除你添加的观点和配图，恢复默认名称和布局。已导出的纪要不受影响。</p>
+                ) : (
                   <>
-                    <input type="file" hidden ref={input} onChange={handleImage} accept={imageTypes} />
-                    {image ? (
-                      <div className="uploaded">
-                        <Artwork visuals={visuals} src={image} alt="待添加图片" />
-                        <button
-                          type="button"
-                          className="tool"
-                          aria-label="移除图片"
-                          onClick={() => setImage(null)}
-                        >
-                          <X />
-                        </button>
-                      </div>
-                    ) : (
-                      <button type="button" onClick={() => input.current?.click()} className="inline-add">
-                        <ImagePlus size={16} />
-                        上传图片或 GIF
-                      </button>
+                    {!rename && (
+                      <label>
+                        所属分支
+                        <select value={branch} onChange={(e) => setBranch(e.target.value)}>
+                          {branches.map((id) => (
+                            <option key={id} value={id}>
+                              {titles[id]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
                     )}
-                    {(error || value.length > max) && (
-                      <p className="error">{error || '图片标题最多 12 个字'}</p>
+                    <label>
+                      {rename ? '访谈名称' : image ? '图片标题' : '观点内容'}
+                      <input
+                        data-initial-focus={view === 'shelf' ? undefined : ''}
+                        onFocus={(e) => e.target.select()}
+                        value={value}
+                        maxLength={max}
+                        placeholder={'最多 ' + max + ' 个字'}
+                        onChange={(e) => set(e.target.value)}
+                      />
+                    </label>
+                    {!rename && (
+                      <>
+                        <input type="file" hidden ref={input} onChange={handleImage} accept={imageTypes} />
+                        {image ? (
+                          <div className="uploaded">
+                            <Artwork visuals={visuals} src={image} alt="待添加图片" />
+                            <button
+                              type="button"
+                              className="tool"
+                              aria-label="移除图片"
+                              onClick={() => setImage(null)}
+                            >
+                              <X />
+                            </button>
+                          </div>
+                        ) : (
+                          <button type="button" onClick={() => input.current?.click()} className="inline-add">
+                            <ImagePlus size={16} />
+                            上传图片或 GIF
+                          </button>
+                        )}
+                        {(error || value.length > max) && (
+                          <p className="error">{error || '图片标题最多 12 个字'}</p>
+                        )}
+                      </>
                     )}
                   </>
                 )}
-              </>
-            )}
+              </div>
+            </div>
             <div className="cta">
               <button className="secondary" type="button" onClick={close}>
                 取消
@@ -476,6 +565,6 @@ export function Dialog({ view, close, name, save, group, visuals }) {
           </form>
         )}
       </section>
-    </div>
+    </ModalLayer>
   )
 }

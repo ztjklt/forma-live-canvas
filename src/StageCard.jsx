@@ -1,3 +1,5 @@
+import { InkStage, InkSeal } from './InkStage.jsx'
+import { inkSetting, mapSetting } from './stageMotion.js'
 import { Reaction, Artwork } from './Media.jsx'
 import { nativeTheme } from './visualIdentity.js'
 import { styleTokens } from './visualSystem.js'
@@ -43,17 +45,27 @@ function Bars({ scene }) {
   )
 }
 
-export function StageCard({ scene, onChapter }) {
+export function StageCard({ scene, onChapter, surface = false, motion, paused }) {
   const { kind, text, theme } = scene
+  const ink = surface && nativeTheme(theme) === 'ink'
   const weight = text ? Array.from(text).length : 0
   const dense = weight > 43 ? ' dense' : weight > 26 ? ' medium' : weight <= 12 ? ' short' : ''
   return (
     <div
       {...styleTokens(theme)}
       className={'sf-stage sf-' + nativeTheme(theme) + ' sf-' + kind + dense}
+      data-ink-live={ink && motion !== false ? '' : undefined}
       aria-label={'演示画面 · ' + kindName[kind]}
     >
-      <div className="sf-inner">
+      {ink && (
+        <InkStage
+          setting={inkSetting(kind)}
+          motion={motion}
+          paused={paused}
+          cue={scene.revision ?? scene.label ?? scene.text}
+        />
+      )}
+      <div className="sf-inner" key={ink ? scene.revision : undefined}>
         {kind === 'atlas' ? (
           <Atlas scene={scene} onChapter={onChapter} />
         ) : kind === 'brainstorm' ? (
@@ -169,6 +181,7 @@ export function StageCard({ scene, onChapter }) {
           </div>
         ) : (
           <div className="sf-single">
+            {ink && <InkSeal />}
             {kind === 'quote' && scene.mood ? (
               <Reaction mood={scene.mood} text={text} theme={theme} />
             ) : kind === 'idea' ? (
@@ -187,39 +200,46 @@ export function StageCard({ scene, onChapter }) {
   )
 }
 
-export function PublicCard({ quote }) {
-  return quote.scene ? <StageCard scene={quote.scene} /> : <InterviewCard card={quote} />
+export function PublicCard({ quote, theme, motion, paused }) {
+  if (quote.scene) return <StageCard scene={quote.scene} surface motion={motion} paused={paused} />
+  return <InterviewCard card={quote} theme={theme} motion={motion} paused={paused} />
 }
 
 // The map and close-up use a fixed 16:9 viewport in the presenter preview.
 // This stays independent of the size of the controls and the projector.
-export function MapProof({ frame }) {
+export function MapProof({ frame, surface = false }) {
   const { live, doc, positions, focus, visuals, manual } = frame
   const nodes = live ? liveMap(live, positions) : createMap(doc.positions, doc.extras)
   const space = { w: 1280, h: 720, x: 640, y: 360 }
   const group = parentOf(nodes, focus)
   const active = nodes.find((n) => n.id === focus)
   const items =
-    live && nodes.filter((n) => n.kind === 'branch').length > 1
+    live && !live.overview && nodes.filter((n) => n.kind === 'branch').length > 1
       ? [...nodes, { x: -633, y: -236, w: 0, h: 0 }, { x: 633, y: 236, w: 0, h: 0 }]
       : nodes
-  const camera = getCamera(items, focus, space, {
-    story: !live && !frame.preview && frame.follow && !manual,
-    intro: live && nodes.length === 1,
-  })
+  const story = !live && !frame.preview && !frame.ended && frame.follow && !manual
+  const intro = (story && frame.index === 0) || (live && nodes.length === 1)
+  const detail = focus !== group && !manual && active
+  const camera = getCamera(items, focus, space, { story, intro })
   if (manual) {
     camera.s = manual.k * getCamera(items, 'root', space).s
     camera.x = 640 - manual.x * camera.s
     camera.y = 360 - manual.y * camera.s
   }
-  const shown =
-    !live && !frame.preview && !frame.ended && frame.follow && !manual
-      ? new Set(transcript.slice(0, frame.index + 1).map((t) => t.node))
-      : new Set(nodes.map((n) => n.id))
+  const shown = story
+    ? new Set(transcript.slice(0, frame.index + 1).map((t) => t.node))
+    : new Set(nodes.map((n) => n.id))
   return (
     <div {...styleTokens(visuals.theme)} className={'sf-map is-' + nativeTheme(visuals.theme)} inert>
       <div className="viewport">
-        {active && focus !== group && !manual ? (
+        {surface && nativeTheme(visuals.theme) === 'ink' && (
+          <InkStage
+            setting={mapSetting({ detail, intro, stage: true, focus, manual })}
+            motion={visuals.motion}
+            cue={focus}
+          />
+        )}
+        {detail ? (
           <Spotlight
             node={active}
             branch={nodes.find((n) => n.id === group)}
@@ -228,6 +248,9 @@ export function MapProof({ frame }) {
           />
         ) : (
           <Board
+            surface={surface ? 'stage' : undefined}
+            playing={frame.playing}
+            current={transcript[frame.index]?.node}
             nodes={nodes}
             focus={focus}
             camera={camera}

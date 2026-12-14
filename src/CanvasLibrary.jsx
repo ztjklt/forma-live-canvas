@@ -27,6 +27,7 @@ import {
   renameVersion,
   restoreVersion,
 } from './sessions.js'
+import { ListeningArchive } from './ListeningArchive.jsx'
 import './canvasLibrary.css'
 
 function when(value, seconds = false) {
@@ -41,13 +42,14 @@ function when(value, seconds = false) {
     hour12: false,
   })
 }
-function useModal() {
+function useModal(enabled = true) {
   const dialog = useRef(null)
   useLayoutEffect(() => {
+    if (!enabled) return
     const el = dialog.current
     el.showModal()
     return () => el.close()
-  }, [])
+  }, [enabled])
   return dialog
 }
 const stop = (e) => e.stopPropagation()
@@ -125,8 +127,8 @@ function Confirm({ action, back, run, busy, error }) {
   )
 }
 
-export function Library({ close, enter, listening }) {
-  const dialog = useModal()
+export function Library({ close, enter, archive, showArchive }) {
+  const dialog = useModal(!archive)
   const [rows, set] = useState(null)
   const [query, search] = useState('')
   const [expanded, expand] = useState(null)
@@ -181,6 +183,7 @@ export function Library({ close, enter, listening }) {
     select({ type, canvas, version })
   }
   const total = rows?.reduce((n, k) => n + k.versions.length, 0)
+  if (archive) return <ListeningArchive fromLibrary close={() => showArchive(false)} enter={enter} />
   return (
     <dialog
       className="loom-drawer ca-drawer"
@@ -205,7 +208,7 @@ export function Library({ close, enter, listening }) {
         <Confirm {...{ action, back, run, busy, error }} />
       ) : (
         <>
-          <button className="ca-auditions" onClick={listening} disabled={busy}>
+          <button className="ca-auditions" onClick={() => showArchive(true)} disabled={busy}>
             <AudioLines size={22} />
             <span>
               <b>实测档案</b>

@@ -1,3 +1,4 @@
+import { useArtMist } from './useArtMist.js'
 import { plates } from './inkArt.js'
 import { nativeTheme } from './visualIdentity.js'
 import { ThemeMark } from './ThemeMark.jsx'
@@ -157,7 +158,9 @@ function Graphic({ id, theme }) {
   )
 }
 
-export function SceneShelf({ mode, change, theme, setTheme, trial, disabled }) {
+export function SceneShelf({ mode, change, theme, setTheme, trial, disabled, motion }) {
+  const row = React.useRef(null)
+  useArtMist(row, theme, motion, { selection: mode })
   const [lab, show] = React.useState(() => new URLSearchParams(location.search).get('open') === 'styles')
   return (
     <section
@@ -190,9 +193,9 @@ export function SceneShelf({ mode, change, theme, setTheme, trial, disabled }) {
           ))}
           <LabButton theme={theme} open={() => show(true)} disabled={disabled} />
         </div>
-        {lab && <VisualLab theme={theme} apply={setTheme} close={() => show(false)} />}
+        {lab && <VisualLab motion={motion} theme={theme} apply={setTheme} close={() => show(false)} />}
       </header>
-      <div className="ss-list">
+      <div className="ss-list" ref={row}>
         {Object.entries(sceneModes).map(([id, name]) => (
           <button
             type="button"

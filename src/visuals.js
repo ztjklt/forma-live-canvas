@@ -118,12 +118,20 @@ export function reactionsFor(outline, citations, sources, photos = {}) {
 }
 
 export function symbolFor(label, group) {
+  if (/末班车|公交|巴士|接驳车/.test(label)) return 'bus'
+  if (/停车|车位/.test(label)) return 'parking'
+  if (/饮水|饮用水/.test(label)) return 'water'
+  if (/灯光|照明/.test(label)) return 'lamp'
+  if (/演出|乐队|音乐/.test(label)) return 'music'
+  if (/安全/.test(label)) return 'safety'
+  if (/摊位|摊主|店铺/.test(label)) return 'store'
+  if (/志愿者|人员|团队/.test(label)) return 'people'
   if (/骑行|骑车|单车/.test(label)) return 'bike'
   if (/出行|交通|通勤|地铁/.test(label)) return 'travel'
   if (/到访|客流|趋势|增长|人数|统计|数据|成本|预算/.test(label)) return 'trend'
   if (/回声|对话|反馈|沟通|感受|交流/.test(label)) return 'voice'
   if (/环境|生态|气候|绿色/.test(label)) return 'leaf'
-  if (/时间|用时|耗时|时长/.test(label)) return 'time'
-  if (/安全|授权|隐私|边界|风险/.test(label)) return 'limits'
+  if (/时间|时刻|用时|耗时|时长/.test(label)) return 'clock'
+  if (/授权|隐私|边界|风险/.test(label)) return 'limits'
   return group
 }

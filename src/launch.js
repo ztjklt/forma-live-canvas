@@ -1,5 +1,7 @@
 import { collect, parseNotes } from './live.js'
 import { interviewRows } from './interview.js'
+import { isPrivate, forecast } from './meetingGraph.js'
+import { agendaTopics, literalTurn } from './topicFlow.js'
 import { api, isCloud, routeDefaults, usable } from './ai.js'
 
 export function routesFor(status, mode, preferred = {}) {
@@ -43,7 +45,24 @@ export function sourceRows(outline, records) {
 // A clock prefix such as 50:15 must not become the title "50". Speaker
 // metadata belongs in the original record, outside of summary point text.
 export function pastedExcerpts(records) {
-  if (!records.some((r) => r.speaker || r.at)) {
+  // Keep source indices on the private transcript. Excluded turns must not
+  // come back as a fallback excerpt or an accidental agenda heading.
+  const visible = records.flatMap((r, i) =>
+    !isPrivate(r.text) && !r.partial && r.final !== false ? [i] : [],
+  )
+  if (visible.length !== records.length) {
+    if (!visible.length) return { outline: [], sources: {} }
+    const { outline, sources } = pastedExcerpts(visible.map((i) => records[i]))
+    return {
+      outline,
+      sources: Object.fromEntries(
+        Object.entries(sources).map(([name, ids]) => [name, ids.map((i) => visible[i])]),
+      ),
+    }
+  }
+  const planned = records.some(forecast)
+  const enumerated = records[0] && agendaTopics(records[0].text)
+  if (planned || enumerated || !records.some((r) => r.speaker || r.at)) {
     try {
       const outline = parseNotes(records.map((r) => r.text).join('\n'))
       const sources = Object.fromEntries(
@@ -56,15 +75,35 @@ export function pastedExcerpts(records) {
     } catch {
       /* Free-form prose has no required outline syntax. */
     }
+    // A structured agenda may be followed by returns and regrouping speech.
+    // Preserve the individual heading sources when rebuilding after edits.
+    if (planned || enumerated || (records.length > 1 && /^.{1,6}[：:]/u.test(records[0]?.text))) {
+      let state = { writer: 'excerpt', outline: [], sources: {}, records }
+      for (const [index, record] of records.entries()) {
+        const next = literalTurn(state, record, index)
+        if (next) state = { ...state, outline: next.outline, sources: next.sources }
+        else {
+          const outline = collect(state.outline, record)
+          const label = outline.at(-1)?.label
+          if (label && outline.at(-1).from) {
+            state.sources[label] = [...(state.sources[label] || []), index]
+          }
+          state.outline = outline
+        }
+      }
+      if (planned || state.outline.some((b) => !b.from))
+        return { outline: state.outline, sources: state.sources }
+    }
   }
   const outline = records
     .flatMap(({ text }) => text.split(/(?<=[。！？；!?;])/u))
     .reduce((acc, text) => collect(acc, { text }), [])
   return { outline, sources: sourceRows(outline, records) }
 }
+export const textLimit = 12000
 export async function textCanvas({ text, title, writer, sceneMode }, call = api) {
   const input = text.trim()
-  if (!input || input.length > 12000) throw Error('请输入 1 至 12000 字的原文')
+  if (!input || input.length > textLimit) throw Error(`请输入 1 至 ${textLimit} 字的原文`)
   const lines = input
     .split(/\n+/)
     .map((t) => t.trim())
@@ -75,10 +114,16 @@ export async function textCanvas({ text, title, writer, sceneMode }, call = api)
     at,
   }))
   let outline, sources, summaryReview
-  if (isCloud(writer)) {
+  const publicLines = lines.filter((_, i) => !isPrivate(records[i].text))
+  const material = publicLines.length === lines.length ? input : publicLines.join('\n')
+  if (!material) throw Error('这段内容标记为不公开，请补充可展示的发言')
+  if (records.filter((r) => !isPrivate(r.text)).every(forecast)) {
+    outline = []
+    sources = {}
+  } else if (isCloud(writer)) {
     const result = await call('transcript', {
       provider: writer,
-      text: input,
+      text: material,
       title,
       ...(sceneMode ? { sceneMode } : {}),
     })
@@ -87,12 +132,12 @@ export async function textCanvas({ text, title, writer, sceneMode }, call = api)
     title = title || result.title
   } else if (writer === 'qwen') {
     outline = (
-      await call('outline', { provider: writer, text: input, title: title || '文字画布', previous: [] })
+      await call('outline', { provider: writer, text: material, title: title || '文字画布', previous: [] })
     ).outline
   } else {
     ;({ outline, sources } = pastedExcerpts(records))
   }
-  if (!outline?.length) throw Error('请补充一些发言内容，或换一种整理方式')
+  if (!outline?.length && !records.some(forecast)) throw Error('请补充一些发言内容，或换一种整理方式')
   sources ??= sourceRows(outline, records)
   return {
     outline,

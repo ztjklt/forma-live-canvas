@@ -11,7 +11,11 @@ export function Player({ playing, ended, time, toggle, seek, muted, mute, rate, 
   const progress = Math.min(1, time / duration)
   const label = playing ? '暂停回放' : ended ? '重新播放' : '播放访谈'
   return (
-    <div className="player dock" onPointerDown={(e) => e.stopPropagation()}>
+    <div
+      className="player dock"
+      data-playing={playing ? '' : undefined}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
       <button className="round play-button" aria-label={label} data-tip={label + ' · 空格'} onClick={toggle}>
         {playing ? (
           <Pause fill="currentColor" size={16} />

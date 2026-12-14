@@ -1,3 +1,4 @@
+import { ModalLayer } from './ModalLayer'
 import React, { useEffect, useRef, useState, useMemo } from 'react'
 import {
   X,
@@ -17,7 +18,11 @@ import {
   FileAudio,
   Check,
   Undo2,
+  Network,
+  PanelsTopLeft,
 } from 'lucide-react'
+import { identifyTopics, literalTurn, mergeTopics, topicStructure, writerContext } from './topicFlow.js'
+import './topicFlow.css'
 import { api as call, routeDefaults, isCloud, vendors, serverAvailable, isDesktop } from './ai'
 import worklet from './pcm.js?raw'
 import { recordingGroups, appendRecording } from './terms.js'
@@ -25,7 +30,10 @@ import { LiveText } from './LiveText'
 import { clockLabel, drafts, speakerSession } from './listen'
 import { lakeAsset, soundtrack } from './model'
 import { Illustrate } from './Illustrate'
+import { useVisualGuide } from './VisualGuide.jsx'
+import { analysisInput, attachEvents, isPrivate, forecast } from './meetingGraph.js'
 import { stageView } from './editorial'
+import { useAutoArt } from './useAutoArt'
 import { WorkStatus } from './WorkStatus'
 import { transcribeFile, microphoneLink } from './recording'
 import {
@@ -125,13 +133,8 @@ export function StudioSetup({ close, enter }) {
     })
   }
   return (
-    <div
-      className="veil"
-      onPointerDown={(e) => {
-        if (e.currentTarget === e.target) close()
-      }}
-    >
-      <section role="dialog" className="dialog setup" aria-label="新建现场画布">
+    <ModalLayer label="新建现场画布" close={close}>
+      <section className="dialog setup">
         <div className="side-title">
           <h2>新建现场画布</h2>
           <button aria-label="关闭" className="tool" onClick={close}>
@@ -204,9 +207,9 @@ export function StudioSetup({ close, enter }) {
             <label>
               主题
               <input
-                autoFocus
+                data-initial-focus=""
                 maxLength={11}
-                placeholder="例如，一座好城市（不填则为现场试讲）"
+                placeholder="选填，默认为现场试讲"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -281,25 +284,37 @@ export function StudioSetup({ close, enter }) {
               <input type="checkbox" checked={saving} onChange={(e) => remember(e.target.checked)} />
               {isDesktop ? '在这台 Mac 上' : '在此浏览器'}自动保存画布、原文、讲者备注和投稿
             </label>
-            <p className="fine">
-              {cloud
-                ? (isCloud(speech)
-                    ? '音频和专名提示将发送到 ' + vendors[speech] + '。'
-                    : speech.startsWith('whisper')
-                      ? 'Whisper 在本机听写。'
-                      : '') +
-                  (isCloud(writer) ? '发言文字和提纲将发送到 ' + vendors[writer] + '。' : '') +
-                  '云端调用可能计费。'
-                : (speech.startsWith('whisper') ? 'Whisper 在本机听写。' : '') +
-                  (writer === 'qwen' ? '千问 3 在本机提炼观点。' : '') +
-                  '当前流程不调用收费 API。'}
-              {speech !== 'local' ? '请先征得发言者同意。' : ''}
-              {speech === 'whisper-speakers' ? '按声音粗分发言人。' : ''}
-              {keys.whisper && speech === 'aliyun' && '百炼实时出字，停顿后本机复听整句再定稿。'}
-              {keys.whisper && speech === 'gemini' && '本机实时出字，停顿后 Gemini 听完整段再定稿。'}
-              {speech !== 'local' && keys.whisper ? '长段复听在本机进行，音频不落盘。' : ''}
-              {writer === 'excerpt' ? '摘录保留原句片段，可随时校对。' : ''}
-            </p>
+            <details className="setup-info">
+              <summary>
+                {cloud
+                  ? [
+                      isCloud(speech) && '音频送至 ' + vendors[speech],
+                      isCloud(writer) && '文字送至 ' + vendors[writer],
+                    ]
+                      .filter(Boolean)
+                      .join('，') + ' · 可能计费'
+                  : '本机处理 · 无 API 费用'}
+              </summary>
+              <p className="fine">
+                {cloud
+                  ? (isCloud(speech)
+                      ? '音频和专名提示将发送到 ' + vendors[speech] + '。'
+                      : speech.startsWith('whisper')
+                        ? 'Whisper 在本机听写。'
+                        : '') +
+                    (isCloud(writer) ? '发言文字和提纲将发送到 ' + vendors[writer] + '。' : '') +
+                    '云端调用可能计费。'
+                  : (speech.startsWith('whisper') ? 'Whisper 在本机听写。' : '') +
+                    (writer === 'qwen' ? '千问 3 在本机提炼观点。' : '') +
+                    '当前流程不调用收费 API。'}
+                {speech !== 'local' ? '请先征得发言者同意。' : ''}
+                {speech === 'whisper-speakers' ? '按声音粗分发言人。' : ''}
+                {keys.whisper && speech === 'aliyun' && '百炼实时出字，停顿后本机复听整句再定稿。'}
+                {keys.whisper && speech === 'gemini' && '本机实时出字，停顿后 Gemini 听完整段再定稿。'}
+                {speech !== 'local' && keys.whisper ? '长段复听在本机进行，音频不落盘。' : ''}
+                {writer === 'excerpt' ? '摘录保留原句片段，可随时校对。' : ''}
+              </p>
+            </details>
             {keys.whisper && (
               <button type="button" className="trial" disabled={trial === 'loading'} onClick={tryAudio}>
                 <AudioLines size={21} />
@@ -346,7 +361,7 @@ export function StudioSetup({ close, enter }) {
           </form>
         )}
       </section>
-    </div>
+    </ModalLayer>
   )
 }
 
@@ -462,7 +477,17 @@ function microphone(service, hints, report, finish, meter, review) {
   return { cancel: () => close(), stop }
 }
 
-export function useStudio({ say, openPanel, resetCamera, positions, followPage, visuals }) {
+export function useStudio({
+  say,
+  openPanel,
+  resetCamera,
+  positions,
+  followPage,
+  visuals,
+  paused,
+  width,
+  infinite,
+}) {
   const [desk, setDesk] = useState(deskData)
   const [archive, showArchive] = useState(false)
   const [saveError, setSaveError] = useState(false)
@@ -494,9 +519,14 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     boundary = useRef(0),
     nextBatch = useRef(),
     followNew = useRef(followPage),
+    browsing = useRef(false),
+    showingOverview = useRef(false),
     failed = useRef(false)
   followNew.current = followPage
   function update(patch) {
+    if (!followNew.current && patch.records && !Object.hasOwn(patch, 'overview'))
+      patch = { ...patch, overview: showingOverview.current }
+    if (patch.outline) patch = { ...patch, outline: identifyTopics(patch.outline, current.current?.outline) }
     current.current = { ...current.current, showcase: false, ...patch }
     set(current.current)
   }
@@ -577,7 +607,10 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     desk.poll
   )
   const untouched =
-    session?.showcase && !hasDesk && draft === asNotes(session.outline) && !Object.keys(positions).length
+    session?.showcase &&
+    !hasDesk &&
+    (draft === asNotes(session.outline) || (session.topicStep != null && !draft)) &&
+    !Object.keys(positions).length
   useEffect(() => {
     if ((!session && !hasDesk) || untouched || (saved && !state && !thinking)) return
     const guard = (e) => {
@@ -590,7 +623,9 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
   function enter({ sample, audioFile, recordNow, desk: restored, ...data }) {
     showArchive(false)
     setDesk(deskData(restored))
-    const next = { id: crypto.randomUUID(), page: 0, photos: {}, ...data }
+    const next = { id: crypto.randomUUID(), page: 0, photos: {}, ...data, artLimit: 0 }
+    next.outline = identifyTopics(next.outline)
+    browsing.current = false
     next.records = transcriptRows(next.records || [])
     queue.current = (next.pendingBatches || []).map((ids) => [...ids])
     failed.current = !!queue.current.length
@@ -621,16 +656,28 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
       outline: old.outline,
       page: old.page,
       sources: old.sources,
+      overview: old.overview,
+      rejectedGroups: old.rejectedGroups,
       corrected: old.corrected,
       needsReview: old.needsReview,
     })
     const page = Math.min(old.page, Math.max(0, Math.ceil(outline.length / 4) - 1))
-    update({ outline, page, ...more })
-    if (current.current.page !== old.page) resetCamera()
+    update({ outline, page, ...(!followNew.current ? { overview: showingOverview.current } : {}), ...more })
+    if (current.current.page !== old.page && !showingOverview.current) resetCamera()
   }
-  function pageAfter(s, outline) {
-    const last = Math.max(0, Math.ceil(s.outline.length / 4) - 1)
-    return followNew.current && s.page === last ? Math.max(0, Math.ceil(outline.length / 4) - 1) : s.page
+  function applyTurn({ outline, sources, grouped, active = outline.length - 1 }, records) {
+    const s = current.current
+    const follow = followNew.current && !browsing.current && active >= 0
+    const page = follow ? Math.floor(active / 4) : s.page
+    apply(outline, { sources, page, ...(records ? { records } : {}) })
+    if (grouped) {
+      const change = topicStructure(current.current, [], false).groups.at(-1)
+      if (change && change.ref === current.current.records.length - 1)
+        setPrior((old) => ({ ...old, rejectedGroups: [...(s.rejectedGroups || []), change.signature] }))
+      else setPrior(null)
+    }
+    if (active >= 0 && active < s.outline.length - 1 && s.outline[active]?.label === outline[active]?.label)
+      say('已补充「' + outline[active].label + '」')
   }
   async function process() {
     clearTimeout(nextBatch.current)
@@ -656,11 +703,13 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
         inFlight.current = batch
         try {
           if (wholeFile) {
+            const approved = first.filter((i) => !isPrivate(s.records[i].text))
+            if (!approved.length) continue
             const result = await call('transcript', {
               provider: s.writer,
               title: s.title,
               sceneMode: s.sceneMode,
-              text: first.map((i) => s.records[i].text).join('\n'),
+              text: approved.map((i) => s.records[i].text).join('\n'),
             })
             if (s.id !== current.current?.id) return
             const summaryReview = [s.summaryReview, result.summaryReview].filter(Boolean).join('、')
@@ -668,38 +717,42 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
             if (summaryReview) warn('请检查提纲 · ' + summaryReview)
             continue
           }
-          const offset = Math.max(0, Math.ceil(s.outline.length / 4) - 1) * 4
-          const { outline, warning } = await call('outline', {
+          const refs = batch.flat().filter((i) => !isPrivate(s.records[i].text) && !forecast(s.records[i]))
+          if (!refs.length) continue
+          const direct = refs.length === 1 && literalTurn(s, s.records[refs[0]], refs[0])
+          if (direct) {
+            applyTurn(direct)
+            continue
+          }
+          const text = refs.map((i) => s.records[i].text).join('\n')
+          const previous = writerContext(s.outline, text)
+          const context = s.writer === 'deepseek' ? analysisInput(s, refs) : null
+          const { outline, warning, events } = await call('outline', {
+            ...(context?.turns.length === refs.length ? context : {}),
             provider: s.writer,
             title: s.title,
-            previous: s.outline.slice(offset),
-            text: batch
-              .flat()
-              .map((i) => s.records[i].text)
-              .join('\n'),
+            previous,
+            text,
           })
           if (s.id !== current.current?.id) return
+          if (
+            s.outline !== current.current.outline ||
+            refs.some((i) => s.records[i] !== current.current.records[i])
+          )
+            throw Error('提纲或原文已更新，已保留当前画面')
           if (warning) say(warning)
           if (
             batch.flat().every((index) => s.records[index].recorded) &&
             outline.some(
-              (b, i) =>
-                b.label.startsWith('原文片段') && JSON.stringify(s.outline[offset + i]) !== JSON.stringify(b),
+              (b, i) => b.label.startsWith('原文片段') && JSON.stringify(previous[i]) !== JSON.stringify(b),
             )
           ) {
             setError('')
             say('这段原文已保存，未能提炼成要点，暂不上屏')
             continue
           }
-          const merged = [...s.outline.slice(0, offset), ...outline]
-          const sources = { ...s.sources }
-          outline.forEach((item, i) => {
-            if (JSON.stringify(item.points) !== JSON.stringify(s.outline[offset + i]?.points)) {
-              const prior = Array.isArray(sources[item.label]) ? sources[item.label] : []
-              sources[item.label] = [...new Set([...prior, ...batch.flat()])]
-            }
-          })
-          apply(merged, { page: pageAfter(current.current, merged), sources })
+          if (events?.length) update({ semanticEvents: attachEvents(s, events, refs, 'deepseek-flash') })
+          applyTurn(mergeTopics(s, outline, refs, previous))
           setError('')
         } catch (e) {
           if (s.id !== current.current?.id) return
@@ -757,8 +810,10 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     }
     const records = [...s.records, record]
     if (s.writer === 'excerpt') {
-      const { outline, sources } = appendExcerpt(s.outline, s.sources, record, records.length - 1)
-      apply(outline, { records, sources, page: pageAfter(s, outline) })
+      const next =
+        literalTurn(s, record, records.length - 1) ||
+        appendExcerpt(s.outline, s.sources, record, records.length - 1)
+      applyTurn(next, records)
       return
     }
     setPrior(null)
@@ -797,6 +852,11 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
   function showRecords() {
     listen(false)
     openPanel(true)
+  }
+  function editOutline() {
+    type(asNotes(session.outline))
+    setEdit(true)
+    showRecords()
   }
   function showText() {
     listen(true)
@@ -930,20 +990,27 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
   const editing = edit || (session?.writer === 'local' && !session.records.length)
   const [artServices, setArtServices] = useState([])
   useEffect(() => {
-    if (picture && serverAvailable)
-      call('status')
-        .then((data) => {
-          const { art } = routeDefaults(data)
-          setArtServices(
-            art === 'local' ? [] : [...new Set([art, 'deepseek', 'gemini', 'openai'])].filter((p) => data[p]),
-          )
-        })
-        .catch(() => setArtServices([]))
+    if (!picture || !serverAvailable) return
+    let open = true
+    setArtServices([])
+    call('status')
+      .then((data) => {
+        if (!open) return
+        const { art } = routeDefaults(data)
+        setArtServices(
+          art === 'local' ? [] : [...new Set([art, 'deepseek', 'gemini', 'openai'])].filter((p) => data[p]),
+        )
+      })
+      .catch(() => open && setArtServices([]))
+    return () => {
+      open = false
+    }
   }, [picture])
   const pages = Math.max(1, Math.ceil((session?.outline.length || 0) / 4))
   const flip = (delta) => {
     if (!session || session.page + delta < 0 || session.page + delta >= pages) return
-    update({ page: session.page + delta })
+    browsing.current = session.page + delta < pages - 1
+    update({ page: session.page + delta, overview: false })
     resetCamera()
   }
   function submit() {
@@ -951,7 +1018,11 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     if (!text || correction || thinking || error) return
     if (editing) {
       try {
-        const list = parseNotes(text)
+        const list = parseNotes(
+          text,
+          [],
+          session.outline.some((b) => !b.points.length),
+        )
         apply(list, {
           corrected: true,
           needsReview: false,
@@ -977,15 +1048,61 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
           .map((line) => ({ text: line.trim() }))
           .filter((r) => r.text),
       )
-      if (rows.some((r) => r.speaker)) {
+      if (rows.some((r) => r.speaker) || (session.writer === 'excerpt' && rows.length > 1)) {
         for (const r of rows) enqueue(r.text, r.speaker, r.at || '')
       } else enqueue(text)
     }
   }
   const stage = useMemo(
-    () => stageView(session, visuals.emphasis, desk.topicRules, visuals.reactions),
-    [session, visuals.emphasis, desk.topicRules, visuals.reactions],
+    () =>
+      stageView(
+        session && { ...session, theme: visuals.theme },
+        visuals.emphasis,
+        desk.topicRules,
+        visuals.reactions,
+      ),
+    [session, visuals.emphasis, desk.topicRules, visuals.reactions, visuals.theme],
   )
+  const guide = useVisualGuide({
+    live: infinite ? null : stage,
+    current,
+    update,
+    width,
+    visuals,
+    mode: desk.sceneMode || stage?.sceneMode,
+    names: !desk.hideNames,
+    say,
+    paused: paused || !followPage || !!picture || !!correction || editing || archive,
+  })
+  const drawing = useAutoArt({
+    stage,
+    current,
+    theme: visuals.theme,
+    update,
+    say,
+    paused: !!(
+      picture ||
+      archive ||
+      edit ||
+      correction ||
+      thinking ||
+      error ||
+      checking ||
+      state.startsWith('导入') ||
+      session?.pendingBatches?.length
+    ),
+  })
+  showingOverview.current = !!stage?.overview
+  function showTopic(index) {
+    browsing.current = true
+    update({ page: Math.floor(index / 4), overview: false, showcase: session.showcase })
+    resetCamera()
+  }
+  function switchOverview() {
+    browsing.current = false
+    update({ overview: !stage.overview, showcase: session.showcase })
+    resetCamera()
+  }
   const recordNodes = useRef(null)
   const speakerChecks = useMemo(
     () =>
@@ -1093,6 +1210,7 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     if (listening && session.speech !== 'local' && !editing)
       return (
         <LiveText
+          guide={guide.button}
           session={session}
           partial={partial}
           clearDrafts={() => update({ interruptedDrafts: [] })}
@@ -1122,224 +1240,263 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
             <X />
           </button>
         </div>
-        <WorkStatus
-          session={stage}
-          state={state}
-          thinking={thinking}
-          saved={saved}
-          confirmReview={() => update({ needsReview: false })}
-          disabled={blocked || !!correction || editing}
-        />
-        {state === '正在收音' && (
-          <div className="mic-level" aria-label="麦克风输入电平" ref={meter}>
-            <span />
-          </div>
-        )}
-        <div className="studio-actions">
-          {session.speech !== 'local' && !editing && (
-            <button onClick={showText} disabled={!!correction}>
-              <AudioLines />
-              转写
-            </button>
-          )}
-          <button onClick={() => pick(true)} disabled={blocked}>
-            <ImagePlus />
-            配图
-          </button>
-          {state ? (
-            <button className="stop-recording" onClick={() => toggle()} disabled={state === '收尾中'}>
-              <Square />
-              {state.startsWith('导入') || state === '读取中' ? '停止导入' : '停止收音'}
-            </button>
-          ) : (
-            session.speech.startsWith('whisper') && (
-              <>
-                <button
-                  onClick={() => fileInput.current.click()}
-                  disabled={blocked || editing || !!correction || !!error}
-                >
-                  <FileAudio />
-                  导入录音
-                </button>
-                <input
-                  hidden
-                  ref={fileInput}
-                  type="file"
-                  accept="audio/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) toggle(file)
-                    e.target.value = ''
-                  }}
-                />
-              </>
-            )
-          )}
-          <button
-            disabled={blocked || !prior || !!correction || (!!error && !prior?.records)}
-            onClick={() => {
-              if (prior.records) {
-                queue.current = [...(prior.pendingBatches || [])]
-                jumpTo.current = prior.records.findIndex((r, i) => session.records[i] !== r)
-                if (jumpTo.current < 0) jumpTo.current = null
-              }
-              update(prior)
-              if (editing) type(asNotes(prior.outline))
-              setPrior(null)
-              resetCamera()
-            }}
-          >
-            <Undo2 />
-            撤销
-          </button>
-        </div>
-        {!editing && related?.length > 0 && (
-          <div className="source-links">
-            <button
-              className="source-jump"
-              disabled={!!correction}
-              onClick={() => recordNodes.current?.jump(related[0], true)}
-            >
-              定位「{topic}」原文 · {related.length} 段
-            </button>
-            {['qwen', 'deepseek'].includes(session.writer) && (
-              <button
-                className="source-jump"
-                disabled={blocked || !!correction || !!error}
-                title={
-                  session.writer === 'deepseek'
-                    ? '用 DeepSeek 重新提炼这个话题，可能计费'
-                    : '用本机千问重新提炼这个话题，保留标题和配图'
-                }
-                onClick={() => refreshTopic(topic, related)}
-              >
-                重新提炼
-              </button>
-            )}
-          </div>
-        )}
-        {session.summaryReview && <p role="status">请检查提纲 · {session.summaryReview}</p>}
-        <div className="record-scroll">
-          {editing ? (
-            <>
-              <strong>每行一个话题</strong>
-              <p>
-                冒号后写要点，用分号分隔。每个话题最多 6 项，每 4
-                个话题自动分页。前两项单位相同或都是时长，可自动转成对比图。
-              </p>
-            </>
-          ) : (
-            <>
-              {!session.records.length && (
-                <p>
-                  {state === '连接中'
-                    ? '正在连接麦克风和转写服务，看到「正在收音」再开始说话。'
-                    : state === '正在收音'
-                      ? '现在可以讲话了。说完一句稍作停顿，文字会出现在这里，随后自动整理到画布。'
-                      : session.speech.startsWith('whisper')
-                        ? '可以直接收音，也可以导入录音。点已完成的句子可校对文字和发言人。'
-                        : '输入发言或使用已配置的麦克风。点原文即可校对。'}
-                </p>
-              )}
-              {!!session.records.length && (
-                <TranscriptReview
-                  key={session.id}
-                  ref={recordNodes}
-                  rows={session.records}
-                  draft={correction}
-                  change={correct}
-                  save={fix}
-                  blocked={blocked}
-                  open={showRecord}
-                  related={related}
-                  checks={speakerChecks}
-                  notes={speakerNotes}
-                />
-              )}
-              {partial && <p className="draft">{partial}</p>}
-              {error && (
-                <p className="error">
-                  {error}{' '}
-                  {session.pendingBatches?.length > 0 && '待整理 ' + session.pendingBatches.length + ' 批。'}
-                  {isCloud(session.writer) && '重试将发送至 ' + vendors[session.writer] + '，可能计费。'}{' '}
-                  <button className="link" disabled={blocked || !!correction} onClick={process}>
-                    重试整理
-                  </button>{' '}
+        <div className="studio-body">
+          {!editing && !correction && guide.button}
+          <WorkStatus
+            session={stage}
+            drawing={drawing}
+            stopDrawing={() => update({ artLimit: 0 })}
+            state={state}
+            thinking={thinking}
+            saved={saved}
+            confirmReview={() => update({ needsReview: false })}
+            disabled={blocked || !!correction || editing}
+          />
+          {stage.structure.groups.length > 0 && !editing && (
+            <div className="topic-links">
+              {stage.structure.groups.map((g) => (
+                <div key={g.signature}>
+                  <button disabled={!!correction} onClick={() => showRecord(g.ref)} title="查看分组依据">
+                    <strong>{g.label}</strong>
+                    <span>{g.children.map((i) => session.outline[i].label).join('、')}</span>
+                  </button>
                   <button
-                    className="link"
-                    disabled={blocked || !!correction}
                     onClick={() => {
-                      failed.current = false
-                      queue.current = []
+                      update({
+                        rejectedGroups: [...(session.rejectedGroups || []), g.signature],
+                        overview: true,
+                      })
                       setPrior(null)
-                      update({ pendingBatches: [] })
-                      setError('')
-                      say('已跳过待整理内容，原文仍可导出')
+                      resetCamera()
                     }}
                   >
-                    仅保留原文
-                  </button>
-                </p>
-              )}
-              <div ref={bottom} />
-            </>
-          )}
-        </div>
-        {!correction && (
-          <div className="studio-form">
-            {!editing && session.outline.length > 0 && (
-              <div className="edit-row">
-                <button
-                  disabled={blocked || (!!draft && session.writer !== 'local') || !!error}
-                  onClick={() => {
-                    type(asNotes(session.outline))
-                    setEdit(true)
-                  }}
-                >
-                  校对提纲
-                </button>
-                {session.writer === 'excerpt' && <small>原文摘录 · 未经 AI 改写</small>}
-              </div>
-            )}
-            {(editing || session.writer !== 'local') && (
-              <>
-                <textarea
-                  value={draft}
-                  rows={editing ? 8 : 3}
-                  aria-label={editing ? '画布提纲' : '补充发言'}
-                  maxLength={editing ? 14000 : 1400}
-                  placeholder={
-                    editing
-                      ? '公共空间：河岸步道；街角长椅\n通勤时间：步行 30 分钟；骑车 10 分钟'
-                      : '在这里补充发言…'
-                  }
-                  onChange={(e) => type(e.target.value)}
-                />
-                <div className="cta">
-                  {edit && (
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        setEdit(false)
-                        type('')
-                      }}
-                    >
-                      取消
-                    </button>
-                  )}
-                  <button
-                    className="confirm"
-                    disabled={!draft.trim() || thinking || !!error}
-                    onClick={submit}
-                  >
-                    {editing ? '更新画布' : session.writer === 'excerpt' ? '添加摘录' : '提炼观点'}
-                    <ArrowRight size={16} />
+                    撤销分组
                   </button>
                 </div>
+              ))}
+            </div>
+          )}
+          {!!session.rejectedGroups?.length && !editing && (
+            <button
+              className="link topic-restore"
+              onClick={() => {
+                update({ rejectedGroups: [], overview: true })
+                resetCamera()
+              }}
+            >
+              恢复自动分组
+            </button>
+          )}
+          {state === '正在收音' && (
+            <div className="mic-level" aria-label="麦克风输入电平" ref={meter}>
+              <span />
+            </div>
+          )}
+          <div className="studio-actions">
+            {session.speech !== 'local' && !editing && (
+              <button onClick={showText} disabled={!!correction}>
+                <AudioLines />
+                转写
+              </button>
+            )}
+            <button onClick={() => pick(true)} disabled={!!correction}>
+              <ImagePlus />
+              配图
+            </button>
+            {state ? (
+              <button className="stop-recording" onClick={() => toggle()} disabled={state === '收尾中'}>
+                <Square />
+                {state.startsWith('导入') || state === '读取中' ? '停止导入' : '停止收音'}
+              </button>
+            ) : (
+              session.speech.startsWith('whisper') && (
+                <>
+                  <button
+                    onClick={() => fileInput.current.click()}
+                    disabled={blocked || editing || !!correction || !!error}
+                  >
+                    <FileAudio />
+                    导入录音
+                  </button>
+                  <input
+                    hidden
+                    ref={fileInput}
+                    type="file"
+                    accept="audio/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) toggle(file)
+                      e.target.value = ''
+                    }}
+                  />
+                </>
+              )
+            )}
+            <button
+              disabled={blocked || !prior || !!correction || (!!error && !prior?.records)}
+              onClick={() => {
+                if (prior.records) {
+                  queue.current = [...(prior.pendingBatches || [])]
+                  jumpTo.current = prior.records.findIndex((r, i) => session.records[i] !== r)
+                  if (jumpTo.current < 0) jumpTo.current = null
+                }
+                update(prior)
+                if (editing) type(asNotes(prior.outline))
+                setPrior(null)
+                resetCamera()
+              }}
+            >
+              <Undo2 />
+              撤销
+            </button>
+          </div>
+          {!editing && related?.length > 0 && (
+            <div className="source-links">
+              <button
+                className="source-jump"
+                disabled={!!correction}
+                onClick={() => recordNodes.current?.jump(related[0], true)}
+              >
+                定位「{topic}」原文 · {related.length} 段
+              </button>
+              {['qwen', 'deepseek'].includes(session.writer) && (
+                <button
+                  className="source-jump"
+                  disabled={blocked || !!correction || !!error}
+                  title={
+                    session.writer === 'deepseek'
+                      ? '用 DeepSeek 重新提炼这个话题，可能计费'
+                      : '用本机千问重新提炼这个话题，保留标题和配图'
+                  }
+                  onClick={() => refreshTopic(topic, related)}
+                >
+                  重新提炼
+                </button>
+              )}
+            </div>
+          )}
+          {session.summaryReview && <p role="status">请检查提纲 · {session.summaryReview}</p>}
+          <div className="record-scroll">
+            {editing ? (
+              <>
+                <strong>每行一个话题</strong>
+                <p>
+                  {infinite
+                    ? '冒号后写要点，用分号分隔。每个话题最多 6 项。所有话题都保留在同一张画布上。'
+                    : '冒号后写要点，用分号分隔。每个话题最多 6 项，每 4 个话题自动分页。前两项单位相同或都是时长，可自动转成对比图。'}
+                </p>
+              </>
+            ) : (
+              <>
+                {!session.records.length && (
+                  <p>
+                    {state === '连接中'
+                      ? '正在连接麦克风和转写服务，看到「正在收音」再开始说话。'
+                      : state === '正在收音'
+                        ? '现在可以讲话了。说完一句稍作停顿，文字会出现在这里，随后自动整理到画布。'
+                        : session.speech.startsWith('whisper')
+                          ? '可以直接收音，也可以导入录音。点已完成的句子可校对文字和发言人。'
+                          : '输入发言或使用已配置的麦克风。点原文即可校对。'}
+                  </p>
+                )}
+                {!!session.records.length && (
+                  <TranscriptReview
+                    key={session.id}
+                    ref={recordNodes}
+                    rows={session.records}
+                    draft={correction}
+                    change={correct}
+                    save={fix}
+                    blocked={blocked}
+                    open={showRecord}
+                    related={related}
+                    checks={speakerChecks}
+                    notes={speakerNotes}
+                  />
+                )}
+                {partial && <p className="draft">{partial}</p>}
+                {error && (
+                  <p className="error">
+                    {error}{' '}
+                    {session.pendingBatches?.length > 0 &&
+                      '待整理 ' + session.pendingBatches.length + ' 批。'}
+                    {isCloud(session.writer) && '重试将发送至 ' + vendors[session.writer] + '，可能计费。'}{' '}
+                    <button className="link" disabled={blocked || !!correction} onClick={process}>
+                      重试整理
+                    </button>{' '}
+                    <button
+                      className="link"
+                      disabled={blocked || !!correction}
+                      onClick={() => {
+                        failed.current = false
+                        queue.current = []
+                        setPrior(null)
+                        update({ pendingBatches: [] })
+                        setError('')
+                        say('已跳过待整理内容，原文仍可导出')
+                      }}
+                    >
+                      仅保留原文
+                    </button>
+                  </p>
+                )}
+                <div ref={bottom} />
               </>
             )}
           </div>
-        )}
+          {!correction && (
+            <div className="studio-form">
+              {!editing && session.outline.length > 0 && (
+                <div className="edit-row">
+                  <button
+                    disabled={blocked || (!!draft && session.writer !== 'local') || !!error}
+                    onClick={editOutline}
+                  >
+                    校对提纲
+                  </button>
+                  {session.writer === 'excerpt' && <small>原文摘录 · 未经 AI 改写</small>}
+                </div>
+              )}
+              {(editing || session.writer !== 'local') && (
+                <>
+                  <textarea
+                    value={draft}
+                    rows={editing ? 8 : 3}
+                    aria-label={editing ? '画布提纲' : '补充发言'}
+                    maxLength={editing ? 14000 : 1400}
+                    placeholder={
+                      editing
+                        ? '公共空间：河岸步道；街角长椅\n通勤时间：步行 30 分钟；骑车 10 分钟'
+                        : '在这里补充发言…'
+                    }
+                    onChange={(e) => type(e.target.value)}
+                  />
+                  <div className="cta">
+                    {edit && (
+                      <button
+                        className="secondary"
+                        onClick={() => {
+                          setEdit(false)
+                          type(session.writer === 'local' ? asNotes(session.outline) : '')
+                        }}
+                      >
+                        取消
+                      </button>
+                    )}
+                    <button
+                      className="confirm"
+                      disabled={!draft.trim() || thinking || !!error}
+                      onClick={submit}
+                    >
+                      {editing ? '更新画布' : session.writer === 'excerpt' ? '添加摘录' : '提炼观点'}
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
         <div className="side-bottom">
           <button className="secondary" onClick={openArchive}>
             <Archive size={16} />
@@ -1375,6 +1532,16 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
           <AudioLines size={16} />
           {correction || error ? '现场记录' : '实时转写'}
         </button>
+      ) : !editing &&
+        (!draft || session.writer === 'local') &&
+        !correction &&
+        !blocked &&
+        !error &&
+        session.outline.length > 0 ? (
+        <button className="action" onClick={editOutline}>
+          <TextCursorInput size={16} />
+          编辑提纲
+        </button>
       ) : (
         <button className="action" onClick={showRecords}>
           {thinking ? <LoaderCircle size={16} className="spin" /> : <TextCursorInput size={16} />}
@@ -1392,7 +1559,19 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
         <Archive size={16} />
         <span>存档</span>
       </button>
-      {pages > 1 && (
+      {!infinite && stage.canOverview && (
+        <button
+          className="action topic-map-toggle"
+          aria-pressed={stage.overview}
+          aria-label={stage.overview ? '查看分屏详情' : '查看全场总览'}
+          title={stage.overview ? '查看分屏详情' : '查看全场总览'}
+          onClick={switchOverview}
+        >
+          {stage.overview ? <PanelsTopLeft size={16} /> : <Network size={16} />}
+          <span>{stage.overview ? '分屏' : '总览'}</span>
+        </button>
+      )}
+      {!infinite && pages > 1 && !stage.overview && (
         <>
           <button className="tool" aria-label="上一页" disabled={!session.page} onClick={() => flip(-1)}>
             <ChevronLeft />
@@ -1417,10 +1596,16 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
       visuals={visuals}
       initialLabel={typeof picture === 'string' ? picture : ''}
       session={stage}
-      setLibrary={(library, autoArt) => {
-        update({ library, autoArt })
+      setLibrary={(library, autoArt, artLimit) => {
+        update({ library, autoArt, artLimit })
         pick(false)
-        say(autoArt ? '已按关键词匹配本场素材' : '已关闭本场自动配图')
+        say(
+          artLimit
+            ? '本场优先使用素材库，缺图时由 GPT 补图'
+            : autoArt
+              ? '已按关键词匹配本场素材'
+              : '已关闭本场自动配图',
+        )
       }}
       close={() => pick(false)}
       services={artServices}
@@ -1431,7 +1616,7 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
         if (prior?.records) setPrior(null)
         if (!label) {
           const { src, ...rest } = photo || {}
-          update({ cover: src, coverSource: rest })
+          update({ cover: src ?? null, coverSource: rest })
         } else update({ photos: { ...session.photos, [label]: photo } })
         pick(false)
         openPanel(false)
@@ -1441,12 +1626,23 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
   )
   return {
     session: stage,
+    guide,
     desk,
     setDesk,
     saveError,
     clearDesk: () => setDesk(deskData()),
     previewRows: (records) => {
       if (current.current?.repeatSample && current.current?.showcase) update({ records, showcase: true })
+    },
+    previewTopics: ({ topicStep, outline, records, sources }) => {
+      const currentSample = current.current
+      if (!currentSample?.showcase || currentSample.topicStep == null || correction || edit || draft) {
+        say('请先完成当前编辑')
+        return
+      }
+      setPrior(null)
+      browsing.current = false
+      update({ topicStep, outline, records, sources, showcase: true, overview: true, page: 0 })
     },
     showRecords,
     showRecord,
@@ -1464,9 +1660,11 @@ export function useStudio({ say, openPanel, resetCamera, positions, followPage, 
     saved,
     pages,
     flip,
+    showTopic,
     illustration: (
       <>
         {illustration}
+        {guide.dialog}
         {session && archive && (
           <SaveDialog
             session={session}

@@ -324,7 +324,7 @@
   }
   [data-visual]:not([data-native-motion]) .node.node,
   .sf-stage[data-visual]:not([data-native-motion]) .sf-inner {
-    animation: var(--vs-enter) var(--vs-time) cubic-bezier(0.22, 0.7, 0.16, 1) both;
+    animation: var(--vs-enter) var(--vs-time) cubic-bezier(0.22, 0.7, 0.16, 1) backwards;
   }
   [data-hover='lift'] .board .node:hover {
     transform: translateY(-3px);
@@ -342,7 +342,7 @@
 }
 .motion-off .sf-stage[data-visual] .sf-inner,
 .motion-off [data-visual] .node,
-.sf-map .board * {
+.sf-map .board:not([data-ink-live]) * {
   animation: none !important;
   transition: none !important;
 }

@@ -1,0 +1,676 @@
+/* Only theme the work surfaces. Each embedded stage keeps its own palette. */
+.app.is-ink,
+.vlab.is-ink {
+  --panel-paper: #fffcf5;
+  --panel-wash: #f2efe5;
+  --panel-selected: #e3e9dc;
+}
+.is-ink .la-library {
+  --focus: var(--accent);
+  --muted: inherit;
+  --line: inherit;
+  color: var(--pen);
+  background: var(--page);
+}
+.is-ink .la-library > header,
+.is-ink .la-body > aside,
+.is-ink .la-audio,
+.is-ink .la-points article,
+.is-ink .ai-window,
+.is-ink .ca-save,
+.is-ink .cg {
+  background: var(--panel-paper);
+  color: var(--pen);
+  border-color: var(--line);
+}
+.is-ink .la-library > header h1,
+.is-ink .la-head h2,
+.is-ink .la-points h4,
+.is-ink .ai-window h2,
+.is-ink .setup h2,
+.is-ink .ca-drawer header strong,
+.is-ink .cg > header h2 {
+  font-family: var(--book);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.is-ink .la-library > header button,
+.is-ink .la-points p {
+  color: var(--pen);
+}
+.is-ink .la-library > header .la-go,
+.is-ink .la-play,
+.is-ink .ca-actions button.ca-primary {
+  color: var(--panel-paper);
+  background: var(--pen);
+  box-shadow: none;
+}
+.is-ink .la-library > header .la-go:hover,
+.is-ink .la-play:hover,
+.is-ink .ca-actions button.ca-primary:hover {
+  background: var(--accent);
+}
+.is-ink .la-body > aside button:hover,
+.is-ink .la-body > aside button > span,
+.is-ink .la-buttons,
+.is-ink .la-insight,
+.is-ink .la-seek button,
+.is-ink .ai-window :is(.ai-note, .saved-key, .vendor-list, .abstract, blockquote, .budget-main),
+.is-ink .actual-usage :is(thead th, td[colspan]),
+.is-ink .setup .fine {
+  background: var(--panel-wash);
+  color: var(--pen);
+}
+.is-ink .la-body > aside button[aria-pressed='true'],
+.is-ink .la-scroll > div[data-playing='true'],
+.is-ink .la-seek button:hover {
+  background: var(--panel-selected);
+  color: var(--pen);
+}
+.is-ink .la-body > aside button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--seal);
+}
+.is-ink .la-body > aside button[aria-pressed='true'] > span,
+.is-ink .la-buttons button[aria-pressed='true'],
+.is-ink .ai-window .vendor-list button[aria-pressed='true'] {
+  background: var(--panel-paper);
+  color: var(--accent);
+  font-weight: 650;
+}
+.is-ink .la-buttons button:not([aria-pressed='true']):not(:hover),
+.is-ink .la-scroll > div em,
+.is-ink .la-stats,
+.is-ink .la-library details,
+.is-ink .la-points small,
+.is-ink .ai-window :is(small, .persist, .plain:not(:hover), .route > svg, kbd, .budget p, blockquote span),
+.is-ink .ai-window :is(.ai-tabs, .vendor-list) button[aria-pressed='false'],
+.is-ink .ai-window :is(.report-intro, .report-wait) p,
+.is-ink .dialog.setup :is(form label, .city-example, .trial small) {
+  color: var(--muted);
+}
+.is-ink .la-frame {
+  outline-color: #26372e20;
+  box-shadow: var(--shadow);
+}
+.is-ink .la-insight svg {
+  color: var(--seal);
+}
+.is-ink .ai-window,
+.is-ink .dialog.setup {
+  --setup-paper: var(--panel-paper);
+  background: var(--panel-paper);
+  box-shadow:
+    0 16px 64px -12px #1e281c38,
+    0 0 0 1px #322e1314;
+  border-radius: 15px;
+}
+.is-ink .ai-window :is(.ai-icon, .ai-note svg),
+.is-ink .dialog.setup .trial,
+.is-ink .ca-drawer button.ca-auditions {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--accent);
+}
+.is-ink .dialog.setup .trial:hover,
+.is-ink .ca-drawer button.ca-auditions:hover {
+  background: var(--panel-selected);
+}
+.is-ink
+  .ai-window
+  :is(.saved-key code, .actual-usage h3, .report-intro strong, .report-wait strong, .report-body li p),
+.is-ink .ca-search input,
+.is-ink .ca-drawer .loom-session strong {
+  color: var(--pen);
+}
+.is-ink
+  .ai-window
+  :is(
+    .provider-link,
+    .key-label a,
+    .budget-total strong,
+    .report-intro,
+    .report-wait,
+    .refs,
+    .export-report button
+  ),
+.is-ink .ai-window li::marker,
+.is-ink .setup .cta .city-example:hover {
+  color: var(--accent);
+}
+.is-ink .dialog.setup .save-toggle input,
+.is-ink .ai-window .budget-main input {
+  accent-color: var(--accent);
+}
+.is-ink .ai-window :is(.key-input, select),
+.is-ink .dialog.setup :is(input:not([type='checkbox']), select),
+.is-ink .la-tools select,
+.is-ink .ca-search,
+.is-ink .ca-save input,
+.is-ink .ca-confirm input,
+.is-ink :is(.ai-window, .setup) .secondary {
+  background: #fffef9;
+  border-color: var(--line);
+  color: var(--pen);
+}
+.is-ink
+  :is(.la-library, .ai-window, .setup, .ca-drawer, .ca-save, .cg, .director, .studio)
+  :is(button, input, select, textarea, summary, a):focus-visible,
+.vlab[data-theme='ink'] :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent, #234b3c);
+  outline-offset: 2px;
+}
+.is-ink
+  :is(
+    .ai-window .key-input:focus,
+    .ai-window select:focus,
+    .ca-search:focus-within,
+    .ca-save input:focus,
+    .ca-confirm input:focus
+  ) {
+  box-shadow: 0 0 0 3px #234b3c12;
+  border-color: var(--accent);
+}
+dialog.vlab:focus-visible {
+  outline: none;
+}
+
+.is-ink .cg > header,
+.is-ink .cg > footer,
+.is-ink .cg-tools,
+.is-ink .studio .review-tools {
+  background: var(--panel-paper);
+  border-color: var(--line);
+}
+.is-ink .cg-results {
+  background: var(--page);
+}
+.is-ink .cg-tools :is(label, button, select),
+.is-ink .studio .review-filters :is(label, select),
+.is-ink .studio .model-info,
+.is-ink .studio .transcript-correction,
+.is-ink .studio .record-item:hover,
+.is-ink .ca-drawer :is(.ca-versions, .ca-version),
+.is-ink .ca-save .ca-recent {
+  background: var(--panel-wash);
+  color: var(--pen);
+  border-color: var(--line);
+}
+.is-ink .cg-tools label:focus-within,
+.is-ink .studio .review-filters label:focus-within {
+  background: #fffef9;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #234b3c12;
+}
+.is-ink :is(.cg-tools, .studio .review-filters, .ca-search) input:focus-visible {
+  outline: none;
+}
+.is-ink .cg-tools button[aria-pressed='true'],
+.is-ink .dr-origin b,
+.is-ink .studio .job-summary span,
+.is-ink .ca-drawer .ca-versions[aria-expanded='true'] {
+  background: var(--panel-selected);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.is-ink .cg-open:hover > div {
+  outline-color: var(--accent);
+}
+.is-ink .cg-open[aria-current='true'] > div {
+  outline-color: var(--seal);
+}
+.is-ink .cg-star[aria-pressed='true'],
+.is-ink .cg-open[aria-current='true'] > span {
+  color: var(--seal);
+}
+.is-ink .cg :is(.cg-open > span, .cg-tools input),
+.is-ink .studio :is(.job-summary, .record-scroll, .review-filters input, .studio-form textarea) {
+  color: var(--pen);
+}
+.is-ink .cg :is(header small, footer, .cg-open small, .cg-star[aria-pressed='false']),
+.is-ink .dr-hint textarea::placeholder,
+.is-ink :is(.dr-monitors header small, .dr-send .dr-number),
+.is-ink .studio :is(.job-counts, .job-summary svg, .record-item svg, .review-nav, .studio-form small),
+.is-ink .studio .review-tools ~ .record-item small,
+.is-ink .ca-drawer :is(small, .ca-search, .ca-auditions small, .loom-session button + button),
+.is-ink .ca-save :is(small, p) {
+  color: var(--muted);
+}
+.is-ink .studio .studio-form textarea {
+  background: #fffef9;
+  border-color: var(--line);
+}
+.is-ink .studio .record-item[aria-current='true'] {
+  background: var(--panel-selected);
+  box-shadow: inset 3px 0 var(--seal);
+}
+.is-ink
+  .studio
+  :is(
+    .studio-actions button:not(.stop-recording),
+    .record-item > span:first-child,
+    .link,
+    .review-nav button,
+    .split-record
+  ),
+.is-ink .ca-drawer .loom-session button:first-child svg,
+.is-ink .studio .edit-row button:not(.confirm) {
+  color: var(--accent);
+}
+
+.is-ink .app-header .popover :is(button > svg, kbd) {
+  color: var(--muted);
+}
+.is-ink .app-header .popover kbd {
+  border-color: var(--line);
+  background: var(--panel-wash);
+}
+.is-ink .stage-topics [aria-current] i {
+  background: var(--seal);
+}
+.is-ink .stage-topics [data-tip]::after {
+  background: var(--pen);
+  color: var(--panel-paper);
+}
+
+/* Presenter controls use the material of the app, even when the stage
+   inside them is previewing a different visual system. */
+.is-ink :is(.topic-panel, .reel, .rl-picker, .bs-picker, .dr-inbox, .dr-recheck, .dialog.remote) {
+  color: var(--pen);
+  background: var(--panel-paper);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 20px 65px #18271e2b,
+    0 3px 8px #4228170b;
+}
+.is-ink :is(.topic-panel, .reel, .rl-picker, .bs-picker, .vlab)::backdrop,
+.is-ink :is(.dr-curtain, .veil) {
+  background: #182e253d;
+  backdrop-filter: blur(6px);
+}
+.is-ink
+  :is(
+    .topic-panel > header,
+    .reel > header,
+    .dr-inbox > header,
+    .rl-picker-head,
+    .bs-head,
+    .dialog > .side-title,
+    .vlab > header
+  )
+  :is(h2, strong) {
+  color: var(--pen);
+  font: 700 19px/1.4 var(--book);
+  letter-spacing: 0.025em;
+}
+.is-ink
+  :is(
+    .topic-panel footer,
+    .tp-list section + section,
+    .reel header,
+    .reel footer,
+    .reel-tools,
+    .bs-foot,
+    .bs-head,
+    .dr-inbox header,
+    .dr-inbox > small,
+    .rl-preview,
+    .bs-preview,
+    .vlab > header,
+    .vl-body > aside,
+    .vlab footer
+  ) {
+  border-color: var(--line);
+}
+.is-ink :is(.bs-head, .reel header, .dr-inbox header, .vlab > header) > svg,
+.is-ink :is(.dr-inbox header h2, .reel header strong) > svg,
+.is-ink .dialog.remote > svg {
+  color: var(--seal);
+}
+.is-ink :is(.reel-stage, .tp-map) {
+  box-shadow: 0 0 0 1px var(--line);
+}
+.is-ink
+  :is(
+    .topic-panel button,
+    .tp-list small,
+    .bs-foot button,
+    .bs-tabs button,
+    .dr-messages button,
+    .dr-poll-box p b,
+    .dr-poll-box strong span,
+    .dr-messages label,
+    .dr-recheck button,
+    .vlab .vl-link,
+    .vlab .vl-file,
+    .vlab .vl-back,
+    .dialog .link,
+    .dialog .edit-row button,
+    .image-picker .hint a
+  ) {
+  color: var(--accent);
+}
+.is-ink
+  :is(
+    .tp-info,
+    .topic-panel > p,
+    .topic-panel > footer span,
+    .reel-state,
+    .reel-empty,
+    .reel-list small,
+    .rl-picker-foot,
+    .bs-options small,
+    .bs-options > p,
+    .bs-draft > p,
+    .bs-empty,
+    .bs-foot span,
+    .dr-inbox > small,
+    .dr-invite,
+    .dr-messages > p,
+    .dr-poll-box small,
+    .dr-recheck > p,
+    .dialog p:not(.error),
+    .dialog form label,
+    .dialog .shelf-tools small,
+    .dialog.image-picker .image-position label,
+    .vl-custom p:not(.vl-err),
+    .vlab .vl-meta,
+    .vlab .vl-choice small,
+    .vl-top button,
+    .vl-scenes button,
+    .vlab footer button:not(.vl-primary)
+  ) {
+  color: var(--muted);
+}
+.is-ink
+  :is(
+    .tp-switch,
+    .bs-pool,
+    .bs-empty,
+    .dr-messages,
+    .dr-poll-box,
+    .reel button,
+    .reel select,
+    .reel-transport .reel-load,
+    .dialog .tabs,
+    .dialog .art-brief,
+    .vlab .vl-tabs,
+    .vl-custom textarea,
+    .dr-recheck article,
+    .dialog kbd
+  ) {
+  background: var(--panel-wash);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.is-ink
+  :is(
+    .bs-options label,
+    .dr-messages > div,
+    .tp-switch button[aria-pressed='true'],
+    .dialog .tabs button.chosen,
+    .vl-tabs button[aria-pressed='true'],
+    .reel-list button[role='checkbox']
+  ) {
+  background: var(--panel-paper);
+  color: var(--pen);
+  border-color: var(--line);
+}
+.is-ink
+  :is(
+    .bs-empty b,
+    .dr-invite strong,
+    .reel-list span,
+    .shelf-grid button,
+    .vl-custom label,
+    .vl-custom strong,
+    .vlab .vl-choice,
+    .vlab > header button
+  ) {
+  color: var(--pen);
+}
+.is-ink :is(.tp-switch button[aria-pressed='true'], .dialog .tabs .chosen, .vl-tabs [aria-pressed='true']) {
+  box-shadow: 0 1px 5px #17251a17;
+  font-weight: 650;
+}
+.is-ink
+  :is(
+    .bs-options label[data-selected='true'],
+    .bs-tabs button[aria-pressed='true'],
+    .dr-poll-box,
+    .reel-list > div[aria-current='true'],
+    .reel-names[aria-pressed='true'],
+    .dialog .shelf-grid button[aria-pressed='true']
+  ) {
+  color: var(--accent);
+  background: var(--panel-selected);
+}
+.is-ink :is(.bs-options label[data-selected='true'], .reel-list > div[aria-current='true']) {
+  box-shadow: inset 3px 0 var(--seal);
+}
+.is-ink .reel-list button + button {
+  background: transparent;
+}
+.app.is-ink
+  :is(
+    .bs-foot .bs-confirm,
+    .dr-invite button,
+    .dr-poll-box .dr-poll-action,
+    .rl-picker-foot button,
+    .topic-panel > footer button:last-child,
+    .reel .reel-play,
+    .reel .reel-video,
+    .reel .reel-cast,
+    .reel-list button[aria-checked='true'],
+    .dr-recheck .dr-go
+  ) {
+  color: var(--panel-paper);
+  background: var(--pen);
+  border-color: var(--pen);
+  box-shadow: none;
+}
+.app.is-ink
+  :is(
+    .bs-foot .bs-confirm,
+    .dr-invite button,
+    .dr-poll-box .dr-poll-action,
+    .rl-picker-foot button,
+    .topic-panel > footer button:last-child,
+    .reel .reel-play,
+    .reel .reel-video,
+    .reel .reel-cast,
+    .reel-list button[aria-checked='true'],
+    .dr-recheck .dr-go
+  ):enabled:hover {
+  color: var(--panel-paper);
+  background: var(--accent);
+}
+.is-ink
+  :is(.topic-panel, .dialog, .bs-picker, .rl-picker, .dr-inbox, .reel, .vlab, .studio, .app-header)
+  :is(input, select, textarea) {
+  accent-color: var(--accent);
+}
+.is-ink
+  :is(.topic-panel, .dialog, .bs-picker, .rl-picker, .dr-inbox, .reel, .vlab, .studio, .app-header, .veil)
+  :is(button, summary, input, select, textarea):focus-visible {
+  outline-color: var(--accent);
+}
+.is-ink
+  :is(
+    .tp-list input,
+    .bs-title,
+    .bs-edit input,
+    .bs-edit textarea,
+    .bs-search,
+    .dr-poll-box input,
+    .dialog input:not([hidden], [type='checkbox'], [type='range']),
+    .dialog select,
+    .rl-picker input,
+    .rl-picker select,
+    .rl-picker textarea,
+    .studio .transcript-correction input,
+    .studio .transcript-correction textarea,
+    .vl-custom textarea
+  ) {
+  background: #fffef9;
+  border-color: var(--line);
+  color: var(--pen);
+}
+.is-ink .bs-search input {
+  background: transparent;
+}
+.is-ink :is(.dialog .shelf-grid button, .dialog kbd, .vlab .vl-file) {
+  border-color: var(--line);
+}
+.is-ink .dialog .shelf-grid button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--accent);
+}
+.vlab.is-ink
+  :is(
+    .vl-top button,
+    .vl-meta,
+    .vl-choice small,
+    .vl-scenes button,
+    .vl-scroll h4,
+    .vl-custom p:not(.vl-err),
+    .vl-custom label,
+    footer button:not(.vl-primary)
+  ) {
+  color: var(--muted);
+}
+.vlab.is-ink > header > div svg {
+  color: var(--seal);
+}
+.vlab.is-ink :is(.vl-choice, .vl-custom h3) {
+  color: var(--pen);
+}
+.vlab.is-ink :is(.vl-body > aside, .vl-file, .vl-custom textarea, header, footer) {
+  border-color: var(--line);
+}
+.vlab.is-ink :is(.vl-tabs, .vl-custom textarea) {
+  background: var(--panel-wash);
+  color: var(--pen);
+}
+.vlab.is-ink :is(.vl-link, .vl-file, .vl-back, .vl-tabs button) {
+  color: var(--accent);
+}
+.vlab.is-ink .vl-tabs [aria-pressed='true'] {
+  background: var(--panel-paper);
+  box-shadow: var(--shadow);
+}
+.vlab.is-ink button:not(.vl-primary):hover {
+  background: var(--panel-selected);
+  color: var(--pen);
+}
+.vlab.is-ink :is(button, textarea):focus-visible {
+  outline-color: var(--accent);
+}
+.vlab.is-ink :is(.vl-scenes, .vl-scroll) [aria-pressed='true'] {
+  color: var(--pen);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.vlab.is-ink .vl-choice[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--seal);
+}
+.is-ink .reel header {
+  background: var(--panel-paper);
+}
+.is-ink .reel-seek input {
+  background: linear-gradient(to right, var(--accent) var(--played), var(--line) var(--played)) center / 100%
+    4px no-repeat;
+}
+.is-ink .reel-seek input::-webkit-slider-thumb {
+  background: var(--seal);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.is-ink .reel-list button[aria-checked='true'] svg {
+  color: var(--panel-paper);
+}
+.is-ink .dialog.image-picker .img-preview strong {
+  font: 700 18px/1.35 var(--book);
+}
+.is-ink .dialog.image-picker .img-preview small {
+  color: var(--muted);
+}
+.is-ink .dialog .tabs button:not(.chosen) {
+  color: var(--muted);
+}
+.is-ink :is(.rl-empty, .dr-poll-panel nav) {
+  background: var(--panel-wash);
+  color: var(--muted);
+}
+.is-ink .rl-empty strong {
+  font-family: var(--book);
+  color: var(--pen);
+}
+.is-ink .rl-empty svg {
+  color: var(--accent);
+}
+.is-ink .rl-picker-foot {
+  border-color: var(--line);
+}
+.is-ink .studio .model-info :is(.model-job, .model-job strong) {
+  color: var(--pen);
+  border-color: var(--line);
+}
+.is-ink .studio .model-info :is(.cost-note, .model-job svg, .model-job small) {
+  color: var(--accent);
+}
+
+/* Version actions, review notices and the grouping areas around paper notes. */
+.is-ink .ca-drawer .ca-confirm {
+  background: var(--panel-paper);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.is-ink .ca-confirm h3 {
+  font-family: var(--book);
+}
+.is-ink .ca-drawer :is(.ca-confirm p, .ca-version p, .ca-row button, .ca-no-results) {
+  color: var(--muted);
+}
+.is-ink .ca-drawer :is(.ca-version button.ca-restore, .ca-no-results button, .ca-error button) {
+  color: var(--accent);
+}
+.is-ink .ca-drawer .ca-row button:hover,
+.is-ink :is(.ca-save, .ca-drawer) .ca-actions button[type='button'] {
+  background: var(--panel-wash);
+  color: var(--pen);
+}
+.is-ink :is(.ca-save, .ca-drawer) .ca-actions button[type='button']:hover {
+  background: var(--panel-selected);
+}
+.is-ink .ca-drawer .ca-actions .ca-danger,
+.is-ink .dialog .confirm.danger {
+  color: white;
+  background: #af3f26;
+}
+.is-ink .ca-drawer .ca-actions .ca-danger:hover,
+.is-ink .dialog .confirm.danger:hover {
+  background: #92351f;
+}
+.is-ink .toast {
+  color: var(--panel-paper);
+  background: var(--pen);
+  pointer-events: none;
+}
+.is-ink .sc-lab .sc-zone {
+  background: #fdfaf0a8;
+  border-color: #3349392e;
+}
+.is-ink .sc-lab :is(.sc-zone span, .sc-foot > span) {
+  color: var(--muted);
+}
+.is-ink .sc-lab .sc-foot .sc-reveal {
+  color: var(--accent);
+  border-color: var(--line);
+  background: var(--panel-paper);
+}
+.is-ink .sc-lab .sc-foot .sc-reveal:hover {
+  background: var(--panel-selected);
+}
+.is-ink .ca-history {
+  border-color: var(--line);
+}
+.is-ink .report-body blockquote {
+  border-left-color: var(--seal);
+}

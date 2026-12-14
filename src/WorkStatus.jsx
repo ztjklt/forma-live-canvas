@@ -38,14 +38,25 @@ function Job({ Icon, label, active, done, children }) {
     </div>
   )
 }
-export function WorkStatus({ session, state, thinking, saved, confirmReview, disabled }) {
+export function WorkStatus({
+  session,
+  state,
+  thinking,
+  saved,
+  confirmReview,
+  disabled,
+  drawing,
+  stopDrawing,
+}) {
   const [open, show] = useState(false)
   const { speech, writer, records, outline } = session
   const n = records.length,
     k = outline.length
-  const cloud = [speech, writer].some(external)
+  const used = session.artJobs?.length || 0
+  const cloud = [speech, writer].some(external) || !!session.artLimit
   const manual = speech === 'local'
-  const photos = Object.values(session.photos || {}).filter((p) => p?.automatic).length
+  const photos = [session.coverSource, ...Object.values(session.photos || {})].filter((p) => p?.automatic)
+  const generated = photos.filter((p) => p.generatedBy === 'openai').length
   const pct = state.match(/(\d+)%/)?.[1]
   const local = !cloud && (writer === 'qwen' || speech.startsWith('whisper'))
   const summary = thinking ? '提炼观点中' : state ? state : k ? k + ' 个话题' : n ? '已收录' : '等待输入'
@@ -71,6 +82,24 @@ export function WorkStatus({ session, state, thinking, saved, confirmReview, dis
           <span>{summary}</span>
           <span>{saved ? '已保存' : session.saving ? '保存中' : '临时画布'}</span>
         </div>
+        {!!session.artLimit && (
+          <div className="art-status" role="status">
+            {drawing && <LoaderCircle size={13} className="spin" />}
+            <span>
+              {drawing
+                ? 'GPT 补图中 · ' + drawing
+                : used >= session.artLimit
+                  ? 'GPT 补图已达上限'
+                  : 'GPT 按需补图'}
+            </span>
+            <small>
+              {used} / {session.artLimit} 次
+            </small>
+            <button onClick={stopDrawing} title="已发送的请求仍可能计费">
+              关闭补图
+            </button>
+          </div>
+        )}
         {pct && <progress value={pct} max="100" aria-label="导入录音进度" />}
         {open && (
           <div className="model-info">
@@ -104,9 +133,12 @@ export function WorkStatus({ session, state, thinking, saved, confirmReview, dis
                     ? '提炼话题和要点，点击话题可查原文。'
                     : '云端模型根据发言和已有提纲更新要点。'}
             </Job>
-            <Job Icon={LayoutDashboard} label="画布 · 图表与配图" done={k}>
+            <Job Icon={LayoutDashboard} label="画布 · 图表与配图" done={k} active={!!drawing}>
               程序排版并计算图表。
-              {session.autoArt === false ? '自动配图已关闭。' : '已匹配 ' + photos + ' 张本机素材。'}
+              {session.autoArt === false
+                ? '自动配图已关闭。'
+                : '已匹配 ' + (photos.length - generated) + ' 张本机素材。'}
+              {generated > 0 && '已采用 ' + generated + ' 张 GPT 插图。'}
             </Job>
           </div>
         )}

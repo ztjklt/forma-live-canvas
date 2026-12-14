@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -9,9 +9,14 @@ import {
   FileText,
   PanelTop,
   Network,
+  Maximize2,
+  ZoomIn,
+  ZoomOut,
+  X,
   ExternalLink,
   Pause,
 } from 'lucide-react'
+import { ModalLayer } from './ModalLayer'
 import catalog from './listeningRuns.json'
 import { MapProof, StageCard } from './StageCard'
 import { ThemeMark } from './ThemeMark.jsx'
@@ -162,6 +167,7 @@ function AudioReview({ item, capture, player }) {
         <span>{clock(position)}</span>
         <input
           aria-label="录音进度"
+          aria-valuetext={clock(position) + ' / ' + clock(Math.round(item.duration))}
           type="range"
           min="0"
           max={item.duration}
@@ -255,7 +261,45 @@ function Points({ data, rows, player, standalone = false }) {
     </div>
   )
 }
-export function ListeningArchive({ close, enter }) {
+function ArchiveZoom({ item, theme, model, map, roundsShown, initial, close }) {
+  const [active, switchRound] = useState(initial)
+  const [enlarged, zoom] = useState(false)
+  return (
+    <ModalLayer label="查看档案画面" close={close}>
+      <section className="la-zoom">
+        <header>
+          <strong>{item.title}</strong>
+          {roundsShown.length > 1 && (
+            <div className="la-buttons">
+              {roundsShown.map((n) => (
+                <button key={n} aria-pressed={active === n} onClick={() => switchRound(n)}>
+                  {rounds[n]}
+                </button>
+              ))}
+            </div>
+          )}
+          <button aria-label={enlarged ? '适应窗口' : '放大细节'} onClick={() => zoom(!enlarged)}>
+            {enlarged ? <ZoomOut size={19} /> : <ZoomIn size={19} />}
+          </button>
+          <button aria-label="关闭档案画面" onClick={close}>
+            <X size={19} />
+          </button>
+        </header>
+        <div className="la-pan" data-zoom={enlarged} tabIndex={0} aria-label="档案画面">
+          <div className="la-frame">
+            <Screen item={item} theme={theme} data={item.runs[active][model]} map={map} />
+          </div>
+        </div>
+      </section>
+    </ModalLayer>
+  )
+}
+
+export function ListeningArchive({ close, enter, fromLibrary = false }) {
+  const root = useRef(null)
+  useLayoutEffect(() => {
+    root.current.focus()
+  }, [])
   const [query] = useState(() => new URLSearchParams(location.search))
   const initialRound = Number(query.get('round')) - 1
   const [item, select] = useState(catalog.find((s) => s.id === query.get('sample')) || catalog[0]),
@@ -265,6 +309,7 @@ export function ListeningArchive({ close, enter }) {
       query.get('view') === 'compare' ? '对比' : query.get('view') === 'map' ? '导图' : '舞台',
     ),
     [style, setStyle] = useState('')
+  const [expanded, expand] = useState(null)
   const [compareTo, compare] = useState(v === 1 ? 0 : 1),
     player = useRef(null),
     scroll = useRef(null)
@@ -274,6 +319,15 @@ export function ListeningArchive({ close, enter }) {
     other = item.runs[compareTo][model]
   const info = item.capture[capture]
   const rows = serverAvailable ? info?.starts.map((start) => ({ start, at: clock(start) })) : []
+  function enlarge(n) {
+    return (
+      item.runs[n][model]?.outline && (
+        <button className="la-expand" aria-label={'放大' + rounds[n] + '画面'} onClick={() => expand(n)}>
+          <Maximize2 size={14} />
+        </button>
+      )
+    )
+  }
   function chooseVersion(n) {
     if (n === compareTo) compare(v)
     version(n)
@@ -282,11 +336,22 @@ export function ListeningArchive({ close, enter }) {
     if (data?.outline) enter(summaryFor(item, data, theme, [item.id, v, model].join('/')))
   }
   return (
-    <div className="la-library" onKeyDown={(e) => e.stopPropagation()}>
+    <div
+      className="la-library"
+      ref={root}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing && !e.repeat) {
+          e.preventDefault()
+          close()
+        }
+      }}
+    >
       <header>
-        <button onClick={close}>
+        <button onClick={close} title="返回 (Esc)">
           <ArrowLeft size={17} />
-          画布库
+          {fromLibrary ? '画布库' : '首页'}
         </button>
         <i />
         <h1>实测档案</h1>
@@ -387,6 +452,7 @@ export function ListeningArchive({ close, enter }) {
                   </select>
                   <div className="la-frame">
                     <Screen item={item} theme={theme} data={other} map />
+                    {enlarge(compareTo)}
                   </div>
                   <Points data={other} standalone />
                 </div>
@@ -396,6 +462,7 @@ export function ListeningArchive({ close, enter }) {
                   </h3>
                   <div className="la-frame">
                     <Screen item={item} theme={theme} data={data} map />
+                    {enlarge(v)}
                   </div>
                   <Points data={data} rows={rows} player={player} />
                 </div>
@@ -403,6 +470,7 @@ export function ListeningArchive({ close, enter }) {
             ) : (
               <div className="la-frame la-stage-frame" key={[v, model, item.id, view, theme].join('-')}>
                 <Screen item={item} theme={theme} data={data} map={view === '导图'} />
+                {enlarge(v)}
               </div>
             )}
             <AudioReview key={item.id} item={item} capture={capture} player={player} />
@@ -435,6 +503,17 @@ export function ListeningArchive({ close, enter }) {
           </div>
         </main>
       </div>
+      {expanded !== null && (
+        <ArchiveZoom
+          item={item}
+          model={model}
+          theme={theme}
+          map={view !== '舞台'}
+          roundsShown={view === '对比' ? [compareTo, v] : [v]}
+          initial={expanded}
+          close={() => expand(null)}
+        />
+      )}
     </div>
   )
 }

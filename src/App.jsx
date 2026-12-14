@@ -1,4 +1,16 @@
+import { useArtMist } from './useArtMist.js'
+import { mapSetting, topicTiming } from './stageMotion.js'
+import { InkStage } from './InkStage.jsx'
+import { nativeTheme } from './visualIdentity.js'
 import { audition } from './launch.js'
+import { ConversationDemo } from './ConversationDemo.jsx'
+import {
+  topicRehearsal,
+  rehearsalSteps,
+  engineRehearsal,
+  engineSteps,
+  conversationRehearsal,
+} from './topicRehearsal.js'
 import { styleTokens } from './visualSystem.js'
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react'
 import {
@@ -20,12 +32,15 @@ import { savePoster } from './Poster'
 import { useRemote } from './Remote'
 import { StudioSetup, useStudio } from './Studio.jsx'
 import { publicMap } from './publicMap.js'
+import { publicStageGraph } from './stageGraph.js'
+import { placeCores } from './fieldLayout.js'
+import { InfiniteStage, CanvasTools, saveInfinitePoster } from './InfiniteStage.jsx'
 import { liveMap, liveMarkdown } from './live'
 import { Board, Spotlight } from './Board'
 import { visualSettings, visualKey } from './visuals'
 import { visualExample } from './editorial'
 import { VisualMenu } from './VisualMenu'
-import { Header, Transcript, Dialog } from './Controls'
+import { Header, Transcript, Dialog, StageTopics } from './Controls'
 import { RepetitionDemo, emphasisExample, sampleExcerpt } from './FrequencyDemo'
 import { roundtable } from './roundtable.js'
 import { Director } from './Director.jsx'
@@ -37,6 +52,7 @@ import { TopicRail } from './Desktop'
 import { Player, duration, transcript } from './Player'
 import {
   scenes,
+  branches,
   titles,
   createMap,
   portraitMap,
@@ -60,7 +76,7 @@ const sampleRows = transcript.map((t) => ({
 }))
 const brand = '织语'
 const DOC = 'forma-interview-1'
-const entryPoint = new URLSearchParams(location.search).get('open')
+const entryPoint = new URLSearchParams(location.search).get('open') || document.documentElement.dataset.start
 const fresh = { name: '创作者访谈 · 第 01 期', positions: {}, extras: [] }
 const isAudience = location.hash.startsWith('#project-')
 function loadDoc() {
@@ -87,16 +103,29 @@ const closeFull = () => {
 export default function App() {
   const [home, setHome] = useState(
     !isAudience &&
-      !['demo', 'visuals', 'live', 'interview', 'director', 'emphasis', 'roundtable', 'story'].includes(
-        entryPoint,
-      ),
+      ![
+        'demo',
+        'visuals',
+        'live',
+        'interview',
+        'director',
+        'emphasis',
+        'roundtable',
+        'story',
+        'topics',
+        'engine',
+        'rhythm',
+      ].includes(entryPoint),
   )
   const [visuals, applyVisuals] = useState(visualSettings)
+  // Opening a saved canvas may change its rendering, never the user’s default.
+  const preferredTheme = useRef(visuals.theme)
   function setVisuals(patch) {
+    if (patch.theme) preferredTheme.current = patch.theme
     const next = { ...visuals, ...patch }
     applyVisuals(next)
     try {
-      localStorage.setItem(visualKey, JSON.stringify(next))
+      localStorage.setItem(visualKey, JSON.stringify({ ...next, theme: preferredTheme.current }))
       const url = new URL(location.href)
       if (patch.theme && url.searchParams.has('style')) {
         url.searchParams.delete('style')
@@ -142,6 +171,11 @@ export default function App() {
   const [size, measure] = useState({ w: window.innerWidth, h: window.innerHeight - 68 })
   const [busy, setBusy] = useState(false)
   const [projected, setProjected] = useState(null)
+  const [infinite, setInfinite] = useState(false)
+  const [canvasView, setCanvasView] = useState(null)
+  const [publishedCanvas, setPublishedCanvas] = useState(null)
+  const canvasRef = useRef(null)
+  const previousGraph = useRef(null)
   const [positions, reposition] = useState({})
   const [remote, setRemote] = useState(null)
   const [audienceConnected, setAudienceConnected] = useState(false)
@@ -178,11 +212,16 @@ export default function App() {
   const studio = useStudio({
     visuals,
     positions,
-    followPage: !manual && focus === 'root',
+    infinite,
+    width: size.w,
+    paused: !!(infinite || isAudience || quote || modal || blackout || held || home),
+    followPage: !infinite && !manual && focus === 'root',
     say,
     openPanel: toggleSide,
     resetCamera: () => {
-      reposition({})
+      // Detail slots are reused between pages. Stable overview positions
+      // belong to the same topics even after visiting another detail page.
+      reposition((old) => Object.fromEntries(Object.entries(old).filter(([id]) => /^topic-t\d+$/.test(id))))
       go('root', false)
     },
   })
@@ -192,7 +231,24 @@ export default function App() {
     () => (isAudience ? projected : publicMap(live, hidden)),
     [projected, live, hidden],
   )
+  const canvasGraph = useMemo(() => {
+    if (isAudience) return publishedCanvas?.graph
+    if (!infinite || !live) return null
+    const graph = publicStageGraph(live, hidden, previousGraph.current, visuals.theme)
+    // Share stable public slots with the monitor, including a late joiner.
+    return { ...graph, slots: placeCores(graph, previousGraph.current?.slots) }
+  }, [publishedCanvas?.graph, infinite, live, hidden, visuals.theme])
+  useLayoutEffect(() => {
+    previousGraph.current = canvasGraph
+  }, [canvasGraph])
   const displayQuote = useMemo(() => {
+    if (!infinite && !quote && !isAudience && studio.guide.card)
+      return {
+        scene: {
+          ...publishScene(studio.guide.card, visuals.theme, !hidden),
+          revision: studio.guide.revision,
+        },
+      }
     if (!hidden || !quote) return quote
     if (quote.scene)
       return {
@@ -200,7 +256,11 @@ export default function App() {
       }
     const removeName = (line) => (line ? { text: line.text, at: line.at } : null)
     return { answer: removeName(quote.answer), prompt: removeName(quote.prompt) }
-  }, [hidden, quote])
+  }, [hidden, quote, studio.guide.card, studio.guide.revision, visuals.theme, infinite])
+  function backToMap() {
+    studio.guide.stop()
+    setQuote(null)
+  }
   useEffect(() => {
     if (!isAudience && entryPoint === 'audition') {
       const draft = audition(location.hash)
@@ -211,6 +271,9 @@ export default function App() {
     if (!isAudience && entryPoint === 'roundtable') startCanvas({ ...roundtable(), openDesk: true })
     if (!isAudience && entryPoint === 'emphasis') studio.enter(emphasisExample())
     if (!isAudience && entryPoint === 'visuals') studio.enter(visualExample())
+    if (!isAudience && entryPoint === 'rhythm') studio.enter(conversationRehearsal())
+    if (!isAudience && entryPoint === 'engine') studio.enter(engineRehearsal())
+    if (!isAudience && entryPoint === 'topics') studio.enter(topicRehearsal())
   }, [])
   const layout = boardLayout(size.w, size.h)
   const portrait = layout === 'portrait'
@@ -220,7 +283,8 @@ export default function App() {
   const ended = time >= duration - 0.02 && !playing
   const replay = !preview && !ended
   const nodes = useMemo(() => {
-    const items = live ? liveMap(displayMap, positions) : createMap(doc.positions, doc.extras)
+    const items = live ? liveMap(displayMap, positions, layout) : createMap(doc.positions, doc.extras)
+    if (displayMap?.overview) return items
     return portrait ? portraitMap(items) : balanced ? balancedMap(items) : items
   }, [doc, displayMap, positions, portrait, balanced])
   const sceneList = scenes.filter((id) => nodes.some((n) => n.id === id))
@@ -257,13 +321,23 @@ export default function App() {
   // Fit the first topic closely. Stabilize the frame once both columns are occupied.
   const frameNodes = useMemo(
     () =>
-      live && nodes.filter((n) => n.kind === 'branch').length > 1 && !portrait && !balanced
+      live &&
+      !displayMap?.overview &&
+      nodes.filter((n) => n.kind === 'branch').length > 1 &&
+      !portrait &&
+      !balanced
         ? [...nodes, { x: -633, y: -236, w: 0, h: 0 }, { x: 633, y: 236, w: 0, h: 0 }]
         : nodes,
-    [nodes, portrait, balanced, live],
+    [nodes, portrait, balanced, live, displayMap],
   )
   const fit = getCamera(frameNodes, 'root', space)
   const story = !live && replay && follow && !manual
+  useArtMist(viewport, visuals.theme, visuals.motion, {
+    topic:
+      stage && !story && !manual && !instant && !displayQuote && !canvasGraph && !closeup && focus !== 'root'
+        ? focus
+        : undefined,
+  })
   const intro = (story && index === 0) || (live && nodes.length === 1)
   const targetCam = getCamera(frameNodes, focus, space, { story, intro })
   const localCam = manual || targetCam
@@ -286,7 +360,13 @@ export default function App() {
     setSelection(null)
     setMenu('')
   }, [])
-  const all = () => go('root')
+  function toggleInfinite() {
+    backToMap()
+    go('root', false)
+    setCanvasView(!infinite && live?.outline?.length > 1 ? { fit: true } : null)
+    setInfinite(!infinite)
+  }
+  const all = () => (canvasGraph ? canvasRef.current?.fit() : go('root'))
   function seek(to, play = false) {
     const a = audio.current
     if (!a) return
@@ -411,6 +491,11 @@ export default function App() {
     setMenu('')
     say('正在绘制全景图…')
     try {
+      if (canvasGraph) {
+        await saveInfinitePoster(canvasGraph, canvasRef.current)
+        say('已导出完整画布')
+        return
+      }
       const raw = live ? liveMap(displayMap, positions) : createMap(doc.positions, doc.extras)
       await savePoster(raw, live ? live.title + '-' + (live.page + 1) : doc.name, visuals)
       say('已导出当前页全景图')
@@ -419,6 +504,7 @@ export default function App() {
     }
   }
   function moveStep(delta) {
+    if (canvasGraph) return
     const now = sceneList.indexOf(group)
     if (
       live &&
@@ -435,6 +521,11 @@ export default function App() {
     if (blockClick.current && event.detail) return
     if (isAudience) {
       full()
+      return
+    }
+    if (displayMap?.overview && Number.isInteger(node.topicIndex)) {
+      studio.showTopic(node.topicIndex)
+      go(branches[node.topicIndex % 4])
       return
     }
     if (focus === node.id && !manual) {
@@ -550,33 +641,48 @@ export default function App() {
   // The audience only receives the public frame. The search, drafts and
   // unselected transcript rows never travel with the quote.
   const frame = displayQuote
-    ? { quote: displayQuote }
-    : {
-        visuals,
-        live: displayMap,
-        doc: live ? fresh : doc,
-        positions,
-        focus,
-        preview,
-        index,
-        follow,
-        playing,
-        ended,
-        manual: manual
-          ? { x: (space.x - cam.x) / cam.s, y: (space.y - cam.y) / cam.s, k: cam.s / fit.s }
-          : null,
-        instant,
-      }
+    ? { quote: displayQuote, motion: visuals.motion, theme: visuals.theme }
+    : canvasGraph
+      ? { infinite: { graph: canvasGraph, view: canvasView }, visuals }
+      : {
+          visuals,
+          live: displayMap,
+          doc: live ? fresh : doc,
+          positions,
+          focus,
+          preview,
+          index,
+          follow,
+          playing,
+          ended,
+          manual: manual
+            ? { x: (space.x - cam.x) / cam.s, y: (space.y - cam.y) / cam.s, k: cam.s / fit.s }
+            : null,
+          instant,
+        }
   latest.current = blackout ? { blackout: true } : held || frame
   useEffect(() => {
     if (isAudience || !audienceConnected || sent.current === latest.current) return
+    const old = sent.current
     sent.current = latest.current
+    // During a gesture only the centre and zoom need to cross windows.
+    if (
+      old?.infinite &&
+      old.infinite.graph === latest.current.infinite?.graph &&
+      old.visuals === latest.current.visuals
+    ) {
+      if (old.infinite.view !== latest.current.infinite.view)
+        sendAudience({ type: 'canvas-view', data: latest.current.infinite.view })
+      return
+    }
     sendAudience({ type: 'show', data: latest.current })
   }, [
     audienceConnected,
     blackout,
     hidden,
-    quote,
+    displayQuote,
+    canvasGraph,
+    canvasView,
     held,
     visuals,
     doc,
@@ -612,14 +718,21 @@ export default function App() {
         sendAudience({ type: 'show', data: latest.current })
       }
       if (type === 'gone' && !isAudience) setAudienceConnected(false)
+      if (type === 'canvas-view' && isAudience) setPublishedCanvas((old) => old && { ...old, view: data })
       if (type === 'show' && isAudience) {
         darken(!!data.blackout)
         if (data.blackout) return
         setQuote(data.quote || null)
         markReady(true)
-        if (data.quote) return
-        change(data.doc)
+        if (data.quote) {
+          if (typeof data.motion === 'boolean')
+            applyVisuals((old) => ({ ...old, theme: data.theme ?? old.theme, motion: data.motion }))
+          return
+        }
         if (data.visuals) applyVisuals(data.visuals)
+        setPublishedCanvas(data.infinite || null)
+        if (data.infinite) return
+        change(data.doc)
         setProjected(data.live)
         reposition(data.positions)
         setFocus(data.focus)
@@ -661,11 +774,12 @@ export default function App() {
     setFocus('root')
   }
   function zoomTo(factor) {
+    if (canvasGraph) return canvasRef.current?.zoom(factor)
     takeover(zoomAt(cam, space, cam.s * factor), false)
   }
   useEffect(() => {
     const el = viewport.current
-    if (!el || isAudience) return
+    if (!el || isAudience || canvasGraph) return
     function wheel(e) {
       if (e.target.closest('.player,.stage-controls,.iv-art')) return
       e.preventDefault()
@@ -681,11 +795,12 @@ export default function App() {
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
-  }, [home])
+  }, [home, !!canvasGraph])
   function down(e) {
     if (
       isAudience ||
-      quote ||
+      canvasGraph ||
+      displayQuote ||
       e.button !== 0 ||
       e.target.closest(
         'button:not(.node),.dock,.popover,.caption,.focus-indicator,.stage-controls,.mini-back',
@@ -714,6 +829,7 @@ export default function App() {
   }
   function move(e) {
     if (stage && !isAudience) showTools()
+    if (canvasGraph) return
     const rec = gestures.current
     if (!rec.start || !rec.pointers.has(e.pointerId)) return
     rec.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -799,12 +915,13 @@ export default function App() {
           setMenu('')
           return
         }
+        if (canvasGraph && !displayQuote && canvasRef.current?.back()) return
         if (stage) {
           toggleStage()
           return
         }
-        if (quote) {
-          setQuote(null)
+        if (displayQuote) {
+          backToMap()
           return
         }
         if (sidebar) {
@@ -814,9 +931,20 @@ export default function App() {
         if (focus !== 'root' || manual) all()
         return
       }
-      if (quote && e.key.toLowerCase() !== 'f') return
-      if (home || modal || yes(e) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (displayQuote && e.key.toLowerCase() !== 'f') return
+      if (home || modal || yes(e) || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
       const key = e.key.toLowerCase()
+      if (canvasGraph && key === 's') {
+        e.preventDefault()
+        canvasRef.current?.select()
+        return
+      }
+      if (stage && !canvasGraph && !displayQuote && /^[1-4]$/.test(key) && sceneList[Number(key)]) {
+        e.preventDefault()
+        go(sceneList[Number(key)])
+        showTools()
+        return
+      }
       if (key === ' ' && e.target.closest('button') && e.target.matches(':focus-visible')) return
       const action = {
         ' ': togglePlayback,
@@ -830,7 +958,11 @@ export default function App() {
         '=': () => zoomTo(1.2),
         '-': () => zoomTo(1 / 1.2),
         t: () => {
-          if (!stage) toggleSide((s) => !s)
+          if (!stage) {
+            setMenu('')
+            if (live && studio.listening) studio.showRecords()
+            else toggleSide((s) => !s)
+          }
         },
         '?': () => {
           if (!live) openModal('help')
@@ -852,15 +984,15 @@ export default function App() {
     demo: !live,
     playing,
     command: ({ command, id }) => {
-      if (quote) {
-        if (command === 'home') setQuote(null)
+      if (displayQuote) {
+        if (command === 'home') backToMap()
         return
       }
       if (command === 'home') all()
       if (command === 'next') moveStep(1)
       if (command === 'previous') moveStep(-1)
       if (command === 'play') togglePlayback()
-      if (command === 'focus' && nodes.some((n) => n.id === id)) go(id)
+      if (!canvasGraph && command === 'focus' && nodes.some((n) => n.id === id)) go(id)
     },
   })
   const selectedLine =
@@ -881,6 +1013,8 @@ export default function App() {
   function returnHome() {
     if (live && !studio.exit()) return
     studio.clearDesk()
+    setInfinite(false)
+    setCanvasView(null)
     setMenu('')
     setModal('')
     handset.stop()
@@ -896,14 +1030,17 @@ export default function App() {
     directPort.current = null
     audienceWindow.current?.close()
     audienceWindow.current = null
+    applyVisuals((current) => ({ ...current, theme: preferredTheme.current }))
     setHome(true)
   }
   function startCanvas(data) {
     resetPlayback()
+    setInfinite(false)
+    setCanvasView(null)
     setModal('')
     handset.stop()
     reposition(data?.positions || {})
-    if (data?.theme) setVisuals({ theme: data.theme })
+    if (data?.theme) applyVisuals((current) => ({ ...current, theme: data.theme }))
     setHome(false)
     if (data) {
       const { openDesk, ...session } = data
@@ -926,12 +1063,15 @@ export default function App() {
     }
     if (command === 'present') return toggleStage()
     if (command.startsWith('scene-')) {
+      if (canvasGraph) return
       const id = sceneList[Number(command.slice(6))]
       if (id) go(id)
       return
     }
     if (stage) return say('请先退出全屏演示')
 
+    if (command === 'help' && canvasGraph)
+      return say('点选要点或按 S 框选区域，Esc 返回，0 查看全图，F 全屏演示')
     if (command === 'help' && live) return say('按方向键切换话题，按 F 全屏演示，按 T 查看记录')
     if (command === 'audience') return openAudience()
     if (command === 'materials') return materials()
@@ -1013,6 +1153,8 @@ export default function App() {
               name={live?.title || doc.name}
               saved={!live && saved}
               live={live}
+              infinite={infinite}
+              toggleInfinite={toggleInfinite}
               handset={handset}
               capturing={studio.state}
               startLive={returnHome}
@@ -1032,7 +1174,51 @@ export default function App() {
           {!stage && !quote && live?.repeatSample && live.showcase && (
             <RepetitionDemo step={live.records.length} show={(n) => studio.previewRows(sampleExcerpt(n))} />
           )}
-          {!stage && (audienceConnected || quote || blackout) && (
+          {!quote && !infinite && live?.rhythmDemo && live.showcase && (
+            <ConversationDemo
+              key={live.id}
+              step={live.topicStep}
+              stage={stage}
+              guide={studio.guide}
+              advance={studio.previewTopics}
+            />
+          )}
+          {!stage && !quote && live?.topicStep != null && !live.rhythmDemo && live.showcase && (
+            <div
+              className={'topic-rehearsal' + (live.engineDemo ? ' ve-demo' : '')}
+              role="group"
+              aria-label="议题演变试演"
+            >
+              <div>
+                {(live.engineDemo ? engineSteps : rehearsalSteps).map((name, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={live.topicStep === i}
+                    onClick={() => {
+                      studio.previewTopics(live.engineDemo ? engineRehearsal(i) : topicRehearsal(i))
+                      go('root')
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              {live.engineDemo && !sidebar && !infinite && studio.guide.button}
+              <span aria-live="polite">
+                {(live.engineDemo ? live.topicStep !== 2 : !!live.topicStep)
+                  ? '“' +
+                    (live.engineDemo && live.topicStep === 8
+                      ? live.records
+                          .slice(-3)
+                          .map((r) => r.text)
+                          .join(' ')
+                      : live.records.at(-1).text) +
+                    '”'
+                  : '“今天先把夜市要筹备的八件事列出来。”'}
+              </span>
+            </div>
+          )}
+          {!stage && (audienceConnected || displayQuote || blackout) && (
             <ProjectionBar
               blackout={blackout}
               toggleBlackout={toggleBlackout}
@@ -1040,8 +1226,8 @@ export default function App() {
               stop={studio.toggle}
               connected={audienceConnected}
               held={held}
-              quote={quote}
-              back={() => setQuote(null)}
+              quote={displayQuote}
+              back={backToMap}
               freeze={() => hold(frame)}
               push={() => {
                 hold(frame)
@@ -1055,6 +1241,7 @@ export default function App() {
               className={'viewport ' + layout + (instant ? ' manipulating' : '')}
               ref={viewport}
               aria-label="无限画布"
+              onPointerDownCapture={stage && !isAudience && canvasGraph ? showTools : undefined}
               onPointerDown={down}
               onPointerMove={move}
               onPointerUp={up}
@@ -1064,13 +1251,39 @@ export default function App() {
                   full()
                   return
                 }
-                if (!e.target.closest('button, .dock, .caption')) all()
+                if (!canvasGraph && !e.target.closest('button, .dock, .caption')) all()
               }}
             >
               {isAudience && (blackout || !ready) ? (
                 <div className="audience-blackout" />
-              ) : quote ? (
-                <PublicCard key={quote.scene?.revision} quote={displayQuote} />
+              ) : displayQuote ? (
+                <PublicCard
+                  key={displayQuote.scene?.revision}
+                  quote={displayQuote}
+                  motion={visuals.motion}
+                  paused={!!modal}
+                  theme={visuals.theme}
+                />
+              ) : canvasGraph ? (
+                <div className="infinite-work">
+                  <div className="infinite-space">
+                    <InfiniteStage
+                      graph={canvasGraph}
+                      view={isAudience ? publishedCanvas.view : canvasView}
+                      motion={visuals.motion}
+                      apiRef={canvasRef}
+                      onViewChange={isAudience ? undefined : setCanvasView}
+                    />
+                  </div>
+                  {!stage && !isAudience && (
+                    <div className="infinite-dock">
+                      <div className="dock">
+                        <CanvasTools apiRef={canvasRef} view={canvasView} exit={toggleInfinite} />
+                      </div>
+                      {studio.bar}
+                    </div>
+                  )}
+                </div>
               ) : (
                 <>
                   <div
@@ -1081,6 +1294,14 @@ export default function App() {
                         22 * clamp(cam.s, 0.76, 1.46) + 'px ' + 22 * clamp(cam.s, 0.76, 1.46) + 'px',
                     }}
                   />
+                  {nativeTheme(visuals.theme) === 'ink' && (
+                    <InkStage
+                      setting={mapSetting({ detail: closeup && selected, intro, stage, focus, manual })}
+                      cue={[focus, playing ? line.node : '', shown.size, live?.page].join('/')}
+                      motion={visuals.motion}
+                      paused={!!modal}
+                    />
+                  )}
                   {closeup ? (
                     <Spotlight
                       visuals={visuals}
@@ -1100,10 +1321,22 @@ export default function App() {
                     />
                   ) : (
                     <Board
+                      surface={stage ? 'stage' : 'work'}
                       visuals={visuals}
                       nodes={nodes}
                       focus={focus}
                       camera={cam}
+                      cameraMs={
+                        displayMap?.overview && !manual && focus === 'root'
+                          ? displayMap.structure?.revisit
+                            ? topicTiming.return
+                            : displayMap.structure?.spotlight
+                              ? topicTiming.focus
+                              : displayMap.structure?.groups?.length
+                                ? topicTiming.group
+                                : topicTiming.reflow
+                          : undefined
+                      }
                       instant={instant}
                       manual={manual}
                       playing={playing}
@@ -1209,14 +1442,7 @@ export default function App() {
                             speed={() => setRate({ 1: 1.25, 1.25: 1.5, 1.5: 2, 2: 0.75, 0.75: 1 }[rate])}
                           />
                         )}
-                        {live ? (
-                          <div className="right-tools">
-                            <button className="secondary back-demo" onClick={returnHome}>
-                              <ArrowLeft size={15} />
-                              返回首页
-                            </button>
-                          </div>
-                        ) : (
+                        {!live && (
                           <div className="right-tools">
                             <div className="dock follow">
                               <button
@@ -1266,10 +1492,12 @@ export default function App() {
                       投影已锁定 · 单次上屏
                     </button>
                   )}
-                  {quote ? (
-                    <button className="stage-title" onClick={() => setQuote(null)}>
+                  {displayQuote ? (
+                    <button className="stage-title" onClick={backToMap}>
                       返回导图
                     </button>
+                  ) : canvasGraph ? (
+                    <CanvasTools apiRef={canvasRef} view={canvasView} />
                   ) : (
                     <>
                       {!live && (
@@ -1287,9 +1515,12 @@ export default function App() {
                       <button className="tool" aria-label="上一话题" onClick={() => moveStep(-1)}>
                         <ChevronLeft />
                       </button>
-                      <button className="stage-title" onClick={all}>
-                        {group === 'root' ? '全景' : labelOf(group)}
-                      </button>
+                      <StageTopics
+                        items={sceneList}
+                        active={manual ? '' : group}
+                        jump={go}
+                        labelOf={labelOf}
+                      />
                       <button className="tool" aria-label="下一话题" onClick={() => moveStep(1)}>
                         <ChevronRight />
                       </button>
@@ -1353,6 +1584,7 @@ export default function App() {
       )}
       {modal === 'interview' && !isAudience && (
         <InterviewPicker
+          visuals={visuals}
           initialNames={!hidden}
           records={live ? live.records : sampleRows}
           demo={!live}
@@ -1397,7 +1629,7 @@ export default function App() {
           publish={(slide) => {
             const next = { scene: { ...slide, revision: Date.now() } }
             setQuote(next)
-            hold({ quote: next })
+            hold({ quote: next, motion: visuals.motion, theme: slide.theme })
             toggleSide(false)
           }}
           close={closeModal}
