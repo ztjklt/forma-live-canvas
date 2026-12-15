@@ -32,6 +32,7 @@ import {
   reportMarkdown,
 } from './ai'
 import { CostPanel } from './CostPanel'
+import { group2, groupSummary, groupServices } from './modelGroup.js'
 import { downloadFile } from './sessions'
 
 const addresses = {
@@ -290,7 +291,9 @@ function ModelRoutes({ status, openKeys }) {
             <Icon size={18} />
             <div>
               <strong>{route.label}</strong>
-              {meta ? (
+              {provider === group2 ? (
+                <small>{groupServices}</small>
+              ) : meta ? (
                 <button className="provider-link" onClick={() => openKeys(provider)}>
                   {vendors[provider]} {meta.enabled ? '··' + meta.tail : '待配置'} <ChevronRight size={12} />
                 </button>
@@ -317,6 +320,7 @@ function ModelRoutes({ status, openKeys }) {
         <Check size={16} />
         <span>
           {saved && saved + '。'}
+          {pref.writer === group2 && groupSummary}
           转写与实时导图的选择用于新画布。纪要和配图在下一次使用时生效。云端调用可能计费。
         </span>
       </div>

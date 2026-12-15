@@ -65,5 +65,18 @@ export async function openSurface(folder, { replay = false } = {}) {
     if (!replay) throw Error('Only available in offline replay')
     if (ms > 0) await p.clock.fastForward(ms)
   }
-  return { event, grab, advance, close: () => browser.close(), stats: () => ({ seq, miss }) }
+  return {
+    event,
+    grab,
+    advance,
+    fieldStatus: () => p.evaluate(() => window.fieldStatus()),
+    visibleNotes: () =>
+      p.evaluate(() => ({
+        mention: document.querySelector('.field-mention')?.innerText,
+        resource: document.querySelector('.reading-drawer h3')?.innerText,
+        photo: !!document.querySelector('.reading-drawer img')?.naturalWidth,
+      })),
+    close: () => browser.close(),
+    stats: () => ({ seq, miss }),
+  }
 }

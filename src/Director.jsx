@@ -51,6 +51,8 @@ import { PublicCard, MapProof, StageCard } from './StageCard'
 import { InfiniteStage } from './InfiniteStage.jsx'
 
 import { styles } from './visuals'
+import { systemFor } from './visualSystem.js'
+import { rememberDesk } from './deskResume.js'
 import { serverAvailable } from './ai'
 import { clockLabel } from './listen'
 import symbol from '../desktop/icons/weave.svg?inline'
@@ -94,6 +96,9 @@ function Watch() {
 }
 
 export function Director({
+  bookmark,
+  infinite,
+  restoreSample,
   handset,
   inspect,
   desk,
@@ -144,7 +149,9 @@ export function Director({
       ? { cards, records, wasReview: live.needsReview, outline: live.outline, stars: desk.stars }
       : null
   }
-  const [route, setRoute] = useState(() => (live?.previewRoute ? makeRoute() : null))
+  const [route, setRoute] = useState(() =>
+    live && (bookmark?.curated ?? live.previewRoute) ? makeRoute() : null,
+  )
   const [routeEmpty, setRouteEmpty] = useState(false)
   const deck = route?.cards || normalDeck
   const refresh =
@@ -162,14 +169,21 @@ export function Director({
   }
   const [extra, setExtra] = useState(null)
   const [panel, open] = useState(() =>
-    program === 'brainstorm' && (records.length || desk.ideas.length) ? 'brainstorm' : '',
+    !bookmark && program === 'brainstorm' && (records.length || desk.ideas.length) ? 'brainstorm' : '',
   )
   const [confirmed, confirm] = useState(null)
-  const [selected, select] = useState(() => (demo ? 'r5' : undefined))
-  const [mode, choose] = useState(visuals.theme)
+  const [selected, select] = useState(() => {
+    const prior = bookmark && deck.find((card) => cueKey(card) === bookmark.preview)
+    return prior?.id ?? (demo ? 'r5' : undefined)
+  })
+  const [mode, choose] = useState(() =>
+    styles.some((style) => style.id === bookmark?.theme) || systemFor(bookmark?.theme)
+      ? bookmark.theme
+      : visuals.theme,
+  )
   const names = !desk.hideNames
   const showNames = (value) => setDesk((old) => ({ ...old, hideNames: !value }))
-  const [followText, readLive] = useState(!!recording)
+  const [followText, readLive] = useState(!!recording || !!bookmark?.recording)
   const tail = records.at(-1)
   const currentWords = useRef(null)
   const previewFrame = useRef(null)
@@ -179,7 +193,7 @@ export function Director({
     const el = currentWords.current
     if (el) el.scrollTop = el.scrollHeight
   }, [partial, tail, followText])
-  const [asText, rephrase] = useState(false)
+  const [asText, rephrase] = useState(bookmark?.asText === true)
   const [sent, mark] = useState('')
   const [inboxOpen, showInbox] = useState(false)
   const [picked, pick] = useState(null)
@@ -252,8 +266,55 @@ export function Director({
         stars: previous.includes(key) ? previous.filter((x) => x !== key) : [...previous, key],
       }
     })
-  const starKey = !extra && !entry && item && item.kind !== 'atlas' ? cueKey(item) : null
+  const preview = !extra && !entry && item ? cueKey(item) : null
+  const starKey = item?.kind === 'atlas' ? null : preview
   const current = frame.quote
+  const id = live?.saving ? live.id : undefined
+  const sample = !id && live?.showcase ? live.sampleMode : undefined
+  const scene = !blackout && current?.scene
+  const shotAt = id ? scene?.revision : undefined
+  const sampleCard = !id && scene ? cueKey(scene) : undefined
+  const curated = !!route
+  const capturing = !!recording
+  useLayoutEffect(() => {
+    if (!id && !demo && !sample) return
+    rememberDesk({
+      id,
+      demo,
+      sample,
+      shot: shotAt,
+      preview,
+      curated,
+      theme: mode,
+      asText,
+      infinite,
+      recording: capturing,
+      ...(!id && { program, hideNames: !names, sampleCard, sampleTheme: scene?.theme }),
+    })
+  }, [
+    id,
+    demo,
+    sample,
+    shotAt,
+    preview,
+    curated,
+    mode,
+    asText,
+    infinite,
+    capturing,
+    program,
+    names,
+    sampleCard,
+    scene?.theme,
+  ])
+  useLayoutEffect(() => {
+    if (bookmark?.sampleCard != null && !id) {
+      const theme = bookmark.sampleTheme
+      const card = deck.find((c) => cueKey(publishScene(c, theme, names)) === bookmark.sampleCard)
+      if (card) restoreSample(publishScene(card, theme, names))
+    }
+    return () => rememberDesk(null)
+  }, [])
   const jump = (index) => {
     if (!deck[index]) return
     setExtra(null)
@@ -270,7 +331,7 @@ export function Director({
     }
     const shot = snapshot(draft, item, live, records)
     setDesk((old) => ({ ...old, history: [...(old.history || []), shot] }))
-    publish(draft)
+    publish(draft, shot.at)
     confirm(null)
     mark(item.id)
     if (extra) {
@@ -492,6 +553,7 @@ export function Director({
                   ) : (
                     !tail && <span>{recording ? '等待语音输入…' : '收音已停止'}</span>
                   )}
+                  {bookmark?.recording && !recording && <small>页面已恢复，收音或导入已停止。</small>}
                   {warning && <small>{warning}</small>}
                 </div>
               ) : (

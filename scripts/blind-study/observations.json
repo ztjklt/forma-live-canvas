@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "type": "observations",
+  "simulation": false,
+  "study": "",
+  "scenes": [
+    {
+      "id": "S1",
+      "events": [
+        {
+          "turn": "r1",
+          "topic": null,
+          "wait": null,
+          "edges": []
+        }
+      ],
+      "timing": [
+        {
+          "turn": "r1",
+          "localNumber": null,
+          "finalMs": null,
+          "visibleMs": null,
+          "settledMs": null,
+          "timeout": null
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "events": [
+        {
+          "turn": "r1",
+          "topic": null,
+          "wait": null,
+          "edges": []
+        }
+      ],
+      "timing": [
+        {
+          "turn": "r1",
+          "localNumber": null,
+          "finalMs": null,
+          "visibleMs": null,
+          "settledMs": null,
+          "timeout": null
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "events": [
+        {
+          "turn": "r1",
+          "topic": null,
+          "wait": null,
+          "edges": []
+        }
+      ],
+      "timing": [
+        {
+          "turn": "r1",
+          "localNumber": null,
+          "finalMs": null,
+          "visibleMs": null,
+          "settledMs": null,
+          "timeout": null
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "events": [
+        {
+          "turn": "r1",
+          "topic": null,
+          "wait": null,
+          "edges": []
+        }
+      ],
+      "timing": [
+        {
+          "turn": "r1",
+          "localNumber": null,
+          "finalMs": null,
+          "visibleMs": null,
+          "settledMs": null,
+          "timeout": null
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "facts": null,
+    "traceable": null,
+    "privacy": null,
+    "wrongNumbers": null,
+    "revived": null,
+    "lostArchives": null,
+    "doubleCharges": null,
+    "rollback": null,
+    "criticalCases": null,
+    "width": null,
+    "height": null,
+    "manualFrames": null,
+    "autoFrames": null,
+    "movingFrames": null,
+    "excerpts": null,
+    "longMoves": null,
+    "overlap": null,
+    "outOfFrame": null,
+    "duplicateIds": null,
+    "lostSlice": null,
+    "bodyPx": null,
+    "titlePx": null,
+    "shadowRequests": null,
+    "audienceRequests": null,
+    "overBudget": null
+  },
+  "usage": [
+    {
+      "entry": "",
+      "provider": "DeepSeek",
+      "requests": null,
+      "failures": null,
+      "retries": null,
+      "tokens": null,
+      "images": null,
+      "unpriced": null,
+      "cost": null,
+      "currency": "CNY"
+    },
+    {
+      "entry": "",
+      "provider": "GPT",
+      "requests": null,
+      "failures": null,
+      "retries": null,
+      "tokens": null,
+      "images": null,
+      "unpriced": null,
+      "cost": null,
+      "currency": "USD"
+    },
+    {
+      "entry": "",
+      "provider": "Gemini",
+      "requests": null,
+      "failures": null,
+      "retries": null,
+      "tokens": null,
+      "images": null,
+      "unpriced": null,
+      "cost": null,
+      "currency": "USD"
+    }
+  ]
+}

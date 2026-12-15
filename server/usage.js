@@ -20,9 +20,22 @@ const blank = () => ({
 })
 const count = (n) => (Number.isFinite(n) && n >= 0 ? n : 0)
 const known = (n) => Number.isFinite(n) && n >= 0
-// Public pay-as-you-go estimates, 2026-12-12. DeepSeek is in CNY, all others in USD.
+// Standard USD per million text tokens [input, cache read, output].
+const responsesRates = new Map([
+  ['gpt-6-luna', [0.1, 0.01, 0.5]],
+  ['gpt-6-sol', [2, 0.2, 10]],
+  ['gpt-6.2-sol', [2, 0.1, 10]],
+  ['gpt-6.3-astra', [8, 0.4, 40]],
+])
+const gemini4Rates = new Map([
+  ['gemini-4-hydrogen', [1.5, 0.075, 7.5]],
+  ['gemini-4-neon', [3, 0.15, 15]],
+  ['gemini-4-carbon', [4, 0.2, 20]],
+])
+// Public pay-as-you-go estimates, 2026-12-15. DeepSeek is in CNY, all others in USD.
 // Mainland public holidays on weekdays may be cheaper. Never infer credit balances from these numbers.
 function quote(model, provider, input, output, cached, usage, seconds, at) {
+  if (provider === 'deepseek' && model === 'deepseek-search') return 0.005
   if (provider === 'deepseek' && ['deepseek-flash', 'deepseek-v4-pro'].includes(model)) {
     const beijing = new Date(at + 8 * 3600000)
     const h = beijing.getUTCHours(),
@@ -32,6 +45,17 @@ function quote(model, provider, input, output, cached, usage, seconds, at) {
     return (((input - cached) * a + cached * b + output * c) * (peak ? 2 : 1)) / 1e6
   }
   if (provider === 'openai') {
+    if (responsesRates.has(model)) {
+      // Responses API Standard text, short context. Reads and writes are disjoint.
+      if (input > 272000) return null
+      const [base, read, generated] = responsesRates.get(model)
+      const details = usage.input_tokens_details
+      const writes = count(details?.cache_write_tokens)
+      const extended = count(details?.cache_write_tokens_details?.ttl_12h_tokens)
+      if (extended > writes || writes + cached > input) return null
+      const billable = input - cached + writes * 0.25 + extended * 1.25
+      return (billable * base + cached * read + output * generated) / 1e6
+    }
     if (model === 'gpt-live-transcribe' && seconds > 0) return (seconds * 0.017) / 60
     if (model === 'gpt-4o-mini') return ((input - cached) * 0.15 + cached * 0.075 + output * 0.6) / 1e6
     if (model === 'gpt-image-2.5-flare' && !cached) {
@@ -40,6 +64,17 @@ function quote(model, provider, input, output, cached, usage, seconds, at) {
     }
   }
   if (provider === 'gemini') {
+    if (model === 'gemini-3.8-flash') {
+      // Introductory Standard price through December 2026.
+      const multiplier = at < Date.UTC(2027, 0, 1) ? 1 : 2
+      return (((input - cached) * 0.75 + cached * 0.075 + output * 3.75) * multiplier) / 1e6
+    }
+    if (gemini4Rates.has(model)) {
+      // Explicit cache-write billing starts on 2027-01-12. Avoid stale estimates.
+      if (at >= Date.UTC(2027, 0, 12)) return null
+      const [base, read, generated] = gemini4Rates.get(model)
+      return ((input - cached) * base + cached * read + output * generated) / 1e6
+    }
     if (model === 'gemini-3.5-flash-lite')
       return ((input - cached) * 0.3 + cached * 0.03 + output * 2.5) / 1e6
     if (model === 'gemini-3.1-flash-image' && !cached) {

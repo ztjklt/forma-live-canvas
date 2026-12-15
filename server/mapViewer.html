@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f5ef">
+<title>织语 · 现场画布</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#183b34;background:#f6f6ef;--line:#d9e0d8;--green:#115c4d;--unit:1}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{border:none;cursor:pointer;min-height:44px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;padding:0 13px;background:white;border-radius:12px;gap:7px}
+button:focus-visible,a:focus-visible{outline:3px solid #d1924f;outline-offset:2px}
+header,footer{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#fffefa;z-index:2}
+header{padding-top:max(env(safe-area-inset-top),12px);border-bottom:1px solid var(--line)}
+header b{white-space:nowrap;letter-spacing:.09em}
+#title{min-width:0;flex:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:500;margin:0;border-left:1px solid var(--line);padding-left:10px}
+#status{font-size:12px;color:#516a61;white-space:nowrap}
+#status[data-live=true]{color:#16775c}
+#status[data-live=true]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:100%;margin-right:5px;background:#1f9b71}
+main{position:relative;min-height:0;flex:auto;overflow:hidden}
+#pane{position:absolute;inset:0;background:radial-gradient(circle,#b9cbbeaa .8px,transparent 1px) 0 0/19px 19px;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+#pane:active{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world>svg{overflow:visible;position:absolute;inset:0;pointer-events:none}
+#world .wire{stroke:#849f91;stroke-width:2.3;fill:none}
+#world .local{stroke:#aec2b7}
+#world .rebut{stroke:#b47654}
+#world text{font-size:20px;paint-order:stroke;stroke:#f6f6ef;stroke-width:10;stroke-linejoin:round;fill:#53675f;text-anchor:middle}
+#world button{position:absolute;flex-direction:column;gap:8px;min-height:0;overflow:hidden;align-items:flex-start;text-align:left;line-height:1.32;padding:10px 22px;white-space:normal;background:#fffffc;box-shadow:0 6px 11px #314d3910;border:2px solid #c9d9d0;border-radius:22px}
+#world .core{align-items:center;text-align:center;background:#e5efe7;border-color:#abc8b6;font-weight:600}
+#world button.live{border-color:#21816e;box-shadow:0 0 0 6px #29816922}
+#world button.selected,#world button.active{background:#115c4d;color:white;border-color:#115c4d}
+#world small{color:#87613a;font-size:21px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#world .active small,#world .selected small{color:#f0d4a4}
+#world .has-note{border-left:7px solid #b5803f}
+#world .label{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+#world.distant small{display:none}
+#zoom{position:absolute;right:13px;top:14px;display:grid;border:1px solid var(--line);background:#fffefa;border-radius:14px;box-shadow:0 3px 13px #1337270a}
+#zoom button{font-size:21px;min-width:43px;background:transparent}
+#zoom button+button{border-top:1px solid var(--line);border-radius:0}
+#detail{max-height:43dvh;overflow:auto;padding:17px 20px 22px;background:#fffefa;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px #26371410;z-index:2;overflow-wrap:anywhere;overscroll-behavior:contain}
+#detail p{margin:7px 0;line-height:1.65;font-size:15px}
+#detail h2,#detail h3{margin:6px 0;line-height:1.36}
+#detail h2{font-size:20px}
+#detail h3{font-size:18px}
+#detail .tag{font-size:12px;color:#547367;letter-spacing:.04em}
+#detail .math{font-family:Georgia,"Times New Roman",serif;font-size:21px;padding:12px;background:#eef3e9;border-radius:12px}
+#world .label.typeset{display:flex;align-items:center;justify-content:center;width:100%;overflow:visible}
+.typeset math{display:block math;width:max-content;white-space:nowrap;line-height:normal;font-weight:400}
+#detail .math.typeset{font-size:clamp(16px,4.5vw,24px);overflow:auto;overscroll-behavior:contain}
+#detail .typeset math{margin:5px auto}
+#detail a{color:#166659;text-underline-offset:3px;font-size:14px;display:inline-block;margin:8px 0}
+#detail img{max-width:100%;max-height:195px;object-fit:contain;border-radius:12px;display:block;margin:10px auto 2px}
+#detail article{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#detail .near{font-size:14px;background:#e9f1eb;color:#145346;text-align:left;margin:8px 7px 0 0;padding:8px 13px}
+#close{float:right;position:sticky;top:0;font-size:24px;color:#4b6358;background:#eef2ea;min-width:44px;margin-left:10px}
+footer{border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom),12px)}
+footer button{flex:1;background:#ecf1ea;font-size:14px;font-weight:500}
+footer button:last-child,#unlock button{background:var(--green);color:white;flex:1.75}
+button:disabled{opacity:.82;cursor:default}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;padding:25px}
+#empty p{margin:0}
+#unlock{display:grid;gap:12px;justify-items:center}
+#unlock input{width:190px;max-width:100%;font-size:24px;letter-spacing:.28em;text-align:center;border:1px solid var(--line);padding:8px;border-radius:9px}
+@media(min-width:760px) and (min-height:490px){body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}header,footer{grid-column:1/-1}#detail{width:340px;max-height:none;border-radius:0;border-left:1px solid var(--line)}footer{justify-content:center}footer button,footer button:last-child{flex:0 0 180px}}
+@media(max-height:480px){header,footer{padding-block:5px}#detail{max-height:36dvh;padding-block:8px}}
+</style></head>
+<body>
+<header><b>织语</b><h1 id="title">现场画布</h1><span id="status" role="status">正在连接</span></header>
+<main>
+<div id="pane" hidden aria-label="现场关系图，可拖动或双指缩放"><div id="world"></div></div>
+<div id="zoom" hidden><button aria-label="放大">＋</button><button aria-label="缩小">−</button></div>
+<div id="empty"><p id="notice">正在获取现场画布…</p><form id="unlock" hidden><input id="pin" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="六位入场码" maxlength="6" pattern="[0-9]{6}" required><button>进入画布</button></form></div>
+</main>
+<aside id="detail" hidden><button aria-label="收起详情" id="close">×</button><div id="contents"></div></aside>
+<footer hidden><button id="overview">查看全图</button><button id="follow">跟随现场</button></footer>
+<script type="module" src="/mapViewer.js"></script>
+</body></html>

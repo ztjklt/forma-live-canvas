@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;media-src data: blob:;frame-src 'self' blob:;base-uri 'none';form-action 'none'"
+    />
+    <title>织语 · 观众探索研究</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        color: #193a34;
+        background: #f6f5ef;
+        --green: #155d4d;
+        --border: #d5dfd7;
+      }
+      body {
+        margin: 0;
+      }
+      header,
+      main {
+        width: min(960px, 92vw);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        height: 72px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        letter-spacing: 0.07em;
+      }
+      header span {
+        color: #65776b;
+      }
+      main {
+        padding: clamp(22px, 5vh, 56px) 0;
+      }
+      main.watching {
+        padding: 10px 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        letter-spacing: 0.03em;
+        margin: 0 0 0.5em;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 19px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      p,
+      small {
+        line-height: 1.8;
+        margin: 0 0 14px;
+        display: block;
+        color: #596b61;
+        max-width: 46em;
+      }
+      small {
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: #6b766e;
+      }
+      section {
+        margin: 18px 0;
+        padding: clamp(16px, 2.4vw, 28px);
+        border: 1px solid var(--border);
+        background: #fffef9;
+        border-radius: 20px;
+      }
+      section:first-of-type {
+        border-left: 4px solid var(--green);
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+      }
+      button {
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 550;
+        background: #edf3ec;
+        color: var(--green);
+        padding: 12px 18px;
+        margin: 5px 9px 5px 0;
+      }
+      button:hover {
+        border-color: #176450;
+      }
+      button.primary {
+        background: var(--green);
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        max-width: 690px;
+        padding: 10px;
+        color: inherit;
+        background: white;
+        margin: 6px 0 14px;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      input[type='checkbox'] {
+        display: inline;
+        width: auto;
+        margin-right: 12px;
+        accent-color: var(--green);
+      }
+      input[type='file'] {
+        font-size: 15px;
+      }
+      label {
+        display: block;
+        line-height: 1.6;
+        margin: 14px 0;
+      }
+      label span {
+        display: block;
+        font-size: 14px;
+        color: #496256;
+      }
+      iframe {
+        width: 100%;
+        height: clamp(320px, calc(100dvh - 210px), 720px);
+        border-radius: 14px;
+        background: #fffef9;
+        border: 1px solid var(--border);
+      }
+      output {
+        display: block;
+        color: #984126;
+        line-height: 1.7;
+        max-width: 92vw;
+        overflow-wrap: anywhere;
+      }
+      time {
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+        color: var(--green);
+      }
+      .watching p {
+        line-height: 1.5;
+        font-size: 14px;
+        margin: 3px 0 6px;
+      }
+      @media (max-width: 580px) {
+        header {
+          height: 53px;
+          font-size: 12px;
+        }
+        main {
+          padding-top: 22px;
+        }
+        button {
+          font-size: 14px;
+        }
+        iframe {
+          height: calc(100dvh - 181px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>织语　·　观众探索研究</b><span id="tag">本机离线</span></header>
+    <main></main>
+    <!-- runtime -->
+  </body>
+</html>

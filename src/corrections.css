@@ -165,6 +165,28 @@
 .studio .record-scroll > .review-notice {
   margin: 0 0 8px;
 }
+.studio .outline-recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.studio .outline-recovery button {
+  border: 1px solid #dae3f2;
+  border-radius: 7px;
+  color: #37558a;
+  min-height: 30px;
+  padding: 4px 8px;
+  font: inherit;
+}
+.studio .outline-recovery button[aria-pressed='true'] {
+  color: white;
+  background: #38578d;
+}
+.studio .outline-recovery button:disabled {
+  opacity: .55;
+}
 .studio .review-tools ~ .record-item:disabled {
   cursor: wait;
 }

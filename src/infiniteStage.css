@@ -74,3 +74,20 @@
     display: none;
   }
 }
+
+.infinite-tools button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.infinite-tools .field-export-error {
+  font-size: 12px;
+  color: #9a4137;
+}
+@container board (max-width: 650px) {
+  .infinite-tools button[aria-label='导出切片'] span {
+    display: none;
+  }
+  .stage-controls .infinite-tools button[aria-label] svg {
+    display: block;
+  }
+}

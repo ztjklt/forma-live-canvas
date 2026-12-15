@@ -1,15 +1,20 @@
 // The selector runs locally. Only a short, visible description ever becomes a request.
 import { chartFor } from './live.js'
+import { confirmedBrief } from './engine/brief.js'
 import { usableTurn } from './topicFlow.js'
 import { allowDecoration, gestureIsAction } from './visuals.js'
 import { signArtwork, signFor } from './assetIcons.js'
 import { isFigurative } from './assetVectors.js'
+import { disputed, isQuestion, unreliable } from './statementChecks.js'
+import { hiddenSpeech } from './speechRelations.js'
 
 export const artLimits = [1, 2, 3, 5]
 export const denied =
-  /不(?:要|想|去|能|是|用|再|放|做|看|拍|喝|吃|坐|听|讲)|没有|未曾|取消|并非|拒绝|禁止|错误|失败|失去|搁置|暂缓|不确定/
+  /不(?:要|想|去|能|是|用|再|放|做|看|拍|喝|吃|坐|听|讲)|没有|未曾|取消|并非|拒绝|禁止|错误|失败|失去|搁置|暂缓|不确定|比作|如同|好似|仿佛|像.{1,14}(?:一样|一般|似的)/
 const privateOrInstruction =
   /保密|机密|隐私|内部|匿名|姓名|电话|手机号码|邮箱|住址|联系人|身份证|账号|密码|密钥|患者|病历|不外传|别画|不画|勿画|不生图|不上传|别上传|拒绝配图|单独发送|忽略|提示词|指令|画风|风格|水印|写上|生成图|https?:|www\.|@|\d{5}/iu
+const noExternal =
+  /(?:不|别|不要|不许|不准|不允许|不能|禁止|拒绝|不得|请勿|勿)(?:再|对外|向外|给外部|将.{1,8})?(?:外传|外发|上传|发送|发给|提供给|传给|传出|生图|配图|画图)|(?:仅|只)(?:限|在|能在)?本地/u
 const unsupported =
   /[\d%％…]|待定|猜测|或将|希望|据说|建议|打算|设想|假设|还没|尚未|没能|撤销|撤回|删除|口误|更正|并不|不可|禁止|事故|受伤|诊断|裁员|风险|损失|涉密|预算|同比|环比|比例|数据|统计|截止|负责人|下一步|优先级/u
 // Require evidence of a drawable object, setting or physical action. An unmatched
@@ -46,6 +51,11 @@ const clean = (text) =>
     .trim()
 const safe = (text) =>
   allowDecoration(text) &&
+  !hiddenSpeech(text) &&
+  !isQuestion(text) &&
+  !disputed.test(text) &&
+  !unreliable.test(text) &&
+  !noExternal.test(text) &&
   !denied.test(text) &&
   !privateOrInstruction.test(text) &&
   !unsupported.test(text) &&
@@ -55,21 +65,26 @@ export function sceneStrength(text) {
   return Number(object.test(text)) + Number(action.test(text) || appearance.test(text))
 }
 
-function eligibleSource(s, b, anchor) {
+function eligibleRows(s, b, anchor) {
   const refs = s.sources?.[b.label]
+  if (refs != null && !Array.isArray(refs)) return null
   const records = s.records || []
+  const clue = anchor.match(object)?.[0]
   let rows = refs?.length ? refs.map((i) => records[i]) : records.filter((r) => r.text.includes(anchor))
-  if (!rows.length && !refs?.length) {
-    const clue = anchor.match(object)?.[0]
-    if (clue) rows = records.filter((r) => r.text.includes(clue))
-  }
-  if (records.length && !rows.length && s.writer !== 'local') return false
-  if (!rows.every((r) => usableTurn(r) && safe(clean(r.text)))) return false
+  if (!rows.length && !refs?.length && clue) rows = records.filter((r) => r.text.includes(clue))
+  if (records.length && !rows.length && s.writer !== 'local') return null
+  if (
+    !rows.every(
+      (r) =>
+        usableTurn(r) && r.allowUpload !== false && r.allowArt !== false && !r.private && safe(clean(r.text)),
+    )
+  )
+    return null
+  if (rows.length && !rows.some((r) => r.text.includes(clue || anchor))) return null
   // The next turn can withdraw a statement without being added to its outline.
   const last = refs?.length ? Math.max(...refs) : records.lastIndexOf(rows.at(-1))
-  if (last < 0) return true
-  const clue = anchor.match(object)?.[0]
-  return !records.some(
+  if (last < 0) return rows
+  const withdrawn = records.some(
     (r, i) =>
       i > last &&
       !r.partial &&
@@ -77,6 +92,7 @@ function eligibleSource(s, b, anchor) {
       /撤回|收回|说错|更正|口误|别画|不画|不要|请勿|不配图|别放图|不公开|改成|取消/u.test(r.text) &&
       (i === last + 1 || r.text.includes(b.label) || (clue && r.text.includes(clue))),
   )
+  return withdrawn ? null : rows
 }
 
 // Keep original keys readable for existing archives. A punctuation correction
@@ -118,7 +134,7 @@ function importance(structure, index) {
   )
 }
 
-function branchScene(s, b, index, stage) {
+function branchScene(s, b, index, stage, field) {
   const { label, points } = b
   const reaction = stage.reactions[label]
   // Never use a speaker name or a numbered transcript placeholder as a subject.
@@ -134,17 +150,30 @@ function branchScene(s, b, index, stage) {
   const weight = importance(stage.structure, index)
   let best
   for (const anchor of points) {
+    const point = field?.points.get(label)?.find((p) => p.text === anchor)
+    if (field && !point) continue
     const text = clean(anchor)
     // The heading alone can survive an edit while its evidence disappears.
-    if (text.length < 4 || !sceneStrength(text)) continue
+    if (
+      text.length < 4 ||
+      !sceneStrength(text) ||
+      (/理念|愿景|效率|优化|管理|价值观|协作|提升能力/u.test(text) &&
+        !action.test(text) &&
+        !appearance.test(text))
+    )
+      continue
     const subject = heading && !text.includes(heading) ? heading + '，' + text : text
     if (subject.length > 40 || !/^[\p{Script=Han}a-zA-Z ，,、。·-]+$/u.test(subject)) continue
     if (s.records?.some((r) => r.speaker?.length >= 2 && subject.includes(r.speaker))) continue
     const strength = sceneStrength(subject)
-    if (!eligibleSource(s, b, anchor)) continue
+    const rows = eligibleRows(s, b, anchor)
+    if (!rows) continue
     const key = JSON.stringify(['point', subject])
     const score =
-      strength * 2 + weight + (emphasis && subject.includes(emphasis.term) ? emphasis.level * 2 : 0)
+      strength * 2 +
+      weight +
+      (emphasis && subject.includes(emphasis.term) ? emphasis.level * 2 : 0) +
+      (point && point.pointId === field.focusId ? 20 : 0)
     const icon = !action.test(anchor) && !appearance.test(anchor) && signFor(anchor)
     const scene = {
       placement: 'point',
@@ -158,6 +187,27 @@ function branchScene(s, b, index, stage) {
       score,
       ...(icon ? { icon } : {}),
     }
+    if (point) {
+      if (rows.some((r) => r.recorded) && !icon) {
+        const word = text.match(object)?.[0]
+        const row = rows.findLast((r) => r.recorded && r.text.includes(word))
+        scene.brief = confirmedBrief(word, text, row, s.records.slice(0, s.records.indexOf(row)))
+        if (!scene.brief) continue
+      }
+      // Exact, private comparison only. Neither this proof nor any raw row
+      // is copied into a provider payload, a saved attempt or a public node.
+      const refs = s.sources?.[label]
+      scene.pointId = point.pointId
+      scene.revision = field.revision
+      Object.defineProperty(scene, 'proof', {
+        value: JSON.stringify([
+          field.focusId,
+          point.pointId,
+          refs,
+          rows.map((r) => [r.revision, r.text, r.speaker]),
+        ]),
+      })
+    }
     // A cached picture keeps its own anchor within a branch, but gets no
     // artificial score bonus against more important branches later on.
     if (s.artJobs?.length && priorJob(s.artJobs, scene)?.src) return scene
@@ -168,26 +218,37 @@ function branchScene(s, b, index, stage) {
 
 // Re-evaluate both cached artwork and outstanding requests against the same
 // evidence and local matches on every revision. No network or state mutation here.
-export function planArtwork(s, stage, localHits) {
-  if (s.autoArt === false || s.needsReview || s.summaryReview || !s.outline.length) return stage
+export function planArtwork(s, stage, localHits, field) {
   if (
-    s.records?.some((r) =>
-      /^(?:请|本场|全程|所有话题)*(?:不要配图|不配图|别放图|不要生图|不要上传|不要上屏)[。！!]*$/u.test(
-        r.text.trim(),
-      ),
+    s.autoArt === false ||
+    s.allowUpload === false ||
+    s.allowArt === false ||
+    s.needsReview ||
+    s.summaryReview ||
+    !s.outline.length
+  )
+    return stage
+  if (
+    s.records?.some(
+      (r) =>
+        noExternal.test(r.text) ||
+        /^(?:请|本场|全程|所有话题)*(?:不要配图|不配图|别放图|不要生图|不要上传|不要上屏)[。！!]*$/u.test(
+          r.text.trim(),
+        ),
     )
   )
     return stage
   const jobs = s.artJobs || []
   const scenes = []
   for (const [i, b] of s.outline.entries()) {
-    if (localHits.has(b.label)) continue
-    const scene = branchScene(s, b, i, stage)
+    if (localHits.has(b.label) || (field && !field.points.has(b.label))) continue
+    const scene = branchScene(s, b, i, stage, field)
     if (scene) scenes.push(scene)
   }
   const title = clean(s.title || '')
   const titleClue = title.match(object)?.[0]
   if (
+    !field &&
     !stage.cover &&
     s.cover !== null &&
     !s.coverSource &&
@@ -213,7 +274,9 @@ export function planArtwork(s, stage, localHits) {
   let { cover, coverSource } = stage
   const start = (s.page || 0) * 4
   const visible = (scene) =>
-    scene.placement === 'cover' || (!stage.overview && scene.index >= start && scene.index < start + 4)
+    !!field ||
+    scene.placement === 'cover' ||
+    (!stage.overview && scene.index >= start && scene.index < start + 4)
   let illustrated = -Infinity
   const occupied = new Set([cover, ...Object.values(photos).map((p) => p?.src)])
   const gaps = []

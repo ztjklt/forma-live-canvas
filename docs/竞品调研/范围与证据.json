@@ -1,0 +1,934 @@
+{
+  "date": "2026-12-15",
+  "products": [
+    {
+      "name": "Tellavibe",
+      "cat": "直接对手",
+      "evidence": "自拟文字",
+      "kind": "现场成图",
+      "structure": "Brain 持续扩图，Infographic 把数字做成对照海报。可随话切换风格。",
+      "control": "实见撤销和重绘。Director 可调风格，逐句审后再发待核。",
+      "view": "可投副屏，手机扫码跟看新画面。能否留在旧分支待测。",
+      "after": "可选带声音回放、海报 PDF 和 SRT。默认作品保存在设备端，语音转写走外部服务。",
+      "fee": "Live Sketch 每天 5 分钟免费，之后 15 点/分钟。月付 $9 含 1,200 点，$24 含 3,600 点。",
+      "probe": "让后排只读最后一帧，判断试展是否取消。测试手机能否在换题时留在旧节点。",
+      "tags": [
+        "实操",
+        "投影",
+        "观众",
+        "中文文字",
+        "更正"
+      ],
+      "refs": [
+        {
+          "label": "现场与扫码",
+          "url": "https://tellavibe.com/modes/graphic-recording"
+        },
+        {
+          "label": "长图",
+          "url": "https://tellavibe.com/themes/brain"
+        },
+        {
+          "label": "价格",
+          "url": "https://tellavibe.com/plans"
+        },
+        {
+          "label": "导演模式",
+          "url": "https://tellavibe.com/director-mode"
+        },
+        {
+          "label": "数据",
+          "url": "https://tellavibe.com/privacy"
+        }
+      ],
+      "id": 1
+    },
+    {
+      "name": "Weave",
+      "cat": "直接对手",
+      "evidence": "交互样例",
+      "kind": "现场成图",
+      "structure": "按发言人连卡，分歧、决定与待办可并存。草案可用虚线表示。",
+      "control": "样例有改名和导出入口。官方称改名回写关联卡、回放和导出。",
+      "view": "免登录只读链接，隐私页明确地图、回放与逐字稿一起共享。可撤销。",
+      "after": "回放演变，导出 Markdown、PNG、SVG。厂商称不留音频，保留定稿和画板。",
+      "fee": "每月免费 15 分钟。Pro £4.99 含 100 分钟，Meetings £12.99 含 1,200 分钟。",
+      "probe": "用一段明确不公开的发言测试地图和逐字稿各自的分享范围。",
+      "tags": [
+        "实操",
+        "观众",
+        "归因",
+        "更正"
+      ],
+      "refs": [
+        {
+          "label": "会议",
+          "url": "https://sayweave.com/meeting-notes"
+        },
+        {
+          "label": "草稿",
+          "url": "https://sayweave.com/"
+        },
+        {
+          "label": "样例",
+          "url": "https://sayweave.com/demo"
+        },
+        {
+          "label": "价格",
+          "url": "https://sayweave.com/pricing"
+        },
+        {
+          "label": "分享边界",
+          "url": "https://sayweave.com/privacy"
+        }
+      ],
+      "id": 2
+    },
+    {
+      "name": "讯飞听见",
+      "cat": "直接对手",
+      "evidence": "官方操作说明",
+      "kind": "现场成图",
+      "structure": "PC 实时录音时生成当前思维框架，停录后按整场刷新。导入文件走转写后成图。",
+      "control": "转写旁可放大看图。人工锁住某一版、改一处的传播规则待核。",
+      "view": "可看大图。另有讯飞同传字幕服务，不能把字幕扫码当作导图分发。",
+      "after": "可复制、下载。需验证会后重排是否保留现场讨论路径。",
+      "fee": "官网将客户端实时录音转文字列为免费。导图额度、时长及商用投影计费待核。",
+      "probe": "录到一半暂停投影，改口再回到旧议题。测实时与结束版的差异。",
+      "tags": [
+        "中文"
+      ],
+      "refs": [
+        {
+          "label": "生成时点",
+          "url": "https://www.iflyrec.com/zhuanxie/67f7a178.html"
+        },
+        {
+          "label": "客户端",
+          "url": "https://www.iflyrec.com/html/iflyrecAssistant.html"
+        },
+        {
+          "label": "字幕产品",
+          "url": "https://www.iflyrec.com/helpCenter_features_meeting/helpCenter_features_meeting.html"
+        }
+      ],
+      "id": 3
+    },
+    {
+      "name": "Klobbi Oracle",
+      "cat": "直接对手",
+      "evidence": "官方方案",
+      "kind": "现场成图",
+      "structure": "音控台输入，转写驱动 AI 画布，和多语字幕、投票、问答同场运行。",
+      "control": "主持人管理现场，可审核提问。逐条审核画布内容的能力待查。",
+      "view": "画布上会场大屏。手机可扫码看字幕、翻译及互动，独立历史地图待核。",
+      "after": "会后向观众发画布、摘要、投票和问题，另给主办方数据。",
+      "fee": "按活动询价，项目经理与场馆音视频团队配合。所需语种需逐场确认。",
+      "probe": "比较接入、彩排、回顾送达的总工时。把问题审核和图上事实审核分测。",
+      "tags": [
+        "投影",
+        "观众",
+        "审核"
+      ],
+      "refs": [
+        {
+          "label": "画布",
+          "url": "https://www.klobbi.com/oracle/ai-graphic-recording/"
+        },
+        {
+          "label": "交付与报价",
+          "url": "https://www.klobbi.com/oracle/"
+        }
+      ],
+      "id": 4
+    },
+    {
+      "name": "Just Say It",
+      "cat": "直接对手",
+      "evidence": "官方与商店",
+      "kind": "现场成页",
+      "structure": "房间对话即时形成页面、图表和主题。每个话题附数字、决策、负责人。",
+      "control": "可让 AI 联席主持参与。播出前逐条审批待核。",
+      "view": "商店说明可滑动浏览主题，再跳回直播。是否改变他人视角待测。",
+      "after": "页面回放、文字记录和会后交接。",
+      "fee": "免费 30 分钟/月。Pro 每月 $20 或年付 $220，每月 180 分钟，单房上限 10 人。",
+      "probe": "让一名观众自行看旧主题，在主持人纠正时检查旧页有无失效标记。",
+      "tags": [
+        "观众",
+        "回看"
+      ],
+      "refs": [
+        {
+          "label": "产品",
+          "url": "https://justsayit.ai/"
+        },
+        {
+          "label": "回到现场",
+          "url": "https://play.google.com/store/apps/details?id=ai.justsayit.app"
+        },
+        {
+          "label": "定价",
+          "url": "https://justsayit.ai/pricing"
+        }
+      ],
+      "id": 5
+    },
+    {
+      "name": "Tack",
+      "cat": "直接对手",
+      "evidence": "早期产品",
+      "kind": "现场成图",
+      "structure": "会中生成议题、决策和未决事项的分支，检测跑题。",
+      "control": "原句、说话人和置信信息可见，可编辑或驳回决定。公开图和草稿是否隔离待查。",
+      "view": "官网展示共享结果图。同步给场外手机的方式待核。",
+      "after": "保存文字、发言人、支持决定的摘录及时间线，输出负责人。",
+      "fee": "邀请制早期体验，分批开放，正式价格待核。",
+      "probe": "让主持人保留一个重要岔题、稍后点回，检查会否打断原主线。",
+      "tags": [
+        "归因",
+        "更正",
+        "审核"
+      ],
+      "refs": [
+        {
+          "label": "引用与准入",
+          "url": "https://tack.im/"
+        },
+        {
+          "label": "地图",
+          "url": "https://tack.im/visual"
+        },
+        {
+          "label": "数据",
+          "url": "https://tack.im/privacy"
+        }
+      ],
+      "id": 6
+    },
+    {
+      "name": "Troopa",
+      "cat": "直接对手",
+      "evidence": "官方流程",
+      "kind": "现场成图",
+      "structure": "在 Teams、Zoom 或 Meet 通话中，经口令或接受建议启动导图、SWOT、甘特图等。",
+      "control": "先私看建议，能手改或口述移动、改名、添加，再展示窗口。",
+      "view": "分享窗口后全场看板。私下修改是否会立即同步给观众待测。",
+      "after": "支持下载画布。可把模板变成工作坊成果。",
+      "fee": "试用 14 天，之后 $15/席/月。",
+      "probe": "已共享时再改敏感条目，录下参会端，检查是否有单独的待播版本。",
+      "tags": [
+        "审核",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "流程与定价",
+          "url": "https://troopa.ai/canvases"
+        }
+      ],
+      "id": 7
+    },
+    {
+      "name": "Claro",
+      "cat": "直接对手",
+      "evidence": "官方方案",
+      "kind": "现场成图",
+      "structure": "边说边画架构、数据流、流程和责任等多视图，可标明尚未解决的争议。",
+      "control": "官方称口头更正能修图，矛盾标红至解决。同一句可落到多张图。",
+      "view": "主界面并置记录、图和摘要，独立手机视角待核。",
+      "after": "面向顾问交付设计全图，可读 Teams 记录。",
+      "fee": "新账号 10 点。Starter €9.99/月含 150 点，厂商折算约 1.5 小时会议。",
+      "probe": "分清“甲同意、乙反对”和“甲改口”两类输入，测跨图撤回是否一致。",
+      "tags": [
+        "更正"
+      ],
+      "refs": [
+        {
+          "label": "更正与价格",
+          "url": "https://clarodiagrams.com/"
+        }
+      ],
+      "id": 8
+    },
+    {
+      "name": "Recogra",
+      "cat": "场景变体",
+      "evidence": "官方操作说明",
+      "kind": "现场卡片",
+      "structure": "实时转写、议题卡和下一个问题。总结图按议程及小组另行生成。",
+      "control": "主持人切换各组进度，结束后展示汇总图。",
+      "view": "各组手机录音，参与者扫码查看，可各选翻译语言。",
+      "after": "小组与全体可分别出图，适合共识工作坊。",
+      "fee": "税前 3 日元/点。转写每 36 秒 1 点，详情或要点每条 2 点，每张图 30 点。预存至少 1 万日元。",
+      "probe": "六组同开时算总轨道分钟和出图数，不能只按会议时长。",
+      "tags": [
+        "观众",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "多组交付",
+          "url": "https://recogra.app/"
+        },
+        {
+          "label": "积分规则",
+          "url": "https://recogra.app/docs/credits"
+        }
+      ],
+      "id": 9
+    },
+    {
+      "name": "CFAI",
+      "cat": "场景变体",
+      "evidence": "官方方案",
+      "kind": "现场成图",
+      "structure": "Windows 上由语音形成主题簇与概念关系，重点是说话人跟住讨论。",
+      "control": "可在设备本地处理，云端能力可选。公开版隔离待核。",
+      "view": "主讲人自看和多人通话可用。远端参与者独立浏览未证实。",
+      "after": "会后可导出逐字稿与总结。",
+      "fee": "功能页列 Pro €3.99/月含 250 云点。旧索引价不同，采购前核结算。",
+      "probe": "关闭网络后检查转写、语义图和摘要各自还能做什么。",
+      "tags": [
+        "本地"
+      ],
+      "refs": [
+        {
+          "label": "地图与现价",
+          "url": "https://cfai.io/tools/ai-cognitive-map/"
+        }
+      ],
+      "id": 10
+    },
+    {
+      "name": "MeetSketch",
+      "cat": "场景变体",
+      "evidence": "商店说明",
+      "kind": "分段出图",
+      "structure": "日本商店介绍称会中检测讨论节点，分批出图，并提供数字查证和矛盾提醒。",
+      "control": "需要验证提醒和图是否一起发给客户。",
+      "view": "可把生成的图发团队，现场持续跟随待核。",
+      "after": "图、摘要和纪要可分享。开发者称声音经服务器处理后丢弃。",
+      "fee": "日本商店列免费下载，说明标注测试期需邀请。正式价格待核。",
+      "probe": "把同一议题讲三次，检查后出的图有无标注先前错误。",
+      "tags": [
+        "分段"
+      ],
+      "refs": [
+        {
+          "label": "商店与限制",
+          "url": "https://apps.apple.com/jp/app/meetsketch/id6770020976"
+        }
+      ],
+      "id": 11
+    },
+    {
+      "name": "ZeroPrep",
+      "cat": "场景变体",
+      "evidence": "开源仓库",
+      "kind": "现场成页",
+      "structure": "持续听麦克风，实时编排数字、引文和图，可预置图片及描述，自动选用。",
+      "control": "讲者选音源、准备图片和停止收音。播前审图待核。",
+      "view": "全屏画布，独立观众控制待核。",
+      "after": "导出 PDF 或 PowerPoint。需另配模型服务。",
+      "fee": "MIT 代码，部署及语音、生成费用另计。原型不等同商用承诺。",
+      "probe": "主持人临时跳到新例子再回访，观察配图误触发和镜头稳定性。",
+      "tags": [
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "项目说明",
+          "url": "https://github.com/ramsrigouthamg/zeroprep"
+        }
+      ],
+      "id": 12
+    },
+    {
+      "name": "MeetMap",
+      "cat": "研究原型",
+      "evidence": "论文实验",
+      "kind": "现场成图",
+      "structure": "两种方式分别由用户排布 AI 摘要节点，或由 AI 排好再让用户修。",
+      "control": "交互设计对照了组织权的分配。",
+      "view": "研究对象为 10 对参与者，共 20 人，在线协作结果不能外推到礼堂后排。",
+      "after": "研究报告讨论共同理解、认知负担和参与感。",
+      "fee": "研究原型，无销售报价。",
+      "probe": "让主持人只纠正争点，比较逐条确认和高风险才确认的工作量。",
+      "tags": [
+        "审核"
+      ],
+      "refs": [
+        {
+          "label": "摘要",
+          "url": "https://arxiv.org/abs/2502.01564"
+        },
+        {
+          "label": "实验方法",
+          "url": "https://arxiv.org/pdf/2502.01564"
+        }
+      ],
+      "id": 13
+    },
+    {
+      "name": "腾讯会议",
+      "cat": "会议替代",
+      "evidence": "官方操作说明",
+      "kind": "实时笔记",
+      "structure": "元宝笔记会中追踪观点和待办，按成员看观点。图文纪要另计。",
+      "control": "极速模式支持手动立即总结/刷新，标准模式更新间隔较长。",
+      "view": "会中侧边栏仅自己可见，可另看笔记弹幕。",
+      "after": "会后延续笔记。图文总结和逐字稿各有额度。",
+      "fee": "免费档每月标准笔记 100 分钟、标准逐字稿 300 分钟、智能纪要合计 2 次，互不通用。",
+      "probe": "让迟到者只用侧栏追上前一轮，再与可回看的现场图比较。",
+      "tags": [
+        "中文",
+        "归因"
+      ],
+      "refs": [
+        {
+          "label": "侧栏",
+          "url": "https://meeting.tencent.com/support/topic/2221/"
+        },
+        {
+          "label": "分项额度",
+          "url": "https://meeting.tencent.com/support/topic/2242/"
+        },
+        {
+          "label": "图文纪要",
+          "url": "https://meeting.tencent.com/ai-tab/ai-assistant/index.html"
+        }
+      ],
+      "id": 14
+    },
+    {
+      "name": "飞书智能纪要",
+      "cat": "会议替代",
+      "evidence": "官方操作说明",
+      "kind": "会中图表",
+      "structure": "视频旁的 AI 视图实时提炼，可给出饼图、表格等。",
+      "control": "组织内权限和会议文档是交付入口，主持人审后上大屏待核。",
+      "view": "参会者会中看实时总结，分享整张持续生长的图待核。",
+      "after": "妙记结合回放、逐字稿、章节、待办，可在文档继续协作。",
+      "fee": "妙记录音生成纪要每分钟 0.5 点，不足整分钟上取整。会议和组织版本须分开查。",
+      "probe": "比较已在飞书的团队会后追任务是否还需要额外应用。",
+      "tags": [
+        "中文",
+        "观众"
+      ],
+      "refs": [
+        {
+          "label": "实时图表",
+          "url": "https://www.feishu.cn/content/article/7594772423082396858"
+        },
+        {
+          "label": "录音计量",
+          "url": "https://www.feishu.cn/hc/zh-CN/articles/808156011479-%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81%E7%94%A8%E9%87%8F%E9%A2%9D%E5%BA%A6%E8%AF%B4%E6%98%8E"
+        },
+        {
+          "label": "会议使用",
+          "url": "https://www.feishu.cn/hc/zh-CN/articles/244959839578-%E5%9C%A8%E8%A7%86%E9%A2%91%E4%BC%9A%E8%AE%AE%E4%B8%AD%E4%BD%BF%E7%94%A8%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81"
+        }
+      ],
+      "id": 15
+    },
+    {
+      "name": "钉钉闪记与听记",
+      "cat": "会议替代",
+      "evidence": "官方说明",
+      "kind": "实时转写",
+      "structure": "闪记转写并标注发言人。听记工具可生成导图并插入纪要，出图时点待核。",
+      "control": "听记连接区分个人和组织归属，组织授权独立。",
+      "view": "多端记录同步。没有据此认定会场直播地图。",
+      "after": "图文纪要、文档导出和工具连接。",
+      "fee": "本轮未核实组织版本及制图费用。",
+      "probe": "将落到个人账号的录音改成组织交付，验证实际可用的权限和移交步骤。",
+      "tags": [
+        "中文",
+        "归因"
+      ],
+      "refs": [
+        {
+          "label": "闪记",
+          "url": "https://www.dingtalk.com/qidian/page-ZcID2hkk.html"
+        },
+        {
+          "label": "听记与导图",
+          "url": "https://n.dingtalk.com/dingding/fm-guide-page/minutes-connect-guide.html"
+        }
+      ],
+      "id": 16
+    },
+    {
+      "name": "得到大脑录音台",
+      "cat": "会议替代",
+      "evidence": "官方操作说明",
+      "kind": "实时笔记",
+      "structure": "边说边生成初步纪要，手动标记可抓前后文。停录后另做完整转写和总结。",
+      "control": "用户点一次记重点，可另设分享权限。",
+      "view": "结束后通过 NFC 或二维码带走要点。与会中扫码看图分开看。",
+      "after": "适合现场交接，需区分结束页即时稿和之后的正式笔记。",
+      "fee": "录音台帮助页列免费用户 600 分钟/月。硬件另购。大脑会员正价 ¥399/年，非套装价。",
+      "probe": "观众散场时只给十秒，测能否拿走一份清楚标明版本的记录。",
+      "tags": [
+        "中文"
+      ],
+      "refs": [
+        {
+          "label": "会中与正式稿",
+          "url": "https://doc.biji.com/docs/IbMswjROViMntjkLMqice4cSnse"
+        },
+        {
+          "label": "硬件与扫码",
+          "url": "https://doc.biji.com/docs/RpRIwmLpLiM3ngkR7SRcffALnX1"
+        },
+        {
+          "label": "会费",
+          "url": "https://doc.biji.com/docs/AyPewORJhirCEzkuiBWcvCBfn0c"
+        }
+      ],
+      "id": 17
+    },
+    {
+      "name": "Otter",
+      "cat": "会议替代",
+      "evidence": "官方操作说明",
+      "kind": "实时转写",
+      "structure": "实时分人转写，结合录音、高亮和评论梳理记录。",
+      "control": "可核对声音和说话人。帮助页提示重新标人后不可据此重生成 Summary。",
+      "view": "协作会话页，公开观众地图待核。",
+      "after": "回放录音与逐字稿，适合查证引言。",
+      "fee": "Basic 300 分钟/月。Pro 标准月付 $16.99/用户，列 1,200 分钟应用内录制，不套用活动折扣。",
+      "probe": "更正一个说话人，看引言、摘要、结果页和已分享副本分别怎么变。",
+      "tags": [
+        "归因",
+        "更正"
+      ],
+      "refs": [
+        {
+          "label": "价格",
+          "url": "https://otter.ai/pricing"
+        },
+        {
+          "label": "会话与改名",
+          "url": "https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview"
+        }
+      ],
+      "id": 18
+    },
+    {
+      "name": "Meetily",
+      "cat": "会议替代",
+      "evidence": "仓库与价格页",
+      "kind": "本机听写",
+      "structure": "本机语音转写与本地处理，可在不派会议机器人的情况下使用。",
+      "control": "社区版和 Pro 权益应分查，尤其是分人能力。",
+      "view": "偏向记录者桌面。本次未核实独立观众端。",
+      "after": "本地生成会议记录，适合作为敏感访谈的替代起点。",
+      "fee": "社区版免费，Pro 年付 $120/用户，折 $10/月。",
+      "probe": "断网后看中文专名、多人区分和会后搜索。不要把本地运行当作中文准确率。",
+      "tags": [
+        "本地"
+      ],
+      "refs": [
+        {
+          "label": "社区版",
+          "url": "https://github.com/Zackriya-Solutions/meetily"
+        },
+        {
+          "label": "付费边界",
+          "url": "https://meetily.ai/pricing"
+        }
+      ],
+      "id": 19
+    },
+    {
+      "name": "Xmind",
+      "cat": "会议替代",
+      "evidence": "官方操作说明",
+      "kind": "按键成图",
+      "structure": "iPhone 和 iPad 边录边转写，录好后点按转可编辑导图。",
+      "control": "转图需联网和 AI 点数，用户可继续编辑。",
+      "view": "导图可分享。订阅另含 Pitch 演示，未核实收音时导图同播。",
+      "after": "原转写存于中心主题备注。",
+      "fee": "适用兼容 Apple Intelligence 的 iOS/iPadOS 26+ 设备。Premium 列每月 500 AI 点。",
+      "probe": "测讲者录完到能发第一张可用图的完整时间。",
+      "tags": [
+        "导图"
+      ],
+      "refs": [
+        {
+          "label": "转换步骤",
+          "url": "https://xmind.com/user-guide/record-to-map/ios"
+        },
+        {
+          "label": "额度与演示",
+          "url": "https://xmind.com/pricing"
+        }
+      ],
+      "id": 20
+    },
+    {
+      "name": "Miro",
+      "cat": "演示与协作",
+      "evidence": "官方操作说明",
+      "kind": "实时转写",
+      "structure": "视频通话可实时写入白板 Doc。便签可按关键词、作者等聚类并另行投票。",
+      "control": "讲者备注独立。演示者可退回画布，再召回到幻灯片。",
+      "view": "参与者可离开演示自由浏览、再加入。",
+      "after": "工作板持续编辑。转写、分组、演示分属不同动作。",
+      "fee": "Starter 年付折 $8/人/月，Business 折 $20。发起视频通话须看 Business 或 Enterprise 角色。",
+      "probe": "把同一讨论交给熟练引导师，比较手工分组的时间和错误。",
+      "tags": [
+        "观众",
+        "回看",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "视频转写",
+          "url": "https://help.miro.com/hc/en-us/articles/21992143796754-Video-calls"
+        },
+        {
+          "label": "脱离与重回",
+          "url": "https://help.miro.com/hc/en-us/articles/34307373858450-Presentation-mode"
+        },
+        {
+          "label": "聚类",
+          "url": "https://help.miro.com/hc/en-us/articles/4409706795410-Clustering"
+        },
+        {
+          "label": "投票",
+          "url": "https://help.miro.com/hc/en-us/articles/360017572274-Voting"
+        },
+        {
+          "label": "价格",
+          "url": "https://miro.com/pricing/"
+        }
+      ],
+      "id": 21
+    },
+    {
+      "name": "Boardmix 博思白板",
+      "cat": "演示与协作",
+      "evidence": "官方操作说明",
+      "kind": "协作画布",
+      "structure": "先把内容放入共享白板，再从画布发起互动演示。",
+      "control": "演示者可设权限决定是否强制跟随。",
+      "view": "协作者收到演示通知。扫码免账号路径待核。",
+      "after": "白板延续协作，适合已有材料的工作坊。",
+      "fee": "官方商店有免费档、白板会员与 AI 档。限时促销不取作长期基准。",
+      "probe": "测主持人收回视角时，移动端是否记住离开前读到的对象。",
+      "tags": [
+        "中文",
+        "观众",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "跟随",
+          "url": "https://boardmix.cn/help/guide/66/1682059213153449"
+        },
+        {
+          "label": "白板",
+          "url": "https://boardmix.cn/"
+        },
+        {
+          "label": "会员",
+          "url": "https://boardmix.cn/price/"
+        }
+      ],
+      "id": 22
+    },
+    {
+      "name": "PowerPoint Live",
+      "cat": "演示与协作",
+      "evidence": "官方操作说明",
+      "kind": "幻灯片",
+      "structure": "Teams 内展示预制页面。另有 PowerPoint 演讲自动字幕能力。",
+      "control": "演示者可限制私人浏览。网页版实时演示与 Teams 路径需分开。",
+      "view": "Teams 允许时，观众能独立翻页并同步到演示者。网页版旧“演示直播”已弃用。",
+      "after": "沿用源幻灯片，注意会议文件的上传位置与参与者权限。",
+      "fee": "按 Microsoft 365 与 Teams 许可核价。已有授权的组织应先计算增量成本。",
+      "probe": "对照预制幻灯片加字幕，重点测临时改口产生的新内容是否值得额外开工具。",
+      "tags": [
+        "观众",
+        "回看",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "Teams浏览",
+          "url": "https://support.microsoft.com/zh-cn/teams/meetings/share-slides-in-microsoft-teams-meetings-with-powerpoint-live"
+        },
+        {
+          "label": "字幕",
+          "url": "https://support.microsoft.com/zh-cn/powerpoint/present-with-real-time-automatic-captions-or-subtitles-in-powerpoint"
+        },
+        {
+          "label": "弃用公告",
+          "url": "https://support.microsoft.com/zh-cn/powerpoint/present-live-engage-your-audience-with-live-presentations"
+        }
+      ],
+      "id": 23
+    },
+    {
+      "name": "Prezi",
+      "cat": "演示与协作",
+      "evidence": "官方方案",
+      "kind": "缩放演示",
+      "structure": "从可缩放画布跳转到不同主题，适合有准备的非线性讲述。",
+      "control": "可用移动应用控制演示。",
+      "view": "观众跟着讲者镜头浏览。个人回看同一时刻待核。",
+      "after": "可从模板或 PowerPoint 起步，提前编排返回路径。",
+      "fee": "Basic 免费，更多 AI 与演示权益按版本区分。",
+      "probe": "从同一个问题岔开讲案例后回到全景，测方向感和重新定位用时。",
+      "tags": [
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "画布",
+          "url": "https://prezi.com/lp/powerpoint-alternative/"
+        },
+        {
+          "label": "版本",
+          "url": "https://support.prezi.com/hc/en-us/articles/360003478934-Guide-to-Prezi-plans"
+        }
+      ],
+      "id": 24
+    },
+    {
+      "name": "Gamma",
+      "cat": "演示与协作",
+      "evidence": "官方操作说明",
+      "kind": "卡片演示",
+      "structure": "按提示做幻灯片，演示时用聚光引导视线，可快速编辑。",
+      "control": "演讲者视图与备注可用于预排。",
+      "view": "可发跟随链接，观众点头像跟看。",
+      "after": "可导出 PDF、PPTX、PNG、Google Slides。",
+      "fee": "免费档每次提示最多生成 10 页。",
+      "probe": "让讲师先做一份卡片，再插入一段未写在稿里的追问，测接回主线的成本。",
+      "tags": [
+        "观众",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "讲者视图",
+          "url": "https://help.gamma.app/en/articles/8032935-what-s-the-best-way-to-present-my-gamma"
+        },
+        {
+          "label": "免费额度",
+          "url": "https://gamma.app/pricing"
+        }
+      ],
+      "id": 25
+    },
+    {
+      "name": "Slido",
+      "cat": "互动与控场",
+      "evidence": "官方方案",
+      "kind": "互动问答",
+      "structure": "从手机提问、投票，接入现有幻灯片。",
+      "control": "Professional 明列问题审核，主持人控制公开的提问。",
+      "view": "参与端与呈现端分离，可整合 PowerPoint。",
+      "after": "活动结果适合接主持人复盘。",
+      "fee": "Basic 最多 100 人。Professional 列最多 1,000 人和提问审核，单场与年度分开核。",
+      "probe": "比较一条敏感提问从提交到获准出现要几步，是否能拆分审核员。",
+      "tags": [
+        "审核",
+        "观众",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "功能与档位",
+          "url": "https://www.slido.com/pricing"
+        },
+        {
+          "label": "单场方案",
+          "url": "https://www.slido.com/pricing?plan=one-time"
+        }
+      ],
+      "id": 26
+    },
+    {
+      "name": "Mentimeter",
+      "cat": "互动与控场",
+      "evidence": "官方操作说明",
+      "kind": "互动演示",
+      "structure": "把互动问题插入演示，按参与人数管理场次。",
+      "control": "Pro、Conference 或 Enterprise 可审核 Q&A、交给协作者，再选择问题全屏。",
+      "view": "参与端作答，主屏控制何时显示问题。",
+      "after": "演示与回答作为课后讨论材料。",
+      "fee": "帮助页以 2026 年 11 月 4 日区分免费档。此前注册每月 50 人，可有一次超额。此后注册不限参会人数，限制会后查看结果。",
+      "probe": "测讲师一人控场与另设助手时的打断次数和等待时间。",
+      "tags": [
+        "审核",
+        "观众",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "问题审核",
+          "url": "https://help.mentimeter.com/en/articles/1840522-moderate-your-q-a-session-to-ensure-a-great-experience"
+        },
+        {
+          "label": "定价",
+          "url": "https://www.mentimeter.com/plans"
+        },
+        {
+          "label": "免费规则",
+          "url": "https://help.mentimeter.com/en/articles/1258367-what-is-included-in-the-free-account"
+        }
+      ],
+      "id": 27
+    },
+    {
+      "name": "瓦译 AI 同传",
+      "cat": "互动与控场",
+      "evidence": "官方方案",
+      "kind": "实时字幕",
+      "structure": "会场音源进转写和翻译，向主屏、导播和扫码手机分发。",
+      "control": "操作员监看和订正姓名、型号、数字等。",
+      "view": "大屏、直播纯净字幕源与手机按不同版式接收同一字幕数据。",
+      "after": "交付包括术语准备、视效、联调与运行保障。",
+      "fee": "未核到适用于本场景的统一标价，需按项目范围询价。",
+      "probe": "以标准字幕信号接一次外部导播，检查画布出错时能否保留字幕。",
+      "tags": [
+        "审核",
+        "中文",
+        "观众",
+        "投影",
+        "更正"
+      ],
+      "refs": [
+        {
+          "label": "实施指南",
+          "url": "https://www.abcfanyi.com/insights/meeting-ai-captions-guide.html"
+        },
+        {
+          "label": "案例页",
+          "url": "https://www.abcfanyi.com/cases.html"
+        }
+      ],
+      "id": 28
+    },
+    {
+      "name": "OBS Studio",
+      "cat": "互动与控场",
+      "evidence": "开源与文档",
+      "kind": "直播导播",
+      "structure": "来自窗口等来源的画面可组合成场景。",
+      "control": "工作室模式预览与直播分开，操作员确认后切换。",
+      "view": "观众看已送出的节目画面。",
+      "after": "开源录制与推流，可作为织语输出的下游。",
+      "fee": "免费开源。导播员和设备工时另计。",
+      "probe": "带着已投出的错误测试黑屏、替换、恢复，记录观众所见。",
+      "tags": [
+        "审核",
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "工作室模式",
+          "url": "https://obsproject.com/kb/OBS-Studio-Overview"
+        },
+        {
+          "label": "仓库",
+          "url": "https://github.com/obsproject/obs-studio"
+        }
+      ],
+      "id": 29
+    },
+    {
+      "name": "reveal.js",
+      "cat": "互动与控场",
+      "evidence": "开源与文档",
+      "kind": "讲者视图",
+      "structure": "HTML 演示文稿，按页组织讲述。",
+      "control": "独立窗口显示备注、下一页和可重置计时器。",
+      "view": "演讲者信息留在第二窗，观众看主窗口。",
+      "after": "源文件可继续编辑，适合技术演讲。",
+      "fee": "开源框架。自行制作、托管与运维。",
+      "probe": "把下一页预知改成下一张待核卡，比较主持人是否更少切换窗口。",
+      "tags": [
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "讲者窗口",
+          "url": "https://revealjs.com/speaker-view/"
+        },
+        {
+          "label": "项目",
+          "url": "https://revealjs.com/"
+        }
+      ],
+      "id": 30
+    },
+    {
+      "name": "Kialo Edu",
+      "cat": "互动与控场",
+      "evidence": "官方说明",
+      "kind": "论证地图",
+      "structure": "每条主张可再接支持或反对的理由，形成层层论证。",
+      "control": "教师可设置任务和匿名参与。",
+      "view": "学员共同阅读与扩展争点树，匿名不代表教师不可识别。",
+      "after": "讨论图保留对具体主张的回应与来源。",
+      "fee": "官方说明免费提供。",
+      "probe": "先让两位标注者各自连出支持、反驳和让步，再评 AI 连线。",
+      "tags": [
+        "观众",
+        "归因"
+      ],
+      "refs": [
+        {
+          "label": "论证图",
+          "url": "https://www.kialo-edu.com/features"
+        },
+        {
+          "label": "免费政策",
+          "url": "https://www.kialo-edu.com/pricing-why-kialo-is-free"
+        }
+      ],
+      "id": 31
+    },
+    {
+      "name": "P3wave 人工图记",
+      "cat": "人工服务",
+      "evidence": "服务商报价",
+      "kind": "人工成图",
+      "structure": "真人随活动在纸张或 iPad 上画图，组织重点与叙事。",
+      "control": "可根据活动调整，具体核稿与改图要提前约定。",
+      "view": "现场看图，活动后可用于回顾。",
+      "after": "适合有纪念、品牌及总结需求的会场。",
+      "fee": "日本参考价，活动现场每小时 66,000 日元起，免准备会议 22,000 日元/小时，页面标含税，差旅另计。",
+      "probe": "若主办方主要买纪念海报，比较人工图记和软件辅助的交付质量。",
+      "tags": [
+        "投影"
+      ],
+      "refs": [
+        {
+          "label": "服务与价格",
+          "url": "https://p3wave.com/service/grareco"
+        }
+      ],
+      "id": 32
+    }
+  ],
+  "extra": [
+    {
+      "label": "Miro 社区提问",
+      "url": "https://community.miro.com/ask-the-community-45/how-to-create-a-mind-map-in-real-time-by-voice-26178"
+    },
+    {
+      "label": "日本灾害医学会第 31 届学术会议通知",
+      "url": "https://shinsen-mc.co.jp/jadm31/media/jadm31_graphic_recording.pdf#page=1"
+    },
+    {
+      "label": "北京经开区采购文件 · 速记服务",
+      "url": "https://kfqgw.beijing.gov.cn/zwgkkfq/zdlyxxgk/zfcg/202611/P020261116361930719011.pdf#page=46"
+    }
+  ]
+}

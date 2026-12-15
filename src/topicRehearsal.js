@@ -107,3 +107,40 @@ export function conversationRehearsal(topicStep = 0) {
   }
   return live
 }
+
+export const explorationSteps = [
+  'ASR',
+  '案例地点',
+  '上屏延迟',
+  '分母待核',
+  '补充定义',
+  '代入数值',
+  '撤回算式',
+  '括号有歧义',
+]
+export function explorationRehearsal(step = 1) {
+  const speech = [
+    '实时字幕：我们用 ASR 生成实时字幕。',
+    '案例地点：今天重点介绍中山大学。',
+    '上屏延迟：从讲完一句话到字幕出现的时间。',
+    '加权平均延迟等于每段延迟乘以对应权重后求和，除以。',
+    '除以所有权重之和。',
+    '延迟分别是100毫秒和300毫秒。',
+    '权重分别是1和3。',
+    '撤回这个公式。',
+    '调整系数等于一除以n加一。',
+  ]
+  const records = speech.slice(0, step < 5 ? step + 1 : step + 2).map((text) => ({ text }))
+  const { outline, sources } = pastedExcerpts(records)
+  return {
+    ...topicRehearsal(),
+    engineDemo: true,
+    exploration: true,
+    title: '从声音到字幕',
+    subtitle: '观众探索 · 模拟发言',
+    topicStep: step,
+    records,
+    outline: identifyTopics(outline),
+    sources,
+  }
+}

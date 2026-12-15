@@ -4,7 +4,7 @@ export const unreliable =
 // A second clause can invalidate a complete numeric comparison in the
 // first. Block the whole turn, including uses as context for a later card.
 export const disputed =
-  /(?:^|[，,。！!：:；;])(?:[啊哦噢呃]不|不对|说反了)(?:[，,。！!\s]|$)|(?:算错|记错|听错|报错|填错)了|(?:还没|没有|尚未|正在|还在|无法|未经)(?:核对|核实|确认|确定)|(?:数据|数字|数值|人数|结果|统计|说法|时间).{0,6}(?:作废|有误|不准确|不算数|不对(?:[，,。！!\s]|$))|不是最终(?:数字|数据|结果)|错误示范/u
+  /(?:^|[，,。！!：:；;])(?:[啊哦噢呃]不|不对|说反了)(?:[，,。！!\s]|$)|(?:算错|记错|听错|报错|填错)了|(?:还没|没有|未|正在|还在|无法|未经)(?:核对|核实|确认|确定)|(?:数据|数字|数值|人数|结果|统计|说法|时间).{0,6}(?:作废|有误|不准确|不算数|不对(?:[，,。！!\s]|$))|不是最终(?:数字|数据|结果)|错误示范/u
 // Speech recognition can use a full stop where a question mark belongs.
 // Keep the original sentence; do not infer a fact from its inner clauses.
 export function isQuestion(text) {

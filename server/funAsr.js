@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
 
+export const liveTurnSilenceMs = 420
+
 // Use the Beijing workspace endpoint only. Workspace IDs are a single DNS label.
 export function dashHost(id) {
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/i.test(id))
@@ -28,7 +30,8 @@ export function connectFun(env, hints, handlers, Remote = WebSocket) {
       parameters: {
         format: 'pcm',
         sample_rate: 24000,
-        max_sentence_silence: 680,
+        // Only the reviewed live path can stitch shorter turns back together.
+        max_sentence_silence: handlers.shortTurns ? liveTurnSilenceMs : 680,
         heartbeat: true,
         multi_threshold_mode_enabled: true,
       },

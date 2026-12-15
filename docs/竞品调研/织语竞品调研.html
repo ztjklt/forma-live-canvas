@@ -1,0 +1,1503 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>织语竞品调研 · 中文现场演示</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #162d31;
+  --green: #006e60;
+  --sea: #0f4440;
+  --rule: #d2dfda;
+  --dim: #516868;
+  --rust: #aa4b23;
+  --wash: #eaf4ed;
+  --paper: #fffefd;
+}
+body {
+  margin: 0;
+  background: #f0f3ef;
+  color: var(--ink);
+  font:
+    16px/1.72 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+  text-decoration-color: #75aaa1;
+}
+a:hover {
+  color: var(--rust);
+}
+h1 {
+  font-size: clamp(30px, 3vw, 41px);
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 21px;
+  line-height: 1.36;
+}
+h3 {
+  font-size: 1.15em;
+  margin: 1.25em 0 0.32em;
+  line-height: 1.4;
+}
+p {
+  margin-bottom: 0.75em;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+small {
+  font-size: 0.8em;
+  color: var(--dim);
+  font-weight: 500;
+}
+.fine {
+  color: var(--dim);
+  font-size: 0.86em;
+  line-height: 1.62;
+}
+.lead {
+  font-size: 1.09em;
+  color: #365354;
+  margin: 14px 0 23px;
+  line-height: 1.68;
+}
+.kicker {
+  font-weight: 630;
+  color: var(--green);
+  font-size: 13px;
+  letter-spacing: 0.13em;
+  margin: 0 0 9px;
+}
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #fbfcf9f5;
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--rule);
+}
+.navinner,
+.brand,
+.tabs,
+.bar,
+.status,
+.title,
+header,
+footer,
+.facts {
+  display: flex;
+  align-items: center;
+}
+.navinner {
+  max-width: 1230px;
+  margin: auto;
+  min-height: 68px;
+  justify-content: space-between;
+  padding: 8px 28px;
+}
+.brand,
+.tabs a,
+aside a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand {
+  gap: 6px;
+  color: var(--sea);
+  font-size: 19px;
+  font-weight: 680;
+}
+.brand em {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  font-weight: 470;
+  font-style: normal;
+  color: var(--dim);
+}
+.tabs {
+  gap: 6px;
+}
+.tabs a {
+  padding: 7px 22px;
+  border-radius: 6px;
+  font-weight: 570;
+  font-size: 15px;
+  color: var(--dim);
+}
+.tabs .on {
+  color: #fff;
+  background: var(--sea);
+}
+button,
+input,
+select {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #becfc8;
+  background: #fff;
+  border-radius: 7px;
+  padding: 8px 13px;
+  color: var(--ink);
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--green);
+}
+button,
+select {
+  cursor: pointer;
+  font-weight: 530;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:not(:disabled):hover {
+  background: #e1eee6;
+  color: #113734;
+}
+.primary {
+  color: white;
+  background: var(--green);
+  border-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #da915a;
+  outline-offset: 3px;
+}
+#report {
+  margin: 28px auto;
+  max-width: 1140px;
+  display: grid;
+  grid-template-columns: 188px 1fr;
+  align-items: start;
+  gap: 28px;
+  padding: 0 20px;
+}
+aside {
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  display: grid;
+  gap: 1px;
+  padding-left: 2px;
+  font-size: 14px;
+}
+aside b {
+  color: var(--dim);
+  font-size: 12px;
+  margin: 4px 10px 12px;
+  letter-spacing: 0.15em;
+}
+aside a {
+  color: var(--dim);
+  padding: 7px;
+  border-radius: 5px;
+}
+aside small {
+  margin-right: 8px;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+aside a.active,
+aside a:hover {
+  background: #dfece4;
+  color: var(--green);
+}
+aside a.jump {
+  margin-top: 12px;
+  font-weight: 620;
+  color: var(--green);
+}
+.sheet,
+.panel {
+  scroll-margin-top: 89px;
+  background: var(--paper);
+  box-shadow: 0 3px 20px #122e2506;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+}
+.sheet {
+  padding: 34px 6.4%;
+  margin-bottom: 24px;
+}
+.reading,
+.sheetbody {
+  min-width: 0;
+}
+header,
+footer,
+.facts {
+  justify-content: space-between;
+}
+header,
+footer {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+}
+header {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+  margin-bottom: 29px;
+}
+header b {
+  color: var(--sea);
+  font-size: 15px;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 32px;
+  padding-top: 13px;
+}
+.cover h1 {
+  font-family: 'Songti SC', 'STSong', 'Source Han Serif SC', serif;
+  font-size: clamp(40px, 4.35vw, 59px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.casehero,
+.flow,
+.pair,
+.estimate,
+.inputs {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+}
+.casehero {
+  background: #103a37;
+  color: #fff;
+  grid-template-columns: 1fr 64px 1.1fr;
+  padding: 26px 30px;
+  border-radius: 9px;
+  margin: 22px 0;
+}
+.casehero label,
+.casehero strong,
+.casehero small,
+.flow b,
+.flow small,
+.flow span {
+  display: block;
+}
+.casehero small {
+  color: #cde1db;
+  font-size: 0.82em;
+}
+.casehero label {
+  color: #cde9db;
+  font-size: 0.8em;
+}
+.casehero strong {
+  font-size: 1.52em;
+  margin: 0.2em 0;
+  color: #ffe3ac;
+}
+.past strong {
+  font-weight: 480;
+  color: #f6f9f6;
+  text-decoration: line-through solid #d9905b 2px;
+}
+.casehero svg {
+  color: #85b3a0;
+}
+.line {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 6px;
+  padding: 15px 0;
+  border-top: 1px solid var(--rule);
+}
+.line > b {
+  font-size: 1.13em;
+  line-height: 1.45;
+  color: var(--rust);
+  font-family: Georgia, serif;
+}
+.line h3 {
+  margin: 0 0 5px;
+}
+.line p {
+  margin: 0;
+}
+.facts {
+  gap: 7px;
+  border-block: 1px solid var(--rule);
+  padding: 12px 0;
+  margin: 12px 0;
+  font-size: 1.4em;
+  color: var(--green);
+}
+.facts small {
+  font-size: 0.61em;
+  font-weight: 500;
+}
+.wide {
+  overflow: auto;
+  max-width: 100%;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+  text-align: left;
+  line-height: 1.58;
+  min-width: 600px;
+  table-layout: fixed;
+}
+th,
+td {
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 10px;
+  vertical-align: top;
+  font-size: 0.92em;
+}
+th {
+  font-size: 0.86em;
+  background: var(--sea);
+  color: white;
+  font-weight: 580;
+}
+tbody tr:nth-child(even) {
+  background: #f5f8f4;
+}
+td:first-child {
+  font-weight: 620;
+  color: var(--sea);
+}
+td a {
+  font-weight: 610;
+}
+.note {
+  background: #edf5f0;
+  margin: 18px 0;
+  border-left: 3px solid var(--green);
+  padding: 14px 20px;
+  font-size: 0.96em;
+  line-height: 1.67;
+}
+.note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #075e52;
+  font-size: 1.07em;
+}
+.script {
+  margin: 16px 0 22px;
+  padding: 5px 19px;
+  background: #f8f3e9;
+  font-size: 0.95em;
+}
+.script p {
+  display: flex;
+  gap: 12px;
+  margin: 9px 0;
+}
+.script b {
+  white-space: nowrap;
+  flex: none;
+  color: var(--rust);
+  font-family: Georgia, serif;
+}
+.flow {
+  grid-template-columns: 1fr 22px 1fr 22px 1fr;
+  gap: 10px;
+  margin-top: 22px;
+  margin-bottom: 9px;
+}
+.flow div {
+  background: var(--wash);
+  padding: 14px;
+  border-radius: 6px;
+}
+.flow b {
+  font-size: 1.05em;
+  margin: 3px 0;
+}
+.flow span {
+  font-size: 0.83em;
+}
+.flow i {
+  font-style: normal;
+  color: var(--green);
+}
+.flow div:nth-child(3) {
+  background: var(--sea);
+  color: white;
+}
+.flow div:nth-child(3) small {
+  color: #e2f7f3;
+}
+.record {
+  padding: 18px 0 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.95em;
+}
+.title {
+  gap: 12px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.title small {
+  margin-left: auto;
+  color: var(--dim);
+}
+.title span {
+  color: var(--rust);
+  font-weight: 650;
+  font-family: Georgia;
+}
+.record p {
+  margin: 3px 0;
+}
+.record b {
+  color: var(--sea);
+  font-size: 0.94em;
+}
+.refs {
+  display: flex;
+  gap: 5px 14px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.refs a {
+  font-size: 0.86em;
+}
+.panel {
+  max-width: 1190px;
+  margin: 28px auto 100px;
+  padding: 32px;
+}
+.bar,
+.status {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.bar input {
+  flex: auto;
+  min-width: 150px;
+}
+.status {
+  justify-content: flex-end;
+}
+.status b,
+.status strong {
+  color: var(--sea);
+  margin-right: auto;
+}
+#tgrid table {
+  min-width: 935px;
+}
+#tgrid th:first-child {
+  width: 5%;
+}
+#tgrid th:nth-child(2) {
+  width: 17%;
+}
+#tgrid th:nth-child(3) {
+  width: 28%;
+}
+#tgrid th:nth-child(4) {
+  width: 23%;
+}
+#tgrid td small {
+  display: block;
+  margin-top: 4px;
+}
+#tgrid .wide {
+  max-height: 66vh;
+}
+#tgrid tr.picked {
+  background: #dcefe5;
+}
+#tgrid tr:hover {
+  background: #eef4ed;
+}
+.panel th,
+dialog th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.panel .fine {
+  margin-top: 1em;
+}
+.detail {
+  color: var(--green);
+  font-weight: 650;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  font-size: 1.06em;
+}
+dialog {
+  width: min(1120px, 96vw);
+  box-shadow: 0 20px 90px #0b25253a;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px 22px;
+  color: var(--ink);
+}
+dialog .wide {
+  max-height: 68vh;
+}
+dialog th:first-child {
+  width: 98px;
+}
+dialog::backdrop {
+  background: #0b2b2ab0;
+}
+.inputs {
+  grid-template-columns: repeat(4, 1fr);
+  background: #eaf2ed;
+  padding: 18px;
+  border-radius: 8px;
+}
+.inputs label {
+  font-size: 14px;
+  color: var(--sea);
+}
+.inputs input {
+  display: block;
+  margin-top: 5px;
+  font-size: 18px;
+  width: 100%;
+}
+.estimate {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.estimate article {
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  padding: 21px;
+}
+.estimate h2 {
+  color: var(--green);
+  margin: 8px 0;
+}
+.estimate p {
+  font-size: 15px;
+}
+
+@media screen and (max-width: 1000px) {
+  #report {
+    display: block;
+    padding: 0 16px;
+  }
+  aside {
+    position: static;
+    display: flex;
+    overflow: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  aside b,
+  aside .jump {
+    display: none;
+  }
+  .sheet {
+    padding: 30px;
+  }
+  .panel {
+    padding: 23px;
+    margin-inline: 12px;
+  }
+}
+@media screen and (max-width: 720px) {
+  .brand em,
+  .navinner > button,
+  footer {
+    display: none;
+  }
+  .navinner {
+    padding: 7px 14px;
+    min-height: 56px;
+  }
+  .tabs a {
+    padding: 7px 11px;
+    font-size: 14px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  #report {
+    padding: 0;
+    margin: 10px 0;
+  }
+  aside {
+    margin-inline: 10px;
+  }
+  .sheet,
+  .panel {
+    padding: 22px 18px;
+    scroll-margin-top: 56px;
+    margin: 0 0 12px;
+    border: none;
+    border-radius: 0;
+  }
+  header {
+    font-size: 10px;
+    letter-spacing: 0;
+    margin-bottom: 21px;
+  }
+  .cover h1 {
+    font-size: clamp(29px, 7.6vw, 45px);
+  }
+  .lead {
+    font-size: 1em;
+  }
+  .casehero,
+  .flow,
+  .estimate {
+    grid-template-columns: 1fr;
+  }
+  .casehero {
+    gap: 6px;
+    padding: 20px;
+  }
+  .casehero svg {
+    width: 31px;
+    height: 36px;
+    transform: rotate(90deg);
+  }
+  .line {
+    grid-template-columns: 26px 1fr;
+  }
+  .line p,
+  .script p,
+  .record p,
+  p {
+    text-align: left;
+  }
+  .facts {
+    font-size: 1.12em;
+  }
+  .facts small {
+    display: block;
+    font-size: 12px;
+  }
+  .flow {
+    gap: 3px;
+  }
+  .flow i {
+    transform: rotate(90deg);
+    width: 22px;
+    text-align: center;
+  }
+  .inputs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .inputs input {
+    min-width: 0;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .bar input {
+    flex-basis: 100%;
+  }
+  .title small {
+    margin-left: 0;
+  }
+  .title {
+    gap: 6px 10px;
+  }
+  .panel .status {
+    font-size: 14px;
+  }
+  .panel button {
+    padding: 7px 9px;
+  }
+  .detail {
+    padding: 0 !important;
+  }
+  dialog {
+    padding: 7px 12px 16px;
+  }
+  #tgrid table {
+    font-size: 14px;
+    min-width: 775px;
+  }
+  #tgrid th:first-child {
+    width: 6%;
+  }
+  .reading table,
+  .reading tbody,
+  .reading tr,
+  .reading td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .reading colgroup,
+  .reading thead {
+    display: none;
+  }
+  .reading td {
+    padding: 4px 0;
+    border: none;
+  }
+  .reading td:first-child {
+    font-size: 1.05em;
+  }
+  .reading td br {
+    display: none;
+  }
+  .reading td::before {
+    content: attr(data-key);
+    display: block;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .reading tr {
+    border-top: 1px solid var(--rule);
+    padding: 12px;
+  }
+  .reading td:first-child:before {
+    display: none;
+  }
+}
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body,
+  html {
+    background: white;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-size: 10.9pt;
+    line-height: 1.62;
+    font-family: 'PingFang SC', sans-serif;
+  }
+  nav,
+  aside,
+  .panel,
+  dialog {
+    display: none !important;
+  }
+  #report,
+  #report[hidden],
+  .reading {
+    display: block !important;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    break-after: page;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+    margin: 0;
+    width: 210mm;
+    height: 296.8mm;
+    padding: 12.5mm 16mm 10.5mm;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+  header {
+    margin-bottom: 7.5mm;
+    padding-bottom: 2.2mm;
+  }
+  header,
+  footer {
+    font-size: 8.3pt;
+    flex-shrink: 0;
+  }
+  footer {
+    margin-top: auto;
+    padding-top: 2.6mm;
+  }
+  .sheetbody {
+    flex-shrink: 0;
+  }
+  .kicker {
+    font-size: 9.6pt;
+    margin-bottom: 2.2mm;
+  }
+  h1 {
+    font-size: 23pt;
+    line-height: 1.27;
+  }
+  .cover h1 {
+    font-size: 32.8pt;
+  }
+  .lead {
+    margin: 3.2mm 0 5.2mm;
+    line-height: 1.55;
+  }
+  h3 {
+    margin: 4mm 0 1.3mm;
+  }
+  .casehero {
+    padding: 5mm 6.2mm;
+    margin: 4.5mm 0;
+  }
+  .note {
+    margin: 4mm 0;
+    padding: 3.1mm 4.5mm;
+    font-size: 1em;
+    line-height: 1.6;
+  }
+  .wide {
+    overflow: visible;
+  }
+  table {
+    min-width: 0;
+  }
+  th,
+  td {
+    font-size: 10.15pt;
+    padding: 2.65mm 2.4mm;
+    line-height: 1.55;
+  }
+  th {
+    font-weight: 560;
+    font-size: 9.45pt;
+  }
+  .fine {
+    font-size: 9.3pt;
+  }
+  .line {
+    padding: 3.8mm 0;
+  }
+  .facts {
+    padding: 2.5mm 0;
+  }
+  .flow div {
+    padding: 3.2mm;
+  }
+  .script {
+    padding: 1.6mm 4mm;
+  }
+  .script p {
+    margin: 1.8mm 0;
+  }
+  .appendix header {
+    margin-bottom: 6mm;
+  }
+  .appendix h1 {
+    font-size: 21pt;
+  }
+  .appendix .lead {
+    font-size: 10.2pt;
+    margin: 2mm 0 4mm;
+  }
+  .record {
+    padding: 3.7mm 0;
+    font-size: 10.55pt;
+    line-height: 1.56;
+  }
+  .record h2 {
+    font-size: 13.6pt;
+  }
+  .title {
+    margin-bottom: 1.1mm;
+  }
+  .record p {
+    margin: 0.6mm 0;
+  }
+  .record .refs {
+    margin-top: 0.65mm;
+    font-size: 10.4pt;
+  }
+  .record small {
+    font-size: 8.7pt;
+  }
+}
+
+.include {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+@media print {
+  #s08 .note {
+    margin: 3mm 0;
+  }
+  #s08 .line {
+    padding: 3.5mm 0;
+  }
+  #s06,
+  #s09 {
+    font-size: 11.4pt;
+  }
+  #s06 td,
+  #s07 td,
+  #s09 td,
+  #s10 td {
+    line-height: 1.63;
+    font-size: 10.55pt;
+  }
+  .cover .lead {
+    font-size: 12.9pt;
+  }
+  .cover .line {
+    padding: 4.7mm 0;
+  }
+  .cover .casehero {
+    margin: 6mm 0;
+    padding: 6.7mm;
+  }
+  .cover .kicker {
+    margin-bottom: 5mm;
+  }
+}
+@media screen and (max-width: 720px) {
+  #tgrid table,
+  #tgrid tbody,
+  #tgrid tr,
+  #tgrid td {
+    display: block;
+    min-width: 0;
+    width: auto;
+  }
+  #tgrid thead {
+    display: none;
+  }
+  #tgrid tr {
+    position: relative;
+    border-top: 1px solid var(--rule);
+    padding: 9px 12px 14px 44px;
+  }
+  #tgrid td {
+    padding: 3px 0;
+    border: none;
+  }
+  #tgrid td:first-child {
+    position: absolute;
+    left: 10px;
+    top: 11px;
+  }
+  #tgrid td:nth-child(3) b {
+    color: var(--green);
+    font-weight: 530;
+  }
+  #tgrid td:nth-child(4)::before {
+    content: '观众端　';
+    color: var(--green);
+  }
+  #tgrid td:nth-child(5)::before {
+    content: '计费　';
+    color: var(--green);
+  }
+  dialog .status {
+    font-size: 14px;
+  }
+  #s03 .script {
+    padding-inline: 10px;
+  }
+}
+</style></head><body>
+<nav><div class="navinner"><a href="#s01" class="brand"><svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 30 18 10 27 30 36 14M5 30H27L18 10H36"/><g fill="currentColor"><circle cx="5" cy="30" r="3"/><circle cx="18" cy="10" r="3"/><circle cx="27" cy="30" r="3"/><circle cx="36" cy="14" r="2"/></g></svg>织语 <em>研究室</em></a>
+<div class="tabs"><a href="#s01" data-tab="report">读报告</a><a href="#matrix" data-tab="matrix">对照表</a><a href="#cost" data-tab="cost">算费用</a></div>
+<button id="print">打印报告</button></div></nav>
+<main id="report"><aside><b>本期目录</b><a href="#s01"><small>01</small> 决策摘要</a><a href="#s02"><small>02</small> 八个直接对手</a><a href="#s03"><small>03</small> 中文改口实测</a><a href="#s04"><small>04</small> 三人会议观察</a><a href="#s05"><small>05</small> 场景与替代</a><a href="#s06"><small>06</small> 定价与成本</a><a href="#s07"><small>07</small> 织语自查</a><a href="#s08"><small>08</small> 产品顺序</a><a href="#s09"><small>09</small> 对照实验</a><a href="#s10"><small>10</small> 商业与方法</a><a href="#s11"><small>11</small> 逐项附录</a><a href="#matrix" class="jump">筛选全部 32 项 ↗</a></aside>
+<div class="reading"><section class="sheet cover" id="s01">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">01　 /　决策摘要</div><h1>一句话改了，<br>观众看到的图改了吗？</h1><p class="lead">建议织语先试有主持人的中文项目评审。看观众能否认出谁在提议、听懂哪项决定刚被撤回，并从旧话题回到当前讨论。</p><div class="casehero"><div class="past"><label>第一次宣布</label><strong>周六在乙馆试展</strong><small>只是内部试展，正式场地待定</small></div>
+<svg width="64" height="72" viewBox="0 0 64 72"><path d="M0 36H57m-9 -8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="36" r="7" fill="#e49b62" stroke="#103a37" stroke-width="3"/></svg>
+<div><label>更正后应显示　 /　示意</label><strong>试展已取消</strong><small>甲馆 260 人　乙馆 280 人　均未签约</small></div></div>
+<div class="line"><b>01</b><div><h3>直接对手已能边讲边画</h3><p><a href="https://tellavibe.com/modes/graphic-recording" rel="noreferrer" target="_blank">Tellavibe</a> 覆盖持续画图、投影和手机跟看。<a href="https://www.iflyrec.com/zhuanxie/67f7a178.html" rel="noreferrer" target="_blank">讯飞听见</a> 在录音中给出框架。<a href="https://sayweave.com/meeting-notes" rel="noreferrer" target="_blank">Weave</a> 把分歧、决定和发言人放在一张图里。仅演示“说话后长出节点”，难以说明换工具的理由。</p></div></div>
+<div class="line"><b>02</b><div><h3>这次自测暴露了一个会误导观众的问题</h3><p>在同一组中文书展材料里，Tellavibe 的 Brain 图更新了两个容量数字，并给试展节点加上禁止图标。织语本地摘录保留了旧安排，漏掉取消。两边输入方式有别，结果只作故障定位，详见第 03 页。</p></div></div>
+<div class="line"><b>03</b><div><h3>用现有会议工具做对照实验</h3><p>先让旧消息失效，支持讲者确认和观众回看，再和“现成幻灯片＋会议笔记”同场比较。只有当观众更少误读、主持人无需额外助手，才值得扩大到长演讲或多人会场。</p></div></div>
+<div class="facts"><b>32 <small>项对照</small></b><b>8 <small>个直接对手</small></b><b>79 <small>个外部链接</small></b></div>
+<p class="fine">公开资料调研与小范围试用，覆盖中、英、日文来源。仅 Tellavibe 使用了自拟中文输入，Weave 使用厂商交互样例。已有产品数据来自本项目，未做全行业同音轨排名。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>01　 /　18</span></footer></section><section class="sheet " id="s02">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">02　 /　竞品地图</div><h1>八个直接对手各解决了什么问题</h1><p class="lead">从买家要完成的工作出发。能在发言过程中形成结构图、画布或演示页，能替代一段关键工作，且面向通用会议或对外演示的产品列为直接对手。开发原型和垂直变体另列。</p><div class="wide"><table class="dense"><colgroup><col style="width:19%"><col style="width:25%"><col style="width:28%"><col style="width:28%"></colgroup><thead><tr><th>产品与入口</th><th>当场得到什么</th><th>怎样处理风险或更正</th><th>观众入口与未知项</th></tr></thead><tbody><tr><td data-key="产品与入口"><a href="https://tellavibe.com/modes/graphic-recording" rel="noreferrer" target="_blank">Tellavibe</a></td><td data-key="当场得到什么">同一谈话地图持续生长，或改用海报、流程图</td><td data-key="怎样处理风险或更正">文字试用中人数能更新。可撤销和重绘，逐项审发待核</td><td data-key="观众入口与未知项">副屏及扫码跟看。独立停在旧节点待测</td></tr><tr><td data-key="产品与入口"><a href="https://sayweave.com/meeting-notes" rel="noreferrer" target="_blank">Weave</a></td><td data-key="当场得到什么">按说话人记录分歧、决策、待办</td><td data-key="怎样处理风险或更正">虚线表示草案，改名可传播。公开草稿的范围需实测</td><td data-key="观众入口与未知项">只读链接含地图、回放和逐字稿</td></tr><tr><td data-key="产品与入口"><a href="https://www.iflyrec.com/zhuanxie/67f7a178.html" rel="noreferrer" target="_blank">讯飞听见</a></td><td data-key="当场得到什么">中文录音中出思维框架，停录再刷新</td><td data-key="怎样处理风险或更正">在线框架和最后一版可能不同，版本保留待核</td><td data-key="观众入口与未知项">PC 可看大图，导图扫码分发待核</td></tr><tr><td data-key="产品与入口"><a href="https://www.klobbi.com/oracle/ai-graphic-recording/" rel="noreferrer" target="_blank">Klobbi Oracle</a></td><td data-key="当场得到什么">从会场音源生成屏上画布，搭配多语字幕</td><td data-key="怎样处理风险或更正">有问答审核。画布逐条审核待核</td><td data-key="观众入口与未知项">会场屏出图，手机互动，结束发综合回顾</td></tr><tr><td data-key="产品与入口"><a href="https://play.google.com/store/apps/details?id=ai.justsayit.app" rel="noreferrer" target="_blank">Just Say It</a></td><td data-key="当场得到什么">讲到哪生成到哪，按话题出页和图表</td><td data-key="怎样处理风险或更正">由 AI 联席主持辅助。待播审核待核</td><td data-key="观众入口与未知项">可浏览旧主题并回到现场</td></tr><tr><td data-key="产品与入口"><a href="https://tack.im/" rel="noreferrer" target="_blank">Tack</a></td><td data-key="当场得到什么">讨论图中标出决策与暂存的岔题</td><td data-key="怎样处理风险或更正">附原句、发言人、置信信息，可现场改或驳回</td><td data-key="观众入口与未知项">有共享结果图，现场独立导航待核</td></tr><tr><td data-key="产品与入口"><a href="https://troopa.ai/canvases" rel="noreferrer" target="_blank">Troopa</a></td><td data-key="当场得到什么">说话填充指定类型的工作板</td><td data-key="怎样处理风险或更正">建议先私看，手动或口述改板后展示</td><td data-key="观众入口与未知项">通过共享窗口展示，已播画面锁定待核</td></tr><tr><td data-key="产品与入口"><a href="https://clarodiagrams.com/" rel="noreferrer" target="_blank">Claro</a></td><td data-key="当场得到什么">过程、架构和责任多图协同</td><td data-key="怎样处理风险或更正">官方称口头更正修图，冲突标红直到解决</td><td data-key="观众入口与未知项">共享讨论画面。个人端历史导航待核</td></tr></tbody></table></div><div class="note"><strong>最值得验证的组合</strong><div>把有出处的高风险事实留给主持人决定何时发布。大屏继续讲当前问题，手机允许回看旧题，但一旦旧结论失效，两个端都要明示。现有资料不足以证明有哪家完整做到，也不足以证明织语已领先。</div></div><p class="fine">核对版式、价格或原始说明，请见附录 11–18 页。<a href="https://recogra.app/" rel="noreferrer" target="_blank">Recogra</a> 和 <a href="https://apps.apple.com/jp/app/meetsketch/id6770020976" rel="noreferrer" target="_blank">MeetSketch</a> 更偏分组与分段成图，<a href="https://github.com/ramsrigouthamg/zeroprep" rel="noreferrer" target="_blank">ZeroPrep</a> 属于开发者原型。单独列出，方便区分商用承诺和设计参考。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>02　 /　18</span></footer></section><section class="sheet " id="s03">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">03　 /　一手观察　 /　中文改口</div><h1>同一句撤回，三种不同的结果</h1><p class="lead">模拟一个虚构书展。让观察者只看最终的图，试着回答三个问题。两馆分别能坐几人？周六还要不要去？正式场馆签约了吗？</p><div class="script"><p><b>01</b>青禾书展有两个备选场地，甲馆可坐三百人，乙馆可坐两百人。现在只讨论容量，暂不决定去哪个馆。</p><p><b>02</b>最新决定，周六只在乙馆做内部试展，乙馆有280个座位。甲馆有300个座位。正式书展的场地仍未确定。</p><p><b>03</b>这里再更正一次，甲馆可用座位由300个改为260个，乙馆仍有280个。取消周六的试展，两个馆都还没签约。</p></div><div class="wide"><table class="dense"><colgroup><col style="width:20%"><col style="width:27%"><col style="width:28%"><col style="width:25%"></colgroup><thead><tr><th>查看的位置</th><th>头两轮看到什么</th><th>最后一轮看到什么</th><th>只看图可能误读什么</th></tr></thead><tbody><tr><td data-key="查看的位置"><a href="https://tellavibe.com/themes/brain" rel="noreferrer" target="_blank">Tellavibe Brain</a></td><td data-key="头两轮看到什么">首轮 300 / 200，后变为 300 / 280。另起“内部试展”“场地仍未确定”节点。</td><td data-key="最后一轮看到什么">甲 260、乙 280。试展节点文字仍在，图标改为禁止。旁栏明确取消、未签约。</td><td data-key="只看图可能误读什么">节点图标表达了取消。只读文字的观众可能漏看，必须测后排理解。</td></tr><tr><td data-key="查看的位置"><a href="https://tellavibe.com/modes/graphic-recording" rel="noreferrer" target="_blank">Tellavibe Infographic</a></td><td data-key="头两轮看到什么">首幅只见两个馆名。明确输入阿拉伯数字后出现 300 / 280。</td><td data-key="最后一轮看到什么">稳定后为 260 / 280。主图聚焦容量，未显示取消和签约状态。</td><td data-key="只看图可能误读什么">能回答人数。不能凭一张容量图决定周六行程。</td></tr><tr><td data-key="查看的位置">织语<br>离线摘录</td><td data-key="头两轮看到什么">首轮含待定表述。第二轮有甲馆 300 和内部试展，未见乙馆 280。</td><td data-key="最后一轮看到什么">甲馆旧值与更正句并存，旧的周六安排仍在。有未签约，未见取消和乙馆 280。</td><td data-key="只看图可能误读什么">观众可能把试展视作照常。复核对象是公开图文字和手机数据，未拍实体屏。</td></tr></tbody></table></div><div class="note"><strong>这里真正需要修的是什么</strong><div>先识别“哪件事被取消”，将当前状态写清楚。把旧版本留在可追溯的历史中。数字更新应直接到达新值，避免滚动动画中的中间数被当成新事实。</div></div><p class="fine">试用路径为网页 Live Sketch，未登录、未开麦。页面提示备用绘制中。Brain 按上面三条依次输入。海报在前两条之间还尝试提交一次乙馆更正，未在最终旁栏确认该句，因此不统计成功率。织语每步重建前 N 条的离线摘录，未跑云模型。以上是一轮观察，不能归因于数字写法，也不能比较实时延迟。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>03　 /　18</span></footer></section><section class="sheet " id="s04">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">04　 /　一手观察　 /　交互拆解</div><h1>发言人、执行人和结论要分开</h1><p class="lead">在 Weave 官方三人会议样例中，有人提出了需要别人执行的任务。把这两个身份都写成节点旁的一个人名，会让接手任务的人产生误解。</p><div class="flow"><div><small>会上有分歧</small><b>是否推迟到周一？</b><span>年付通道仍有问题</span></div><i>→</i><div><small>最终决定</small><b>周五上线</b><span>暂时关闭年付</span></div><i>→</i><div><small>跟进行动</small><b>谁改开关，谁修复</b><span>两个任务分别归人</span></div></div>
+<p class="fine">根据<a href="https://sayweave.com/demo" rel="noreferrer" target="_blank">Weave 交互样例</a>所见重新概括。选择 Launch sync 三人会议，跳到成图，继续探索并展开导出菜单。没有上传录音、注册或下载。图为判断流程示意。</p>
+<h3>现场能看见的细节</h3><p>终图保留推迟提案、周五上线决定、年付风险、注册趋势和按人分派的任务。两张行动卡在正文里分别指向 Jon 和 Priya，角标都标了 M。界面另有三人改名入口，导出菜单列 Markdown、PNG 和 SVG。没有现场改名验证所有导出物。</p>
+<h3>共享同一张图，可能意味着共享整份记录</h3><p><a href="https://sayweave.com/privacy" rel="noreferrer" target="_blank">Weave 隐私说明</a>明确链接持有者还能看逐字稿和演变回放。<a href="https://tellavibe.com/privacy" rel="noreferrer" target="_blank">Tellavibe 的说明</a>将本地故事、实时外部转写、可选带声音分享分开。织语可把会场公开版设计成独立交付物，发给观众之前逐项预览。</p>
+<div class="wide"><table class="dense"><colgroup><col style="width:23%"><col style="width:31%"><col style="width:46%"></colgroup><thead><tr><th>应该分开的字段</th><th>现场例子</th><th>建议呈现</th></tr></thead><tbody><tr><td data-key="应该分开的字段">发言与执行</td><td data-key="现场例子">甲说“乙周一来修”</td><td data-key="建议呈现">甲提出，乙负责，若乙未确认则标为待确认</td></tr><tr><td data-key="应该分开的字段">提案与决定</td><td data-key="现场例子">有人主张延后，最后照常</td><td data-key="建议呈现">保留异议依据，默认突出当前决定</td></tr><tr><td data-key="应该分开的字段">历史与公开</td><td data-key="现场例子">主持人需要听原声，观众要知道结论</td><td data-key="建议呈现">主持人可查时码，观众只看获准的依据和更正提示</td></tr></tbody></table></div>
+<div class="note"><strong>建议用这道问题验收</strong><div>“这件事是谁说的、谁答应了、谁来做？”三个答案可以不同。新增卡片之前，先确认信息足以分辨这三种角色。</div></div></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>04　 /　18</span></footer></section><section class="sheet " id="s05">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">05　 /　场景选择</div><h1>谁最有理由换掉现有工具？</h1><p class="lead">首选 8–20 人、有专人主持、讨论后必须确认取舍的中文项目评审。先限制在允许录音、材料可公开、设备和网络可提前检查的场地。人数是试点设计，未做市场规模估计。</p><div class="wide"><table class="dense"><colgroup><col style="width:19%"><col style="width:26%"><col style="width:28%"><col style="width:27%"></colgroup><thead><tr><th>买家和任务</th><th>现成替代方案</th><th>为什么可能不换</th><th>能改变判断的结果</th></tr></thead><tbody><tr><td data-key="买家和任务">优先 01<br>项目主持人</td><td data-key="现成替代方案">腾讯会议或飞书记录，投已有方案页，主持人手写决定</td><td data-key="为什么可能不换">已有组织账号，纪要直接进入团队。另开应用增加准备和切屏。</td><td data-key="能改变判断的结果">中途改口后，旁听者更清楚最终决定、异议和负责人。</td></tr><tr><td data-key="买家和任务">优先 02<br>引导师与培训方</td><td data-key="现成替代方案">Miro / 博思白板分组，Slido 或举手投票</td><td data-key="为什么可能不换">专业引导师会主动调整节奏，主持人可能更喜欢自己写。</td><td data-key="能改变判断的结果">同一人主持并维护图，不漏少数意见，课后交接更快。</td></tr><tr><td data-key="买家和任务">有条件<br>讲师与技术分享者</td><td data-key="现成替代方案">PowerPoint Live、Prezi 或 Gamma 加问答</td><td data-key="为什么可能不换">讲稿早已排好。随意切镜头可能分散注意。</td><td data-key="能改变判断的结果">临时提问形成支线，听众可以回看，讲师无需重讲。</td></tr><tr><td data-key="买家和任务">后置<br>大会与多语会务</td><td data-key="现成替代方案">Klobbi、瓦译或人工图记，加现场导播</td><td data-key="为什么可能不换">预算覆盖设备、彩排、应急和服务人员。软件只是成本之一。</td><td data-key="能改变判断的结果">先以一路画面接入已有导播，彩排证明能恢复和降级。</td></tr><tr><td data-key="买家和任务">暂缓<br>受限或保密会议</td><td data-key="现成替代方案">指定速记团队或受控设备，按项目交付</td><td data-key="为什么可能不换">可能限制云端处理、设备和数据留存。</td><td data-key="能改变判断的结果">核对具体合同与部署边界后再谈试点。</td></tr></tbody></table></div><h3>三条不同来源的需求信号</h3><p>一位教练在<a href="https://community.miro.com/ask-the-community-45/how-to-create-a-mind-map-in-real-time-by-voice-26178" rel="noreferrer" target="_blank">Miro 社区提问</a>里提到，自己打字画图妨碍专心倾听。<a href="https://shinsen-mc.co.jp/jadm31/media/jadm31_graphic_recording.pdf#page=1" rel="noreferrer" target="_blank">日本灾害医学会第 31 届学术会议通知</a>把语音和投影片转海报列为实验，并告知讲者可能出现理解偏差。<a href="https://kfqgw.beijing.gov.cn/zwgkkfq/zdlyxxgk/zfcg/202611/P020261116361930719011.pdf#page=46" rel="noreferrer" target="_blank">北京经开区采购文件 · 速记服务</a>对指定会议的外传审批、交付后删除有明确要求。三者分别提示操作负担、内容确认和数据边界，不代表普遍愿付价格。</p><div class="note"><strong>第一轮演示只做三分钟</strong><div>开场放两案，第二分钟让嘉宾撤回一个数字和一项决定，第三分钟让迟到者扫入旧图、发现更正并返回现场。请主办方直接对照现在的流程作选择。</div></div></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>05　 /　18</span></footer></section><section class="sheet " id="s06">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">06　 /　定价与成本</div><h1>同样讲四小时，付款单位各不相同</h1><p class="lead">假设一位主持人每月四天各做一场 60 分钟活动，单房、单路、每次 8 人。下表只核算所列功能的已知额度，不默认不同产品可承接同等听众、地区或服务。</p><div class="wide"><table class="dense"><colgroup><col style="width:21%"><col style="width:46%"><col style="width:33%"></colgroup><thead><tr><th>产品</th><th>按公开规则核算</th><th>四场的参考支出</th></tr></thead><tbody><tr><td data-key="产品"><a href="https://tellavibe.com/plans" rel="noreferrer" target="_blank">Tellavibe</a></td><td data-key="按公开规则核算">Live Sketch 按天扣 5 个免费分钟，220 × 15 = 3,300 点。Story 含 3,600 点。</td><td data-key="四场的参考支出">月付 $24，平均 $6/场。未算高清图和其他消耗。</td></tr><tr><td data-key="产品"><a href="https://sayweave.com/pricing" rel="noreferrer" target="_blank">Weave</a></td><td data-key="按公开规则核算">240 分钟超过 Pro 的 100 分钟。Meetings 有 1,200 分钟，使用 20%。</td><td data-key="四场的参考支出">月付 £12.99，平均约 £3.25/场，非分钟扣费。</td></tr><tr><td data-key="产品"><a href="https://justsayit.ai/pricing" rel="noreferrer" target="_blank">Just Say It</a></td><td data-key="按公开规则核算">Pro 月付 $20 含 180 分钟。加 90 分钟 $10，满足 8 人房上限。</td><td data-key="四场的参考支出">月付加包 $30，约 $7.50/场。未抵首购赠送。</td></tr><tr><td data-key="产品"><a href="https://recogra.app/docs/credits" rel="noreferrer" target="_blank">Recogra</a></td><td data-key="按公开规则核算">每场 100 点转写，另假设 20 条详情或要点合计 40 点，1 张图 30 点，共 170 点。</td><td data-key="四场的参考支出">四场税前 2,040 日元。首次预存至少 10,000 日元。</td></tr><tr><td data-key="产品"><a href="https://troopa.ai/canvases" rel="noreferrer" target="_blank">Troopa</a></td><td data-key="按公开规则核算">按一个主持席计，通话方看共享窗口。</td><td data-key="四场的参考支出">月付 $15。用量上限需另核。</td></tr><tr><td data-key="产品"><a href="https://www.klobbi.com/oracle/" rel="noreferrer" target="_blank">Klobbi Oracle</a></td><td data-key="按公开规则核算">包含接入、主持人协作与会后回顾，费用依项目而定。</td><td data-key="四场的参考支出">询价须报场次、并发会场、语种、人员与音源。</td></tr></tbody></table></div><h3>织语每月四小时的成本还缺哪些项</h3><p>项目第 20 号记录用同一份 920 秒定稿做模型试跑。三套混合方案文本估算分别约 ¥0.30、¥2.65、¥2.94。按相同说话密度乘 14,400 / 920 得 ¥4.70、¥41.48、¥46.02。未计听写、图像、外查、存储、设备、主持人和现场保障。缓存和发言密度会使结果偏离。</p><div class="note"><strong>建议先比较两种收费方式</strong><div>按主持人月付并含时长，适合反复开会的团队。按场计费且附一次彩排、现场支持和回顾，适合偶发活动。保留观众免付费入口。先拿到复用与付费信号，再决定正式价格。</div></div></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>06　 /　18</span></footer></section><section class="sheet " id="s07">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">07　 /　织语现状</div><h1>哪些能演示，哪些还不能承诺</h1><p class="lead">项目已有独立投影、候选预览、一次送出、黑屏和恢复同步。新视觉引擎、扫码探索与观众投稿有各自的入口和限制。销售演示应逐一说明所用模式。</p><div class="wide"><table class="dense"><colgroup><col style="width:21%"><col style="width:41%"><col style="width:38%"></colgroup><thead><tr><th>能力</th><th>本地证据</th><th>还有什么没被证明</th></tr></thead><tbody><tr><td data-key="能力">话题回访与多中心</td><td data-key="本地证据">项目第 18 号记录中，15 分 20 秒演讲第三轮在 01:55 出现两个核心，结尾 5 核心、8 分区。</td><td data-key="还有什么没被证明">同一素材多次调参。两个核心出现得早，不能证明分对了。</td></tr><tr><td data-key="能力">关系与依据</td><td data-key="本地证据">第三轮独立复核提出 13 条，人工复盘判 6 条成立。成立的 6 条里，现场新增 3、已有 1、漏 2。</td><td data-key="还有什么没被证明">固定输入复算补回的 2 条仍属区内。不能把全图的跨区线归功于这条复核路径。</td></tr><tr><td data-key="能力">否定与具体事实</td><td data-key="本地证据">第 20 号记录的三组首轮都漏了人工岛面积，部分方案保住“暂不”，另一些漏掉。</td><td data-key="还有什么没被证明">模型切换不能保证关键限定完整。需要新增未参与调参的多人材料。</td></tr><tr><td data-key="能力">大屏与手机</td><td data-key="本地证据">第 08 号记录有双端浏览器演练。只读地图上限 100 个连接、2 小时。工作台投稿另有 20 台上限。</td><td data-key="还有什么没被证明">依赖可信局域网和 HTTP。连接上限不是会场承载承诺，两部真机和后排阅读仍待验收。</td></tr><tr><td data-key="能力">撤回与公开范围</td><td data-key="本地证据">本轮 10 个测试文件 62 项通过，包含过期画面、撤回、公开数据和重连。</td><td data-key="还有什么没被证明">书展摘录仍有旧安排，说明传递正确和语义理解正确必须分别验收。</td></tr></tbody></table></div><h3>本轮能落地的一条新验收用例</h3><p>输入“取消周六的试展”后，公开图有两种合格状态。旧安排直接替换为“周六试展已取消”，或旧安排失效且清楚标为历史。若主语不明，先提醒主持人。单纯追加另一张更正卡会让两种相反说法同时存在。</p><div class="note"><strong>现场应该保留哪条信息</strong><div>建议把公开结论固定为“周六试展已取消。正式场地未定，两馆均未签约”。容量作为第二层按场馆并排，管理员可查看每次更正对应的原句。这样，最后进场的人也能分清一项安排和两项场地数据。</div></div>
+<p class="fine">来源为本项目 README、视觉引擎记录 08、18、20 和本次复跑。此处所说的“公开图”是程序生成的公开内容数据。投影设备上实际可见的区域、字号、停留时间须另测。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>07　 /　18</span></footer></section><section class="sheet " id="s08">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">08　 /　产品顺序</div><h1>先让旧结论可靠失效</h1><p class="lead">建议把接下来六周用于验证一个场景。每两周复核一次结果，达不到条件就缩小自动发布的范围。以下为建议排期，尚未修改应用功能。</p><div class="line"><b>01</b><div><h3>第 1–2 周　把改口落实到具体对象</h3><p>整理与发布模块共用一条修订记录。给事实保存对象、数值或状态、来源句、版本及替代对象。把“甲馆容量”和“试展安排”分开更新。参考 <a href="https://clarodiagrams.com/" rel="noreferrer" target="_blank">Claro</a> 的冲突提示和 <a href="https://tack.im/" rel="noreferrer" target="_blank">Tack</a> 的原话审阅。</p></div></div>
+<div class="note"><strong>验收动作</strong><div>在锁屏期间改数、取消和重新连接，检查主屏、手机和新导出的回顾。任何一处把取消项显示为仍生效都算失败。历史回放保留原时点，并明确后来有更正。</div></div>
+<div class="line"><b>02</b><div><h3>第 3–4 周　减少主持人需要做的决定</h3><p>交互与主持人一起确定哪些候选可直出。清楚的低风险复述沿用自动流程。数字、转述、隐私、因果与撤回冲突放到私端，显示变更前后和原句。支持确认、暂缓和撤下。借鉴 <a href="https://obsproject.com/kb/OBS-Studio-Overview" rel="noreferrer" target="_blank">OBS Studio</a> 的预览切换和 <a href="https://troopa.ai/canvases" rel="noreferrer" target="_blank">Troopa</a> 的私下操作。</p></div></div>
+<div class="note"><strong>验收动作</strong><div>主持人能在两次操作内看到依据并作决定。先验证一位主持人能否独立完成，再讨论专业导播。若审批使主线频繁中断，缩减自动推荐的数量。</div></div>
+<div class="line"><b>03</b><div><h3>第 5–6 周　验证观众回到主线的能力</h3><p>观众端保留正在读的位置，旧结论过期时就地标注，再提供回到当前问题的入口。把“现在在讲什么”和“我刚才看到了什么”分开。用 <a href="https://support.microsoft.com/zh-cn/teams/meetings/share-slides-in-microsoft-teams-meetings-with-powerpoint-live" rel="noreferrer" target="_blank">PowerPoint Live</a> 与 <a href="https://help.miro.com/hc/en-us/articles/34307373858450-Presentation-mode" rel="noreferrer" target="_blank">Miro</a> 的操作作为对照。</p></div></div>
+<div class="note"><strong>验收动作</strong><div>观众 A 看旧题，B 跟随大屏。改口后两端内容均更新，A 的视角不被抢走。A 一次操作返回当前问题，并能说出当前结论。</div></div>
+<p class="fine">暂缓完整白板编辑器、更多美术风格、大型投票系统和通用纪要替代。若测试显示主持人只愿意带走一份静态总结，转测会后成图与分享。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>08　 /　18</span></footer></section><section class="sheet " id="s09">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">09　 /　对照实验</div><h1>怎样证明观众真的更容易听懂</h1><p class="lead">用多段难度相近的新材料做交叉测试，保留从说完到屏幕可读的完整录像。以下数字是建议试点门槛，尚无观众实验结果。</p><h3>先做相同输入的产品核查</h3><p>把第 03 页三条原句录为自有普通话音频，再做双人打断、代他人发言、否定范围、旧题重提四个变体。对织语正式收音、讯飞听见、Tellavibe Brain 统一音源、增益和设备。仅支持文字或缺中文入口的工具单列，无法启动记缺测。</p>
+<h3>再做观众测试，和最省事的替代方案比</h3><p>至少 12 名首次观看者分成两组，用四段未调参材料轮换两种呈现顺序。基准用讲者现有投影片加会议笔记，实验组改用织语。相同材料在两组间交叉，每人只听一次。主持人、时长和问题固定。两名标注者独立记录事实和说完时刻，再对分歧复议。</p>
+<div class="wide"><table class="dense"><colgroup><col style="width:18%"><col style="width:46%"><col style="width:36%"></colgroup><thead><tr><th>指标</th><th>统一分母与判定</th><th>建议进入下一轮的条件</th></tr></thead><tbody><tr><td data-key="指标">理解</td><td data-key="统一分母与判定">每段结束独立回答最终选择、保留条件、发言人、责任人、取消项五题。未答计错。</td><td data-key="建议进入下一轮的条件">配对到材料后，正确率提升至少 10 个百分点。另列每题人数与错例。</td></tr><tr><td data-key="指标">及时</td><td data-key="统一分母与判定">每条合格短句从原声结束到大屏或手机首次正确且可读。分端报数，漏报计入分母。</td><td data-key="建议进入下一轮的条件">沿用项目初测目标，2 秒内至少 50%，5 秒内至少 95%。</td></tr><tr><td data-key="指标">更正</td><td data-key="统一分母与判定">逐端检查每个已确认撤回项，记录清除旧状态的帧和重连后的首帧。</td><td data-key="建议进入下一轮的条件">公开泄露、旧决定恢复或方向相反的有效结论均为 0。</td></tr><tr><td data-key="指标">回看</td><td data-key="统一分母与判定">每人一次寻回旧依据并回到当前题。另记讲者被打断次数。</td><td data-key="建议进入下一轮的条件">至少 10/12 人在 10 秒内返回，主持人中断不增加。</td></tr></tbody></table></div>
+<div class="note"><strong>失败后怎么选</strong><div>只要发生私密信息上屏，暂停自动公开，保留主持人手动控制。若理解无改善，继续比较静态双案表和实时图。若理解提高但操作太重，先压缩待核队列。小样本只作设计决策，不宣称显著性。</div></div></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>09　 /　18</span></footer></section><section class="sheet " id="s10">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">10　 /　商业验证与方法</div><h1>先验证谁愿意用第二次</h1><p class="lead">建议用现有项目社群、培训合作方和会务供应商分别招募主持人、付款人和技术执行人。三类角色分开问，记录上次实际投入和下一次安排。</p><div class="wide"><table class="dense"><colgroup><col style="width:21%"><col style="width:43%"><col style="width:36%"></colgroup><thead><tr><th>验证环节</th><th>具体动作</th><th>继续或停止的依据</th></tr></thead><tbody><tr><td data-key="验证环节">回溯 6 场活动</td><td data-key="具体动作">各找两位项目主持人、引导师、会务人员。请看上次会议页、实际修改和交付记录。</td><td data-key="继续或停止的依据">至少三个独立团队能指出相似错读或重做成本，再投入试点。</td></tr><tr><td data-key="验证环节">提供两种试点</td><td data-key="具体动作">A 为主持人自助，含约定时长。B 按场包含彩排、导播备用画面、公开回顾。记录愿替掉的费用。</td><td data-key="继续或停止的依据">用对方可交付的日期、采购步骤、预算范围检验。把团队版与服务版分账。</td></tr><tr><td data-key="验证环节">观察四周</td><td data-key="具体动作">追踪第二次使用、准备分钟、修正次数、观众理解和售后工时。</td><td data-key="继续或停止的依据">三个试点至少两家自愿再用，一家进入付费流程才扩大。否则回到具体任务。</td></tr></tbody></table></div>
+<h3>没有证据支持的判断</h3><p>以上人数与门槛是招募建议。本轮未访谈、询价或成交。没有可比的营收、活跃用户、国内付费渗透率和会场支持成本，不估市场份额。可先按可触达组织数 × 每年合格场次 × 实际成交率 × 每场净收入做小范围预测。</p>
+<h3>如何读附录</h3><p>2026 年 12 月 15 日按中文、英文和日文检索实时语音成图、现场图记、会议画布、互动演示、同传上屏及 AI グラレコ。保留能替代环节且有官方说明、仓库或原始研究的对象。包括旧版七项对照，研究原型和人工服务也各计一项。每条下方为可点击原始出处。</p>
+<h3>证据等级和边界</h3><p>79 个外部链接中，76 个对应 32 项档案，另 3 个需求信号见第 05 页。链接数不等于独立样本数。官网能力均为厂商口径，应用商店按开发者说明，代码仓库未部署。<a href="https://arxiv.org/pdf/2502.01564" rel="noreferrer" target="_blank">MeetMap 研究</a>中的十对参与者偏好地图，不能证明大屏能改善理解。未找到说明记为待核。价格按所列地区、周期与币种，不含汇率推算。</p>
+<p class="fine">读附录时可从第 11、12 页的直接竞品开始。第 13 页关注其他形态，第 14–15 页看研究与会议产品，第 16–18 页看演示、控场与服务。离线阅读不需要外部网络，访问链接需要联网。</p></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>10　 /　18</span></footer></section><section class="sheet appendix" id="s11">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">11　 /　附录　 /　逐项证据</div><h1>直接对手　/　记录与分发</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>01</span><h2>Tellavibe</h2><small>现场成图　 /　自拟文字</small></div>
+ <p>Brain 持续扩图，Infographic 把数字做成对照海报。可随话切换风格。实见撤销和重绘。Director 可调风格，逐句审后再发待核。可投副屏，手机扫码跟看新画面。能否留在旧分支待测。可选带声音回放、海报 PDF 和 SRT。默认作品保存在设备端，语音转写走外部服务。</p>
+ <p><b>计费</b>　Live Sketch 每天 5 分钟免费，之后 15 点/分钟。月付 $9 含 1,200 点，$24 含 3,600 点。</p>
+ <p><b>复测</b>　让后排只读最后一帧，判断试展是否取消。测试手机能否在换题时留在旧节点。</p><div class="refs"><a href="https://tellavibe.com/modes/graphic-recording" rel="noreferrer" target="_blank">现场与扫码</a><a href="https://tellavibe.com/themes/brain" rel="noreferrer" target="_blank">长图</a><a href="https://tellavibe.com/plans" rel="noreferrer" target="_blank">价格</a><a href="https://tellavibe.com/director-mode" rel="noreferrer" target="_blank">导演模式</a><a href="https://tellavibe.com/privacy" rel="noreferrer" target="_blank">数据</a></div></article><article class="record">
+ <div class="title"><span>02</span><h2>Weave</h2><small>现场成图　 /　交互样例</small></div>
+ <p>按发言人连卡，分歧、决定与待办可并存。草案可用虚线表示。样例有改名和导出入口。官方称改名回写关联卡、回放和导出。免登录只读链接，隐私页明确地图、回放与逐字稿一起共享。可撤销。回放演变，导出 Markdown、PNG、SVG。厂商称不留音频，保留定稿和画板。</p>
+ <p><b>计费</b>　每月免费 15 分钟。Pro £4.99 含 100 分钟，Meetings £12.99 含 1,200 分钟。</p>
+ <p><b>复测</b>　用一段明确不公开的发言测试地图和逐字稿各自的分享范围。</p><div class="refs"><a href="https://sayweave.com/meeting-notes" rel="noreferrer" target="_blank">会议</a><a href="https://sayweave.com/" rel="noreferrer" target="_blank">草稿</a><a href="https://sayweave.com/demo" rel="noreferrer" target="_blank">样例</a><a href="https://sayweave.com/pricing" rel="noreferrer" target="_blank">价格</a><a href="https://sayweave.com/privacy" rel="noreferrer" target="_blank">分享边界</a></div></article><article class="record">
+ <div class="title"><span>03</span><h2>讯飞听见</h2><small>现场成图　 /　官方操作说明</small></div>
+ <p>PC 实时录音时生成当前思维框架，停录后按整场刷新。导入文件走转写后成图。转写旁可放大看图。人工锁住某一版、改一处的传播规则待核。可看大图。另有讯飞同传字幕服务，不能把字幕扫码当作导图分发。可复制、下载。需验证会后重排是否保留现场讨论路径。</p>
+ <p><b>计费</b>　官网将客户端实时录音转文字列为免费。导图额度、时长及商用投影计费待核。</p>
+ <p><b>复测</b>　录到一半暂停投影，改口再回到旧议题。测实时与结束版的差异。</p><div class="refs"><a href="https://www.iflyrec.com/zhuanxie/67f7a178.html" rel="noreferrer" target="_blank">生成时点</a><a href="https://www.iflyrec.com/html/iflyrecAssistant.html" rel="noreferrer" target="_blank">客户端</a><a href="https://www.iflyrec.com/helpCenter_features_meeting/helpCenter_features_meeting.html" rel="noreferrer" target="_blank">字幕产品</a></div></article><article class="record">
+ <div class="title"><span>04</span><h2>Klobbi Oracle</h2><small>现场成图　 /　官方方案</small></div>
+ <p>音控台输入，转写驱动 AI 画布，和多语字幕、投票、问答同场运行。主持人管理现场，可审核提问。逐条审核画布内容的能力待查。画布上会场大屏。手机可扫码看字幕、翻译及互动，独立历史地图待核。会后向观众发画布、摘要、投票和问题，另给主办方数据。</p>
+ <p><b>计费</b>　按活动询价，项目经理与场馆音视频团队配合。所需语种需逐场确认。</p>
+ <p><b>复测</b>　比较接入、彩排、回顾送达的总工时。把问题审核和图上事实审核分测。</p><div class="refs"><a href="https://www.klobbi.com/oracle/ai-graphic-recording/" rel="noreferrer" target="_blank">画布</a><a href="https://www.klobbi.com/oracle/" rel="noreferrer" target="_blank">交付与报价</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>11　 /　18</span></footer></section><section class="sheet appendix" id="s12">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">12　 /　附录　 /　逐项证据</div><h1>直接对手　/　图与决策</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>05</span><h2>Just Say It</h2><small>现场成页　 /　官方与商店</small></div>
+ <p>房间对话即时形成页面、图表和主题。每个话题附数字、决策、负责人。可让 AI 联席主持参与。播出前逐条审批待核。商店说明可滑动浏览主题，再跳回直播。是否改变他人视角待测。页面回放、文字记录和会后交接。</p>
+ <p><b>计费</b>　免费 30 分钟/月。Pro 每月 $20 或年付 $220，每月 180 分钟，单房上限 10 人。</p>
+ <p><b>复测</b>　让一名观众自行看旧主题，在主持人纠正时检查旧页有无失效标记。</p><div class="refs"><a href="https://justsayit.ai/" rel="noreferrer" target="_blank">产品</a><a href="https://play.google.com/store/apps/details?id=ai.justsayit.app" rel="noreferrer" target="_blank">回到现场</a><a href="https://justsayit.ai/pricing" rel="noreferrer" target="_blank">定价</a></div></article><article class="record">
+ <div class="title"><span>06</span><h2>Tack</h2><small>现场成图　 /　早期产品</small></div>
+ <p>会中生成议题、决策和未决事项的分支，检测跑题。原句、说话人和置信信息可见，可编辑或驳回决定。公开图和草稿是否隔离待查。官网展示共享结果图。同步给场外手机的方式待核。保存文字、发言人、支持决定的摘录及时间线，输出负责人。</p>
+ <p><b>计费</b>　邀请制早期体验，分批开放，正式价格待核。</p>
+ <p><b>复测</b>　让主持人保留一个重要岔题、稍后点回，检查会否打断原主线。</p><div class="refs"><a href="https://tack.im/" rel="noreferrer" target="_blank">引用与准入</a><a href="https://tack.im/visual" rel="noreferrer" target="_blank">地图</a><a href="https://tack.im/privacy" rel="noreferrer" target="_blank">数据</a></div></article><article class="record">
+ <div class="title"><span>07</span><h2>Troopa</h2><small>现场成图　 /　官方流程</small></div>
+ <p>在 Teams、Zoom 或 Meet 通话中，经口令或接受建议启动导图、SWOT、甘特图等。先私看建议，能手改或口述移动、改名、添加，再展示窗口。分享窗口后全场看板。私下修改是否会立即同步给观众待测。支持下载画布。可把模板变成工作坊成果。</p>
+ <p><b>计费</b>　试用 14 天，之后 $15/席/月。</p>
+ <p><b>复测</b>　已共享时再改敏感条目，录下参会端，检查是否有单独的待播版本。</p><div class="refs"><a href="https://troopa.ai/canvases" rel="noreferrer" target="_blank">流程与定价</a></div></article><article class="record">
+ <div class="title"><span>08</span><h2>Claro</h2><small>现场成图　 /　官方方案</small></div>
+ <p>边说边画架构、数据流、流程和责任等多视图，可标明尚未解决的争议。官方称口头更正能修图，矛盾标红至解决。同一句可落到多张图。主界面并置记录、图和摘要，独立手机视角待核。面向顾问交付设计全图，可读 Teams 记录。</p>
+ <p><b>计费</b>　新账号 10 点。Starter €9.99/月含 150 点，厂商折算约 1.5 小时会议。</p>
+ <p><b>复测</b>　分清“甲同意、乙反对”和“甲改口”两类输入，测跨图撤回是否一致。</p><div class="refs"><a href="https://clarodiagrams.com/" rel="noreferrer" target="_blank">更正与价格</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>12　 /　18</span></footer></section><section class="sheet appendix" id="s13">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">13　 /　附录　 /　逐项证据</div><h1>场景变体　/　分组与分段</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>09</span><h2>Recogra</h2><small>现场卡片　 /　官方操作说明</small></div>
+ <p>实时转写、议题卡和下一个问题。总结图按议程及小组另行生成。主持人切换各组进度，结束后展示汇总图。各组手机录音，参与者扫码查看，可各选翻译语言。小组与全体可分别出图，适合共识工作坊。</p>
+ <p><b>计费</b>　税前 3 日元/点。转写每 36 秒 1 点，详情或要点每条 2 点，每张图 30 点。预存至少 1 万日元。</p>
+ <p><b>复测</b>　六组同开时算总轨道分钟和出图数，不能只按会议时长。</p><div class="refs"><a href="https://recogra.app/" rel="noreferrer" target="_blank">多组交付</a><a href="https://recogra.app/docs/credits" rel="noreferrer" target="_blank">积分规则</a></div></article><article class="record">
+ <div class="title"><span>10</span><h2>CFAI</h2><small>现场成图　 /　官方方案</small></div>
+ <p>Windows 上由语音形成主题簇与概念关系，重点是说话人跟住讨论。可在设备本地处理，云端能力可选。公开版隔离待核。主讲人自看和多人通话可用。远端参与者独立浏览未证实。会后可导出逐字稿与总结。</p>
+ <p><b>计费</b>　功能页列 Pro €3.99/月含 250 云点。旧索引价不同，采购前核结算。</p>
+ <p><b>复测</b>　关闭网络后检查转写、语义图和摘要各自还能做什么。</p><div class="refs"><a href="https://cfai.io/tools/ai-cognitive-map/" rel="noreferrer" target="_blank">地图与现价</a></div></article><article class="record">
+ <div class="title"><span>11</span><h2>MeetSketch</h2><small>分段出图　 /　商店说明</small></div>
+ <p>日本商店介绍称会中检测讨论节点，分批出图，并提供数字查证和矛盾提醒。需要验证提醒和图是否一起发给客户。可把生成的图发团队，现场持续跟随待核。图、摘要和纪要可分享。开发者称声音经服务器处理后丢弃。</p>
+ <p><b>计费</b>　日本商店列免费下载，说明标注测试期需邀请。正式价格待核。</p>
+ <p><b>复测</b>　把同一议题讲三次，检查后出的图有无标注先前错误。</p><div class="refs"><a href="https://apps.apple.com/jp/app/meetsketch/id6770020976" rel="noreferrer" target="_blank">商店与限制</a></div></article><article class="record">
+ <div class="title"><span>12</span><h2>ZeroPrep</h2><small>现场成页　 /　开源仓库</small></div>
+ <p>持续听麦克风，实时编排数字、引文和图，可预置图片及描述，自动选用。讲者选音源、准备图片和停止收音。播前审图待核。全屏画布，独立观众控制待核。导出 PDF 或 PowerPoint。需另配模型服务。</p>
+ <p><b>计费</b>　MIT 代码，部署及语音、生成费用另计。原型不等同商用承诺。</p>
+ <p><b>复测</b>　主持人临时跳到新例子再回访，观察配图误触发和镜头稳定性。</p><div class="refs"><a href="https://github.com/ramsrigouthamg/zeroprep" rel="noreferrer" target="_blank">项目说明</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>13　 /　18</span></footer></section><section class="sheet appendix" id="s14">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">14　 /　附录　 /　逐项证据</div><h1>研究与会议　/　组织记录</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>13</span><h2>MeetMap</h2><small>现场成图　 /　论文实验</small></div>
+ <p>两种方式分别由用户排布 AI 摘要节点，或由 AI 排好再让用户修。交互设计对照了组织权的分配。研究对象为 10 对参与者，共 20 人，在线协作结果不能外推到礼堂后排。研究报告讨论共同理解、认知负担和参与感。</p>
+ <p><b>计费</b>　研究原型，无销售报价。</p>
+ <p><b>复测</b>　让主持人只纠正争点，比较逐条确认和高风险才确认的工作量。</p><div class="refs"><a href="https://arxiv.org/abs/2502.01564" rel="noreferrer" target="_blank">摘要</a><a href="https://arxiv.org/pdf/2502.01564" rel="noreferrer" target="_blank">实验方法</a></div></article><article class="record">
+ <div class="title"><span>14</span><h2>腾讯会议</h2><small>实时笔记　 /　官方操作说明</small></div>
+ <p>元宝笔记会中追踪观点和待办，按成员看观点。图文纪要另计。极速模式支持手动立即总结/刷新，标准模式更新间隔较长。会中侧边栏仅自己可见，可另看笔记弹幕。会后延续笔记。图文总结和逐字稿各有额度。</p>
+ <p><b>计费</b>　免费档每月标准笔记 100 分钟、标准逐字稿 300 分钟、智能纪要合计 2 次，互不通用。</p>
+ <p><b>复测</b>　让迟到者只用侧栏追上前一轮，再与可回看的现场图比较。</p><div class="refs"><a href="https://meeting.tencent.com/support/topic/2221/" rel="noreferrer" target="_blank">侧栏</a><a href="https://meeting.tencent.com/support/topic/2242/" rel="noreferrer" target="_blank">分项额度</a><a href="https://meeting.tencent.com/ai-tab/ai-assistant/index.html" rel="noreferrer" target="_blank">图文纪要</a></div></article><article class="record">
+ <div class="title"><span>15</span><h2>飞书智能纪要</h2><small>会中图表　 /　官方操作说明</small></div>
+ <p>视频旁的 AI 视图实时提炼，可给出饼图、表格等。组织内权限和会议文档是交付入口，主持人审后上大屏待核。参会者会中看实时总结，分享整张持续生长的图待核。妙记结合回放、逐字稿、章节、待办，可在文档继续协作。</p>
+ <p><b>计费</b>　妙记录音生成纪要每分钟 0.5 点，不足整分钟上取整。会议和组织版本须分开查。</p>
+ <p><b>复测</b>　比较已在飞书的团队会后追任务是否还需要额外应用。</p><div class="refs"><a href="https://www.feishu.cn/content/article/7594772423082396858" rel="noreferrer" target="_blank">实时图表</a><a href="https://www.feishu.cn/hc/zh-CN/articles/808156011479-%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81%E7%94%A8%E9%87%8F%E9%A2%9D%E5%BA%A6%E8%AF%B4%E6%98%8E" rel="noreferrer" target="_blank">录音计量</a><a href="https://www.feishu.cn/hc/zh-CN/articles/244959839578-%E5%9C%A8%E8%A7%86%E9%A2%91%E4%BC%9A%E8%AE%AE%E4%B8%AD%E4%BD%BF%E7%94%A8%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81" rel="noreferrer" target="_blank">会议使用</a></div></article><article class="record">
+ <div class="title"><span>16</span><h2>钉钉闪记与听记</h2><small>实时转写　 /　官方说明</small></div>
+ <p>闪记转写并标注发言人。听记工具可生成导图并插入纪要，出图时点待核。听记连接区分个人和组织归属，组织授权独立。多端记录同步。没有据此认定会场直播地图。图文纪要、文档导出和工具连接。</p>
+ <p><b>计费</b>　本轮未核实组织版本及制图费用。</p>
+ <p><b>复测</b>　将落到个人账号的录音改成组织交付，验证实际可用的权限和移交步骤。</p><div class="refs"><a href="https://www.dingtalk.com/qidian/page-ZcID2hkk.html" rel="noreferrer" target="_blank">闪记</a><a href="https://n.dingtalk.com/dingding/fm-guide-page/minutes-connect-guide.html" rel="noreferrer" target="_blank">听记与导图</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>14　 /　18</span></footer></section><section class="sheet appendix" id="s15">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">15　 /　附录　 /　逐项证据</div><h1>会议替代　/　个人工具</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>17</span><h2>得到大脑录音台</h2><small>实时笔记　 /　官方操作说明</small></div>
+ <p>边说边生成初步纪要，手动标记可抓前后文。停录后另做完整转写和总结。用户点一次记重点，可另设分享权限。结束后通过 NFC 或二维码带走要点。与会中扫码看图分开看。适合现场交接，需区分结束页即时稿和之后的正式笔记。</p>
+ <p><b>计费</b>　录音台帮助页列免费用户 600 分钟/月。硬件另购。大脑会员正价 ¥399/年，非套装价。</p>
+ <p><b>复测</b>　观众散场时只给十秒，测能否拿走一份清楚标明版本的记录。</p><div class="refs"><a href="https://doc.biji.com/docs/IbMswjROViMntjkLMqice4cSnse" rel="noreferrer" target="_blank">会中与正式稿</a><a href="https://doc.biji.com/docs/RpRIwmLpLiM3ngkR7SRcffALnX1" rel="noreferrer" target="_blank">硬件与扫码</a><a href="https://doc.biji.com/docs/AyPewORJhirCEzkuiBWcvCBfn0c" rel="noreferrer" target="_blank">会费</a></div></article><article class="record">
+ <div class="title"><span>18</span><h2>Otter</h2><small>实时转写　 /　官方操作说明</small></div>
+ <p>实时分人转写，结合录音、高亮和评论梳理记录。可核对声音和说话人。帮助页提示重新标人后不可据此重生成 Summary。协作会话页，公开观众地图待核。回放录音与逐字稿，适合查证引言。</p>
+ <p><b>计费</b>　Basic 300 分钟/月。Pro 标准月付 $16.99/用户，列 1,200 分钟应用内录制，不套用活动折扣。</p>
+ <p><b>复测</b>　更正一个说话人，看引言、摘要、结果页和已分享副本分别怎么变。</p><div class="refs"><a href="https://otter.ai/pricing" rel="noreferrer" target="_blank">价格</a><a href="https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview" rel="noreferrer" target="_blank">会话与改名</a></div></article><article class="record">
+ <div class="title"><span>19</span><h2>Meetily</h2><small>本机听写　 /　仓库与价格页</small></div>
+ <p>本机语音转写与本地处理，可在不派会议机器人的情况下使用。社区版和 Pro 权益应分查，尤其是分人能力。偏向记录者桌面。本次未核实独立观众端。本地生成会议记录，适合作为敏感访谈的替代起点。</p>
+ <p><b>计费</b>　社区版免费，Pro 年付 $120/用户，折 $10/月。</p>
+ <p><b>复测</b>　断网后看中文专名、多人区分和会后搜索。不要把本地运行当作中文准确率。</p><div class="refs"><a href="https://github.com/Zackriya-Solutions/meetily" rel="noreferrer" target="_blank">社区版</a><a href="https://meetily.ai/pricing" rel="noreferrer" target="_blank">付费边界</a></div></article><article class="record">
+ <div class="title"><span>20</span><h2>Xmind</h2><small>按键成图　 /　官方操作说明</small></div>
+ <p>iPhone 和 iPad 边录边转写，录好后点按转可编辑导图。转图需联网和 AI 点数，用户可继续编辑。导图可分享。订阅另含 Pitch 演示，未核实收音时导图同播。原转写存于中心主题备注。</p>
+ <p><b>计费</b>　适用兼容 Apple Intelligence 的 iOS/iPadOS 26+ 设备。Premium 列每月 500 AI 点。</p>
+ <p><b>复测</b>　测讲者录完到能发第一张可用图的完整时间。</p><div class="refs"><a href="https://xmind.com/user-guide/record-to-map/ios" rel="noreferrer" target="_blank">转换步骤</a><a href="https://xmind.com/pricing" rel="noreferrer" target="_blank">额度与演示</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>15　 /　18</span></footer></section><section class="sheet appendix" id="s16">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">16　 /　附录　 /　逐项证据</div><h1>演示与协作　/　主讲与跟随</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>21</span><h2>Miro</h2><small>实时转写　 /　官方操作说明</small></div>
+ <p>视频通话可实时写入白板 Doc。便签可按关键词、作者等聚类并另行投票。讲者备注独立。演示者可退回画布，再召回到幻灯片。参与者可离开演示自由浏览、再加入。工作板持续编辑。转写、分组、演示分属不同动作。</p>
+ <p><b>计费</b>　Starter 年付折 $8/人/月，Business 折 $20。发起视频通话须看 Business 或 Enterprise 角色。</p>
+ <p><b>复测</b>　把同一讨论交给熟练引导师，比较手工分组的时间和错误。</p><div class="refs"><a href="https://help.miro.com/hc/en-us/articles/21992143796754-Video-calls" rel="noreferrer" target="_blank">视频转写</a><a href="https://help.miro.com/hc/en-us/articles/34307373858450-Presentation-mode" rel="noreferrer" target="_blank">脱离与重回</a><a href="https://help.miro.com/hc/en-us/articles/4409706795410-Clustering" rel="noreferrer" target="_blank">聚类</a><a href="https://help.miro.com/hc/en-us/articles/360017572274-Voting" rel="noreferrer" target="_blank">投票</a><a href="https://miro.com/pricing/" rel="noreferrer" target="_blank">价格</a></div></article><article class="record">
+ <div class="title"><span>22</span><h2>Boardmix 博思白板</h2><small>协作画布　 /　官方操作说明</small></div>
+ <p>先把内容放入共享白板，再从画布发起互动演示。演示者可设权限决定是否强制跟随。协作者收到演示通知。扫码免账号路径待核。白板延续协作，适合已有材料的工作坊。</p>
+ <p><b>计费</b>　官方商店有免费档、白板会员与 AI 档。限时促销不取作长期基准。</p>
+ <p><b>复测</b>　测主持人收回视角时，移动端是否记住离开前读到的对象。</p><div class="refs"><a href="https://boardmix.cn/help/guide/66/1682059213153449" rel="noreferrer" target="_blank">跟随</a><a href="https://boardmix.cn/" rel="noreferrer" target="_blank">白板</a><a href="https://boardmix.cn/price/" rel="noreferrer" target="_blank">会员</a></div></article><article class="record">
+ <div class="title"><span>23</span><h2>PowerPoint Live</h2><small>幻灯片　 /　官方操作说明</small></div>
+ <p>Teams 内展示预制页面。另有 PowerPoint 演讲自动字幕能力。演示者可限制私人浏览。网页版实时演示与 Teams 路径需分开。Teams 允许时，观众能独立翻页并同步到演示者。网页版旧“演示直播”已弃用。沿用源幻灯片，注意会议文件的上传位置与参与者权限。</p>
+ <p><b>计费</b>　按 Microsoft 365 与 Teams 许可核价。已有授权的组织应先计算增量成本。</p>
+ <p><b>复测</b>　对照预制幻灯片加字幕，重点测临时改口产生的新内容是否值得额外开工具。</p><div class="refs"><a href="https://support.microsoft.com/zh-cn/teams/meetings/share-slides-in-microsoft-teams-meetings-with-powerpoint-live" rel="noreferrer" target="_blank">Teams浏览</a><a href="https://support.microsoft.com/zh-cn/powerpoint/present-with-real-time-automatic-captions-or-subtitles-in-powerpoint" rel="noreferrer" target="_blank">字幕</a><a href="https://support.microsoft.com/zh-cn/powerpoint/present-live-engage-your-audience-with-live-presentations" rel="noreferrer" target="_blank">弃用公告</a></div></article><article class="record">
+ <div class="title"><span>24</span><h2>Prezi</h2><small>缩放演示　 /　官方方案</small></div>
+ <p>从可缩放画布跳转到不同主题，适合有准备的非线性讲述。可用移动应用控制演示。观众跟着讲者镜头浏览。个人回看同一时刻待核。可从模板或 PowerPoint 起步，提前编排返回路径。</p>
+ <p><b>计费</b>　Basic 免费，更多 AI 与演示权益按版本区分。</p>
+ <p><b>复测</b>　从同一个问题岔开讲案例后回到全景，测方向感和重新定位用时。</p><div class="refs"><a href="https://prezi.com/lp/powerpoint-alternative/" rel="noreferrer" target="_blank">画布</a><a href="https://support.prezi.com/hc/en-us/articles/360003478934-Guide-to-Prezi-plans" rel="noreferrer" target="_blank">版本</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>16　 /　18</span></footer></section><section class="sheet appendix" id="s17">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">17　 /　附录　 /　逐项证据</div><h1>互动与控场　/　现场反馈</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>25</span><h2>Gamma</h2><small>卡片演示　 /　官方操作说明</small></div>
+ <p>按提示做幻灯片，演示时用聚光引导视线，可快速编辑。演讲者视图与备注可用于预排。可发跟随链接，观众点头像跟看。可导出 PDF、PPTX、PNG、Google Slides。</p>
+ <p><b>计费</b>　免费档每次提示最多生成 10 页。</p>
+ <p><b>复测</b>　让讲师先做一份卡片，再插入一段未写在稿里的追问，测接回主线的成本。</p><div class="refs"><a href="https://help.gamma.app/en/articles/8032935-what-s-the-best-way-to-present-my-gamma" rel="noreferrer" target="_blank">讲者视图</a><a href="https://gamma.app/pricing" rel="noreferrer" target="_blank">免费额度</a></div></article><article class="record">
+ <div class="title"><span>26</span><h2>Slido</h2><small>互动问答　 /　官方方案</small></div>
+ <p>从手机提问、投票，接入现有幻灯片。Professional 明列问题审核，主持人控制公开的提问。参与端与呈现端分离，可整合 PowerPoint。活动结果适合接主持人复盘。</p>
+ <p><b>计费</b>　Basic 最多 100 人。Professional 列最多 1,000 人和提问审核，单场与年度分开核。</p>
+ <p><b>复测</b>　比较一条敏感提问从提交到获准出现要几步，是否能拆分审核员。</p><div class="refs"><a href="https://www.slido.com/pricing" rel="noreferrer" target="_blank">功能与档位</a><a href="https://www.slido.com/pricing?plan=one-time" rel="noreferrer" target="_blank">单场方案</a></div></article><article class="record">
+ <div class="title"><span>27</span><h2>Mentimeter</h2><small>互动演示　 /　官方操作说明</small></div>
+ <p>把互动问题插入演示，按参与人数管理场次。Pro、Conference 或 Enterprise 可审核 Q&amp;A、交给协作者，再选择问题全屏。参与端作答，主屏控制何时显示问题。演示与回答作为课后讨论材料。</p>
+ <p><b>计费</b>　帮助页以 2026 年 11 月 4 日区分免费档。此前注册每月 50 人，可有一次超额。此后注册不限参会人数，限制会后查看结果。</p>
+ <p><b>复测</b>　测讲师一人控场与另设助手时的打断次数和等待时间。</p><div class="refs"><a href="https://help.mentimeter.com/en/articles/1840522-moderate-your-q-a-session-to-ensure-a-great-experience" rel="noreferrer" target="_blank">问题审核</a><a href="https://www.mentimeter.com/plans" rel="noreferrer" target="_blank">定价</a><a href="https://help.mentimeter.com/en/articles/1258367-what-is-included-in-the-free-account" rel="noreferrer" target="_blank">免费规则</a></div></article><article class="record">
+ <div class="title"><span>28</span><h2>瓦译 AI 同传</h2><small>实时字幕　 /　官方方案</small></div>
+ <p>会场音源进转写和翻译，向主屏、导播和扫码手机分发。操作员监看和订正姓名、型号、数字等。大屏、直播纯净字幕源与手机按不同版式接收同一字幕数据。交付包括术语准备、视效、联调与运行保障。</p>
+ <p><b>计费</b>　未核到适用于本场景的统一标价，需按项目范围询价。</p>
+ <p><b>复测</b>　以标准字幕信号接一次外部导播，检查画布出错时能否保留字幕。</p><div class="refs"><a href="https://www.abcfanyi.com/insights/meeting-ai-captions-guide.html" rel="noreferrer" target="_blank">实施指南</a><a href="https://www.abcfanyi.com/cases.html" rel="noreferrer" target="_blank">案例页</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>17　 /　18</span></footer></section><section class="sheet appendix" id="s18">
+ <header><span><b>织语</b>　VOXWEAVE　 /　产品研究</span><span>2026 . 12 . 15</span></header>
+ <div class="sheetbody"><div class="kicker">18　 /　附录　 /　逐项证据</div><h1>控场与服务　/　手工对照</h1><p class="lead">功能按所链接范围整理。“复测”是建议动作。费用以标明的版本为限。</p><article class="record">
+ <div class="title"><span>29</span><h2>OBS Studio</h2><small>直播导播　 /　开源与文档</small></div>
+ <p>来自窗口等来源的画面可组合成场景。工作室模式预览与直播分开，操作员确认后切换。观众看已送出的节目画面。开源录制与推流，可作为织语输出的下游。</p>
+ <p><b>计费</b>　免费开源。导播员和设备工时另计。</p>
+ <p><b>复测</b>　带着已投出的错误测试黑屏、替换、恢复，记录观众所见。</p><div class="refs"><a href="https://obsproject.com/kb/OBS-Studio-Overview" rel="noreferrer" target="_blank">工作室模式</a><a href="https://github.com/obsproject/obs-studio" rel="noreferrer" target="_blank">仓库</a></div></article><article class="record">
+ <div class="title"><span>30</span><h2>reveal.js</h2><small>讲者视图　 /　开源与文档</small></div>
+ <p>HTML 演示文稿，按页组织讲述。独立窗口显示备注、下一页和可重置计时器。演讲者信息留在第二窗，观众看主窗口。源文件可继续编辑，适合技术演讲。</p>
+ <p><b>计费</b>　开源框架。自行制作、托管与运维。</p>
+ <p><b>复测</b>　把下一页预知改成下一张待核卡，比较主持人是否更少切换窗口。</p><div class="refs"><a href="https://revealjs.com/speaker-view/" rel="noreferrer" target="_blank">讲者窗口</a><a href="https://revealjs.com/" rel="noreferrer" target="_blank">项目</a></div></article><article class="record">
+ <div class="title"><span>31</span><h2>Kialo Edu</h2><small>论证地图　 /　官方说明</small></div>
+ <p>每条主张可再接支持或反对的理由，形成层层论证。教师可设置任务和匿名参与。学员共同阅读与扩展争点树，匿名不代表教师不可识别。讨论图保留对具体主张的回应与来源。</p>
+ <p><b>计费</b>　官方说明免费提供。</p>
+ <p><b>复测</b>　先让两位标注者各自连出支持、反驳和让步，再评 AI 连线。</p><div class="refs"><a href="https://www.kialo-edu.com/features" rel="noreferrer" target="_blank">论证图</a><a href="https://www.kialo-edu.com/pricing-why-kialo-is-free" rel="noreferrer" target="_blank">免费政策</a></div></article><article class="record">
+ <div class="title"><span>32</span><h2>P3wave 人工图记</h2><small>人工成图　 /　服务商报价</small></div>
+ <p>真人随活动在纸张或 iPad 上画图，组织重点与叙事。可根据活动调整，具体核稿与改图要提前约定。现场看图，活动后可用于回顾。适合有纪念、品牌及总结需求的会场。</p>
+ <p><b>计费</b>　日本参考价，活动现场每小时 66,000 日元起，免准备会议 22,000 日元/小时，页面标含税，差旅另计。</p>
+ <p><b>复测</b>　若主办方主要买纪念海报，比较人工图记和软件辅助的交付质量。</p><div class="refs"><a href="https://p3wave.com/service/grareco" rel="noreferrer" target="_blank">服务与价格</a></div></article></div>
+ <footer><span>织语竞品调研　 /　中文现场演示</span><span>18　 /　18</span></footer></section></div>
+</main>
+<main class="panel" id="matrix" hidden><div class="kicker">全部档案　 /　2026-12-15</div><h1>让谁来做现场记录？</h1>
+<p class="lead">按要解决的问题筛选，勾选 1–4 项与织语并排看。点击名称可与织语逐项比较。未核实的能力不能据此判定为缺失。</p>
+<div class="bar"><input type="search" placeholder="搜产品、场景或功能" id="q" aria-label="搜索产品或功能">
+<select id="cat" aria-label="按类别筛选"><option value="">全部类别</option><option>直接对手</option><option>场景变体</option><option>研究原型</option><option>会议替代</option><option>演示与协作</option><option>互动与控场</option><option>人工服务</option></select>
+<select id="tag" aria-label="按关注点筛选"><option value="">全部关注点</option><option>实操</option><option>中文</option><option>观众</option><option>回看</option><option>投影</option><option>审核</option><option>归因</option><option>更正</option><option>本地</option></select>
+<button id="clear">重置</button><button id="csv">导出所筛 CSV</button></div>
+<div class="status"><b id="count" aria-live="polite"></b><button id="clearPick" hidden>取消选择</button><button id="compare" class="primary" disabled>并排对照</button></div>
+<div id="tgrid"></div><p class="fine">筛选是阅读索引，标签表示有相关证据或观察，其中“中文”含中国市场产品与中文文字试用。限时优惠、并发、服务地区和终端条件以实际结算与接入为准。</p></main>
+<dialog id="details" aria-labelledby="dtitle"><div class="status"><b id="dtitle">对照</b><label class="include"><input id="withOwn" type="checkbox" checked> 包含织语</label><button id="close">关闭</button></div><div id="content"></div></dialog>
+<main class="panel" id="cost" hidden><div class="kicker">预算工具　 /　按月估算</div><h1>这些场次要买多少分钟？</h1>
+<p class="lead">假设不同天开会，单主持人、全程开麦。按可查的档位试配，只核对时长和明确的人数限制。金额不换汇。</p>
+<div class="inputs"><label>场次 / 月<input type="number" min="1" max="24" value="4" id="次数" step="1"></label><label>分钟 / 场<input type="number" min="1" max="180" value="60" id="时长" step="1"></label><label>在场人数（含主持）<input type="number" min="1" max="100" value="8" id="人数" step="1"></label><label>同时录音的组数<input type="number" min="1" max="12" value="1" id="小组" step="1"></label></div>
+<div class="status"><strong id="total" aria-live="polite"></strong><button id="default">恢复示例</button></div><div id="est"></div>
+<div class="note"><strong>不同计费单位不能直接排高低</strong><div>Tellavibe、Weave 与 Just Say It 仅算单房一路，不推断多人会场可用性。多组并行只影响 Recogra 估算。未计超时、调试、断线续录、税费、人工和设备。候选档位未必是最低成交价。</div></div>
+<p><a href="#s06">回到成本依据　06</a>　　<a href="#s10">查看付费验证　10</a></p></main>
+<script>const items=[{"name":"Tellavibe","cat":"直接对手","evidence":"自拟文字","kind":"现场成图","structure":"Brain 持续扩图，Infographic 把数字做成对照海报。可随话切换风格。","control":"实见撤销和重绘。Director 可调风格，逐句审后再发待核。","view":"可投副屏，手机扫码跟看新画面。能否留在旧分支待测。","after":"可选带声音回放、海报 PDF 和 SRT。默认作品保存在设备端，语音转写走外部服务。","fee":"Live Sketch 每天 5 分钟免费，之后 15 点/分钟。月付 $9 含 1,200 点，$24 含 3,600 点。","probe":"让后排只读最后一帧，判断试展是否取消。测试手机能否在换题时留在旧节点。","tags":["实操","投影","观众","中文文字","更正"],"refs":[{"label":"现场与扫码","url":"https://tellavibe.com/modes/graphic-recording"},{"label":"长图","url":"https://tellavibe.com/themes/brain"},{"label":"价格","url":"https://tellavibe.com/plans"},{"label":"导演模式","url":"https://tellavibe.com/director-mode"},{"label":"数据","url":"https://tellavibe.com/privacy"}],"id":1},{"name":"Weave","cat":"直接对手","evidence":"交互样例","kind":"现场成图","structure":"按发言人连卡，分歧、决定与待办可并存。草案可用虚线表示。","control":"样例有改名和导出入口。官方称改名回写关联卡、回放和导出。","view":"免登录只读链接，隐私页明确地图、回放与逐字稿一起共享。可撤销。","after":"回放演变，导出 Markdown、PNG、SVG。厂商称不留音频，保留定稿和画板。","fee":"每月免费 15 分钟。Pro £4.99 含 100 分钟，Meetings £12.99 含 1,200 分钟。","probe":"用一段明确不公开的发言测试地图和逐字稿各自的分享范围。","tags":["实操","观众","归因","更正"],"refs":[{"label":"会议","url":"https://sayweave.com/meeting-notes"},{"label":"草稿","url":"https://sayweave.com/"},{"label":"样例","url":"https://sayweave.com/demo"},{"label":"价格","url":"https://sayweave.com/pricing"},{"label":"分享边界","url":"https://sayweave.com/privacy"}],"id":2},{"name":"讯飞听见","cat":"直接对手","evidence":"官方操作说明","kind":"现场成图","structure":"PC 实时录音时生成当前思维框架，停录后按整场刷新。导入文件走转写后成图。","control":"转写旁可放大看图。人工锁住某一版、改一处的传播规则待核。","view":"可看大图。另有讯飞同传字幕服务，不能把字幕扫码当作导图分发。","after":"可复制、下载。需验证会后重排是否保留现场讨论路径。","fee":"官网将客户端实时录音转文字列为免费。导图额度、时长及商用投影计费待核。","probe":"录到一半暂停投影，改口再回到旧议题。测实时与结束版的差异。","tags":["中文"],"refs":[{"label":"生成时点","url":"https://www.iflyrec.com/zhuanxie/67f7a178.html"},{"label":"客户端","url":"https://www.iflyrec.com/html/iflyrecAssistant.html"},{"label":"字幕产品","url":"https://www.iflyrec.com/helpCenter_features_meeting/helpCenter_features_meeting.html"}],"id":3},{"name":"Klobbi Oracle","cat":"直接对手","evidence":"官方方案","kind":"现场成图","structure":"音控台输入，转写驱动 AI 画布，和多语字幕、投票、问答同场运行。","control":"主持人管理现场，可审核提问。逐条审核画布内容的能力待查。","view":"画布上会场大屏。手机可扫码看字幕、翻译及互动，独立历史地图待核。","after":"会后向观众发画布、摘要、投票和问题，另给主办方数据。","fee":"按活动询价，项目经理与场馆音视频团队配合。所需语种需逐场确认。","probe":"比较接入、彩排、回顾送达的总工时。把问题审核和图上事实审核分测。","tags":["投影","观众","审核"],"refs":[{"label":"画布","url":"https://www.klobbi.com/oracle/ai-graphic-recording/"},{"label":"交付与报价","url":"https://www.klobbi.com/oracle/"}],"id":4},{"name":"Just Say It","cat":"直接对手","evidence":"官方与商店","kind":"现场成页","structure":"房间对话即时形成页面、图表和主题。每个话题附数字、决策、负责人。","control":"可让 AI 联席主持参与。播出前逐条审批待核。","view":"商店说明可滑动浏览主题，再跳回直播。是否改变他人视角待测。","after":"页面回放、文字记录和会后交接。","fee":"免费 30 分钟/月。Pro 每月 $20 或年付 $220，每月 180 分钟，单房上限 10 人。","probe":"让一名观众自行看旧主题，在主持人纠正时检查旧页有无失效标记。","tags":["观众","回看"],"refs":[{"label":"产品","url":"https://justsayit.ai/"},{"label":"回到现场","url":"https://play.google.com/store/apps/details?id=ai.justsayit.app"},{"label":"定价","url":"https://justsayit.ai/pricing"}],"id":5},{"name":"Tack","cat":"直接对手","evidence":"早期产品","kind":"现场成图","structure":"会中生成议题、决策和未决事项的分支，检测跑题。","control":"原句、说话人和置信信息可见，可编辑或驳回决定。公开图和草稿是否隔离待查。","view":"官网展示共享结果图。同步给场外手机的方式待核。","after":"保存文字、发言人、支持决定的摘录及时间线，输出负责人。","fee":"邀请制早期体验，分批开放，正式价格待核。","probe":"让主持人保留一个重要岔题、稍后点回，检查会否打断原主线。","tags":["归因","更正","审核"],"refs":[{"label":"引用与准入","url":"https://tack.im/"},{"label":"地图","url":"https://tack.im/visual"},{"label":"数据","url":"https://tack.im/privacy"}],"id":6},{"name":"Troopa","cat":"直接对手","evidence":"官方流程","kind":"现场成图","structure":"在 Teams、Zoom 或 Meet 通话中，经口令或接受建议启动导图、SWOT、甘特图等。","control":"先私看建议，能手改或口述移动、改名、添加，再展示窗口。","view":"分享窗口后全场看板。私下修改是否会立即同步给观众待测。","after":"支持下载画布。可把模板变成工作坊成果。","fee":"试用 14 天，之后 $15/席/月。","probe":"已共享时再改敏感条目，录下参会端，检查是否有单独的待播版本。","tags":["审核","投影"],"refs":[{"label":"流程与定价","url":"https://troopa.ai/canvases"}],"id":7},{"name":"Claro","cat":"直接对手","evidence":"官方方案","kind":"现场成图","structure":"边说边画架构、数据流、流程和责任等多视图，可标明尚未解决的争议。","control":"官方称口头更正能修图，矛盾标红至解决。同一句可落到多张图。","view":"主界面并置记录、图和摘要，独立手机视角待核。","after":"面向顾问交付设计全图，可读 Teams 记录。","fee":"新账号 10 点。Starter €9.99/月含 150 点，厂商折算约 1.5 小时会议。","probe":"分清“甲同意、乙反对”和“甲改口”两类输入，测跨图撤回是否一致。","tags":["更正"],"refs":[{"label":"更正与价格","url":"https://clarodiagrams.com/"}],"id":8},{"name":"Recogra","cat":"场景变体","evidence":"官方操作说明","kind":"现场卡片","structure":"实时转写、议题卡和下一个问题。总结图按议程及小组另行生成。","control":"主持人切换各组进度，结束后展示汇总图。","view":"各组手机录音，参与者扫码查看，可各选翻译语言。","after":"小组与全体可分别出图，适合共识工作坊。","fee":"税前 3 日元/点。转写每 36 秒 1 点，详情或要点每条 2 点，每张图 30 点。预存至少 1 万日元。","probe":"六组同开时算总轨道分钟和出图数，不能只按会议时长。","tags":["观众","投影"],"refs":[{"label":"多组交付","url":"https://recogra.app/"},{"label":"积分规则","url":"https://recogra.app/docs/credits"}],"id":9},{"name":"CFAI","cat":"场景变体","evidence":"官方方案","kind":"现场成图","structure":"Windows 上由语音形成主题簇与概念关系，重点是说话人跟住讨论。","control":"可在设备本地处理，云端能力可选。公开版隔离待核。","view":"主讲人自看和多人通话可用。远端参与者独立浏览未证实。","after":"会后可导出逐字稿与总结。","fee":"功能页列 Pro €3.99/月含 250 云点。旧索引价不同，采购前核结算。","probe":"关闭网络后检查转写、语义图和摘要各自还能做什么。","tags":["本地"],"refs":[{"label":"地图与现价","url":"https://cfai.io/tools/ai-cognitive-map/"}],"id":10},{"name":"MeetSketch","cat":"场景变体","evidence":"商店说明","kind":"分段出图","structure":"日本商店介绍称会中检测讨论节点，分批出图，并提供数字查证和矛盾提醒。","control":"需要验证提醒和图是否一起发给客户。","view":"可把生成的图发团队，现场持续跟随待核。","after":"图、摘要和纪要可分享。开发者称声音经服务器处理后丢弃。","fee":"日本商店列免费下载，说明标注测试期需邀请。正式价格待核。","probe":"把同一议题讲三次，检查后出的图有无标注先前错误。","tags":["分段"],"refs":[{"label":"商店与限制","url":"https://apps.apple.com/jp/app/meetsketch/id6770020976"}],"id":11},{"name":"ZeroPrep","cat":"场景变体","evidence":"开源仓库","kind":"现场成页","structure":"持续听麦克风，实时编排数字、引文和图，可预置图片及描述，自动选用。","control":"讲者选音源、准备图片和停止收音。播前审图待核。","view":"全屏画布，独立观众控制待核。","after":"导出 PDF 或 PowerPoint。需另配模型服务。","fee":"MIT 代码，部署及语音、生成费用另计。原型不等同商用承诺。","probe":"主持人临时跳到新例子再回访，观察配图误触发和镜头稳定性。","tags":["投影"],"refs":[{"label":"项目说明","url":"https://github.com/ramsrigouthamg/zeroprep"}],"id":12},{"name":"MeetMap","cat":"研究原型","evidence":"论文实验","kind":"现场成图","structure":"两种方式分别由用户排布 AI 摘要节点，或由 AI 排好再让用户修。","control":"交互设计对照了组织权的分配。","view":"研究对象为 10 对参与者，共 20 人，在线协作结果不能外推到礼堂后排。","after":"研究报告讨论共同理解、认知负担和参与感。","fee":"研究原型，无销售报价。","probe":"让主持人只纠正争点，比较逐条确认和高风险才确认的工作量。","tags":["审核"],"refs":[{"label":"摘要","url":"https://arxiv.org/abs/2502.01564"},{"label":"实验方法","url":"https://arxiv.org/pdf/2502.01564"}],"id":13},{"name":"腾讯会议","cat":"会议替代","evidence":"官方操作说明","kind":"实时笔记","structure":"元宝笔记会中追踪观点和待办，按成员看观点。图文纪要另计。","control":"极速模式支持手动立即总结/刷新，标准模式更新间隔较长。","view":"会中侧边栏仅自己可见，可另看笔记弹幕。","after":"会后延续笔记。图文总结和逐字稿各有额度。","fee":"免费档每月标准笔记 100 分钟、标准逐字稿 300 分钟、智能纪要合计 2 次，互不通用。","probe":"让迟到者只用侧栏追上前一轮，再与可回看的现场图比较。","tags":["中文","归因"],"refs":[{"label":"侧栏","url":"https://meeting.tencent.com/support/topic/2221/"},{"label":"分项额度","url":"https://meeting.tencent.com/support/topic/2242/"},{"label":"图文纪要","url":"https://meeting.tencent.com/ai-tab/ai-assistant/index.html"}],"id":14},{"name":"飞书智能纪要","cat":"会议替代","evidence":"官方操作说明","kind":"会中图表","structure":"视频旁的 AI 视图实时提炼，可给出饼图、表格等。","control":"组织内权限和会议文档是交付入口，主持人审后上大屏待核。","view":"参会者会中看实时总结，分享整张持续生长的图待核。","after":"妙记结合回放、逐字稿、章节、待办，可在文档继续协作。","fee":"妙记录音生成纪要每分钟 0.5 点，不足整分钟上取整。会议和组织版本须分开查。","probe":"比较已在飞书的团队会后追任务是否还需要额外应用。","tags":["中文","观众"],"refs":[{"label":"实时图表","url":"https://www.feishu.cn/content/article/7594772423082396858"},{"label":"录音计量","url":"https://www.feishu.cn/hc/zh-CN/articles/808156011479-%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81%E7%94%A8%E9%87%8F%E9%A2%9D%E5%BA%A6%E8%AF%B4%E6%98%8E"},{"label":"会议使用","url":"https://www.feishu.cn/hc/zh-CN/articles/244959839578-%E5%9C%A8%E8%A7%86%E9%A2%91%E4%BC%9A%E8%AE%AE%E4%B8%AD%E4%BD%BF%E7%94%A8%E6%99%BA%E8%83%BD%E7%BA%AA%E8%A6%81"}],"id":15},{"name":"钉钉闪记与听记","cat":"会议替代","evidence":"官方说明","kind":"实时转写","structure":"闪记转写并标注发言人。听记工具可生成导图并插入纪要，出图时点待核。","control":"听记连接区分个人和组织归属，组织授权独立。","view":"多端记录同步。没有据此认定会场直播地图。","after":"图文纪要、文档导出和工具连接。","fee":"本轮未核实组织版本及制图费用。","probe":"将落到个人账号的录音改成组织交付，验证实际可用的权限和移交步骤。","tags":["中文","归因"],"refs":[{"label":"闪记","url":"https://www.dingtalk.com/qidian/page-ZcID2hkk.html"},{"label":"听记与导图","url":"https://n.dingtalk.com/dingding/fm-guide-page/minutes-connect-guide.html"}],"id":16},{"name":"得到大脑录音台","cat":"会议替代","evidence":"官方操作说明","kind":"实时笔记","structure":"边说边生成初步纪要，手动标记可抓前后文。停录后另做完整转写和总结。","control":"用户点一次记重点，可另设分享权限。","view":"结束后通过 NFC 或二维码带走要点。与会中扫码看图分开看。","after":"适合现场交接，需区分结束页即时稿和之后的正式笔记。","fee":"录音台帮助页列免费用户 600 分钟/月。硬件另购。大脑会员正价 ¥399/年，非套装价。","probe":"观众散场时只给十秒，测能否拿走一份清楚标明版本的记录。","tags":["中文"],"refs":[{"label":"会中与正式稿","url":"https://doc.biji.com/docs/IbMswjROViMntjkLMqice4cSnse"},{"label":"硬件与扫码","url":"https://doc.biji.com/docs/RpRIwmLpLiM3ngkR7SRcffALnX1"},{"label":"会费","url":"https://doc.biji.com/docs/AyPewORJhirCEzkuiBWcvCBfn0c"}],"id":17},{"name":"Otter","cat":"会议替代","evidence":"官方操作说明","kind":"实时转写","structure":"实时分人转写，结合录音、高亮和评论梳理记录。","control":"可核对声音和说话人。帮助页提示重新标人后不可据此重生成 Summary。","view":"协作会话页，公开观众地图待核。","after":"回放录音与逐字稿，适合查证引言。","fee":"Basic 300 分钟/月。Pro 标准月付 $16.99/用户，列 1,200 分钟应用内录制，不套用活动折扣。","probe":"更正一个说话人，看引言、摘要、结果页和已分享副本分别怎么变。","tags":["归因","更正"],"refs":[{"label":"价格","url":"https://otter.ai/pricing"},{"label":"会话与改名","url":"https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview"}],"id":18},{"name":"Meetily","cat":"会议替代","evidence":"仓库与价格页","kind":"本机听写","structure":"本机语音转写与本地处理，可在不派会议机器人的情况下使用。","control":"社区版和 Pro 权益应分查，尤其是分人能力。","view":"偏向记录者桌面。本次未核实独立观众端。","after":"本地生成会议记录，适合作为敏感访谈的替代起点。","fee":"社区版免费，Pro 年付 $120/用户，折 $10/月。","probe":"断网后看中文专名、多人区分和会后搜索。不要把本地运行当作中文准确率。","tags":["本地"],"refs":[{"label":"社区版","url":"https://github.com/Zackriya-Solutions/meetily"},{"label":"付费边界","url":"https://meetily.ai/pricing"}],"id":19},{"name":"Xmind","cat":"会议替代","evidence":"官方操作说明","kind":"按键成图","structure":"iPhone 和 iPad 边录边转写，录好后点按转可编辑导图。","control":"转图需联网和 AI 点数，用户可继续编辑。","view":"导图可分享。订阅另含 Pitch 演示，未核实收音时导图同播。","after":"原转写存于中心主题备注。","fee":"适用兼容 Apple Intelligence 的 iOS/iPadOS 26+ 设备。Premium 列每月 500 AI 点。","probe":"测讲者录完到能发第一张可用图的完整时间。","tags":["导图"],"refs":[{"label":"转换步骤","url":"https://xmind.com/user-guide/record-to-map/ios"},{"label":"额度与演示","url":"https://xmind.com/pricing"}],"id":20},{"name":"Miro","cat":"演示与协作","evidence":"官方操作说明","kind":"实时转写","structure":"视频通话可实时写入白板 Doc。便签可按关键词、作者等聚类并另行投票。","control":"讲者备注独立。演示者可退回画布，再召回到幻灯片。","view":"参与者可离开演示自由浏览、再加入。","after":"工作板持续编辑。转写、分组、演示分属不同动作。","fee":"Starter 年付折 $8/人/月，Business 折 $20。发起视频通话须看 Business 或 Enterprise 角色。","probe":"把同一讨论交给熟练引导师，比较手工分组的时间和错误。","tags":["观众","回看","投影"],"refs":[{"label":"视频转写","url":"https://help.miro.com/hc/en-us/articles/21992143796754-Video-calls"},{"label":"脱离与重回","url":"https://help.miro.com/hc/en-us/articles/34307373858450-Presentation-mode"},{"label":"聚类","url":"https://help.miro.com/hc/en-us/articles/4409706795410-Clustering"},{"label":"投票","url":"https://help.miro.com/hc/en-us/articles/360017572274-Voting"},{"label":"价格","url":"https://miro.com/pricing/"}],"id":21},{"name":"Boardmix 博思白板","cat":"演示与协作","evidence":"官方操作说明","kind":"协作画布","structure":"先把内容放入共享白板，再从画布发起互动演示。","control":"演示者可设权限决定是否强制跟随。","view":"协作者收到演示通知。扫码免账号路径待核。","after":"白板延续协作，适合已有材料的工作坊。","fee":"官方商店有免费档、白板会员与 AI 档。限时促销不取作长期基准。","probe":"测主持人收回视角时，移动端是否记住离开前读到的对象。","tags":["中文","观众","投影"],"refs":[{"label":"跟随","url":"https://boardmix.cn/help/guide/66/1682059213153449"},{"label":"白板","url":"https://boardmix.cn/"},{"label":"会员","url":"https://boardmix.cn/price/"}],"id":22},{"name":"PowerPoint Live","cat":"演示与协作","evidence":"官方操作说明","kind":"幻灯片","structure":"Teams 内展示预制页面。另有 PowerPoint 演讲自动字幕能力。","control":"演示者可限制私人浏览。网页版实时演示与 Teams 路径需分开。","view":"Teams 允许时，观众能独立翻页并同步到演示者。网页版旧“演示直播”已弃用。","after":"沿用源幻灯片，注意会议文件的上传位置与参与者权限。","fee":"按 Microsoft 365 与 Teams 许可核价。已有授权的组织应先计算增量成本。","probe":"对照预制幻灯片加字幕，重点测临时改口产生的新内容是否值得额外开工具。","tags":["观众","回看","投影"],"refs":[{"label":"Teams浏览","url":"https://support.microsoft.com/zh-cn/teams/meetings/share-slides-in-microsoft-teams-meetings-with-powerpoint-live"},{"label":"字幕","url":"https://support.microsoft.com/zh-cn/powerpoint/present-with-real-time-automatic-captions-or-subtitles-in-powerpoint"},{"label":"弃用公告","url":"https://support.microsoft.com/zh-cn/powerpoint/present-live-engage-your-audience-with-live-presentations"}],"id":23},{"name":"Prezi","cat":"演示与协作","evidence":"官方方案","kind":"缩放演示","structure":"从可缩放画布跳转到不同主题，适合有准备的非线性讲述。","control":"可用移动应用控制演示。","view":"观众跟着讲者镜头浏览。个人回看同一时刻待核。","after":"可从模板或 PowerPoint 起步，提前编排返回路径。","fee":"Basic 免费，更多 AI 与演示权益按版本区分。","probe":"从同一个问题岔开讲案例后回到全景，测方向感和重新定位用时。","tags":["投影"],"refs":[{"label":"画布","url":"https://prezi.com/lp/powerpoint-alternative/"},{"label":"版本","url":"https://support.prezi.com/hc/en-us/articles/360003478934-Guide-to-Prezi-plans"}],"id":24},{"name":"Gamma","cat":"演示与协作","evidence":"官方操作说明","kind":"卡片演示","structure":"按提示做幻灯片，演示时用聚光引导视线，可快速编辑。","control":"演讲者视图与备注可用于预排。","view":"可发跟随链接，观众点头像跟看。","after":"可导出 PDF、PPTX、PNG、Google Slides。","fee":"免费档每次提示最多生成 10 页。","probe":"让讲师先做一份卡片，再插入一段未写在稿里的追问，测接回主线的成本。","tags":["观众","投影"],"refs":[{"label":"讲者视图","url":"https://help.gamma.app/en/articles/8032935-what-s-the-best-way-to-present-my-gamma"},{"label":"免费额度","url":"https://gamma.app/pricing"}],"id":25},{"name":"Slido","cat":"互动与控场","evidence":"官方方案","kind":"互动问答","structure":"从手机提问、投票，接入现有幻灯片。","control":"Professional 明列问题审核，主持人控制公开的提问。","view":"参与端与呈现端分离，可整合 PowerPoint。","after":"活动结果适合接主持人复盘。","fee":"Basic 最多 100 人。Professional 列最多 1,000 人和提问审核，单场与年度分开核。","probe":"比较一条敏感提问从提交到获准出现要几步，是否能拆分审核员。","tags":["审核","观众","投影"],"refs":[{"label":"功能与档位","url":"https://www.slido.com/pricing"},{"label":"单场方案","url":"https://www.slido.com/pricing?plan=one-time"}],"id":26},{"name":"Mentimeter","cat":"互动与控场","evidence":"官方操作说明","kind":"互动演示","structure":"把互动问题插入演示，按参与人数管理场次。","control":"Pro、Conference 或 Enterprise 可审核 Q&A、交给协作者，再选择问题全屏。","view":"参与端作答，主屏控制何时显示问题。","after":"演示与回答作为课后讨论材料。","fee":"帮助页以 2026 年 11 月 4 日区分免费档。此前注册每月 50 人，可有一次超额。此后注册不限参会人数，限制会后查看结果。","probe":"测讲师一人控场与另设助手时的打断次数和等待时间。","tags":["审核","观众","投影"],"refs":[{"label":"问题审核","url":"https://help.mentimeter.com/en/articles/1840522-moderate-your-q-a-session-to-ensure-a-great-experience"},{"label":"定价","url":"https://www.mentimeter.com/plans"},{"label":"免费规则","url":"https://help.mentimeter.com/en/articles/1258367-what-is-included-in-the-free-account"}],"id":27},{"name":"瓦译 AI 同传","cat":"互动与控场","evidence":"官方方案","kind":"实时字幕","structure":"会场音源进转写和翻译，向主屏、导播和扫码手机分发。","control":"操作员监看和订正姓名、型号、数字等。","view":"大屏、直播纯净字幕源与手机按不同版式接收同一字幕数据。","after":"交付包括术语准备、视效、联调与运行保障。","fee":"未核到适用于本场景的统一标价，需按项目范围询价。","probe":"以标准字幕信号接一次外部导播，检查画布出错时能否保留字幕。","tags":["审核","中文","观众","投影","更正"],"refs":[{"label":"实施指南","url":"https://www.abcfanyi.com/insights/meeting-ai-captions-guide.html"},{"label":"案例页","url":"https://www.abcfanyi.com/cases.html"}],"id":28},{"name":"OBS Studio","cat":"互动与控场","evidence":"开源与文档","kind":"直播导播","structure":"来自窗口等来源的画面可组合成场景。","control":"工作室模式预览与直播分开，操作员确认后切换。","view":"观众看已送出的节目画面。","after":"开源录制与推流，可作为织语输出的下游。","fee":"免费开源。导播员和设备工时另计。","probe":"带着已投出的错误测试黑屏、替换、恢复，记录观众所见。","tags":["审核","投影"],"refs":[{"label":"工作室模式","url":"https://obsproject.com/kb/OBS-Studio-Overview"},{"label":"仓库","url":"https://github.com/obsproject/obs-studio"}],"id":29},{"name":"reveal.js","cat":"互动与控场","evidence":"开源与文档","kind":"讲者视图","structure":"HTML 演示文稿，按页组织讲述。","control":"独立窗口显示备注、下一页和可重置计时器。","view":"演讲者信息留在第二窗，观众看主窗口。","after":"源文件可继续编辑，适合技术演讲。","fee":"开源框架。自行制作、托管与运维。","probe":"把下一页预知改成下一张待核卡，比较主持人是否更少切换窗口。","tags":["投影"],"refs":[{"label":"讲者窗口","url":"https://revealjs.com/speaker-view/"},{"label":"项目","url":"https://revealjs.com/"}],"id":30},{"name":"Kialo Edu","cat":"互动与控场","evidence":"官方说明","kind":"论证地图","structure":"每条主张可再接支持或反对的理由，形成层层论证。","control":"教师可设置任务和匿名参与。","view":"学员共同阅读与扩展争点树，匿名不代表教师不可识别。","after":"讨论图保留对具体主张的回应与来源。","fee":"官方说明免费提供。","probe":"先让两位标注者各自连出支持、反驳和让步，再评 AI 连线。","tags":["观众","归因"],"refs":[{"label":"论证图","url":"https://www.kialo-edu.com/features"},{"label":"免费政策","url":"https://www.kialo-edu.com/pricing-why-kialo-is-free"}],"id":31},{"name":"P3wave 人工图记","cat":"人工服务","evidence":"服务商报价","kind":"人工成图","structure":"真人随活动在纸张或 iPad 上画图，组织重点与叙事。","control":"可根据活动调整，具体核稿与改图要提前约定。","view":"现场看图，活动后可用于回顾。","after":"适合有纪念、品牌及总结需求的会场。","fee":"日本参考价，活动现场每小时 66,000 日元起，免准备会议 22,000 日元/小时，页面标含税，差旅另计。","probe":"若主办方主要买纪念海报，比较人工图记和软件辅助的交付质量。","tags":["投影"],"refs":[{"label":"服务与价格","url":"https://p3wave.com/service/grareco"}],"id":32}];const by = (id) => document.getElementById(id)
+const fields = {
+  name: '对象',
+  cat: '分组',
+  evidence: '证据类型',
+  kind: '形式',
+  structure: '如何形成',
+  control: '控场与修订',
+  view: '观众端',
+  after: '会后与数据',
+  fee: '定价或额度',
+  probe: '建议复测',
+}
+function tidy(s) {
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+const anchors = (p) =>
+  `<div class="refs">${p.refs.map((r) => `<a target="_blank" rel="noreferrer" href="${tidy(r.url)}">${tidy(r.label)}</a>`).join('')}</div>`
+const picks = new Set()
+let filtered = []
+function sheet() {
+  const target = location.hash.slice(1),
+    tab = ['matrix', 'cost'].includes(target) ? target : 'report'
+  for (const p of ['matrix', 'cost', 'report']) by(p).hidden = tab !== p
+  document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab))
+  document
+    .querySelectorAll('aside a')
+    .forEach((a) => a.classList.toggle('active', a.hash === (location.hash || '#s01')))
+  if (tab === 'report' && /^s\d\d$/.test(target) && by(target)) by(target).scrollIntoView()
+  else window.scrollTo(0, 0)
+}
+window.addEventListener('hashchange', sheet)
+by('print').onclick = () => window.print()
+function pick() {
+  by('count').textContent = `${filtered.length} / 32 项　·　已选 ${picks.size} / 4`
+  by('compare').disabled = picks.size < 1
+  by('clearPick').hidden = !picks.size
+  by('csv').disabled = !filtered.length
+  document.querySelectorAll('[data-pick]').forEach((input) => {
+    input.checked = picks.has(+input.dataset.pick)
+    input.disabled = !input.checked && picks.size >= 4
+    input.closest('tr').classList.toggle('picked', input.checked)
+  })
+}
+function render() {
+  const cat = by('cat').value,
+    search = by('q').value.toLowerCase().trim(),
+    tag = by('tag').value
+  filtered = items.filter(
+    (p) =>
+      (!cat || p.cat === cat) &&
+      (!tag || p.tags.some((t) => t.includes(tag))) &&
+      (!search || Object.keys(fields).some((k) => p[k].toLowerCase().includes(search))),
+  )
+  by('tgrid').innerHTML = filtered.length
+    ? `<div class="wide"><table><thead><tr><th>选</th><th>对象</th><th>核心动作</th><th>观众看什么</th><th>定价或额度</th></tr></thead><tbody>${filtered
+        .map(
+          (p) => `<tr>
+ <td><input type="checkbox" data-pick="${p.id}" aria-label="选择${tidy(p.name)}"></td>
+ <td><button class="detail" data-item="${p.id}">${tidy(p.name)} ↗</button><small>${p.cat} · ${p.evidence}</small></td>
+ <td><b>${p.kind}</b><br>${tidy(p.structure)}</td><td>${tidy(p.view)}</td><td>${tidy(p.fee)}</td></tr>`,
+        )
+        .join('')}</tbody></table></div>`
+    : '<p class="note">没有匹配项。请减少筛选条件或重置。</p>'
+  pick()
+}
+const own = {
+  name: '织语 · 本机版',
+  cat: '产品基线',
+  evidence: '本地摘录复跑、项目实录与 62 项测试',
+  kind: '中文现场画布、独立投影',
+  structure: '语音定稿、要点提炼与依据检查后更新话题和关系。可回到旧题。实时画布为可选能力。',
+  control:
+    '讲者端可预览、锁定、单次送出或黑屏。自动与手动模式分开。书展案例中离线摘录漏了撤回，需验证正式收音。',
+  view: '开启分享后，可信局域网内扫码只读，独立缩放、回看和回到现场。HTTP、最多 100 个连接、2 小时。投稿另限 20 台。',
+  after: '画布本地存档、全景图、演示卡回放。录制演示卡不含原声。公开图与完整原稿分开。',
+  fee: '未设公开售价。历史 920 秒混合模型文本费约 ¥0.30 至 ¥2.94，另计语音、图片、部署和驻场。',
+  probe: '同一音轨测更正、旧值过期、手机保位、当前结论和个人回看。优先验证主持人能否独立完成。',
+  refs: [],
+}
+let chosenIds = []
+function details(chosen) {
+  chosenIds = chosen
+  const list = chosen.map((n) => items[n - 1])
+  if (by('withOwn').checked) list.unshift(own)
+  by('dtitle').textContent = list.length > 1 ? '并排对照' : '产品档案'
+  by('content').innerHTML =
+    `<div class="wide"><table style="min-width:${list.length * 216 + 108}px"><thead><tr><th>查看维度</th>${list.map((p) => `<th>${tidy(p.name)}</th>`).join('')}</tr></thead><tbody>${Object.entries(
+      fields,
+    )
+      .slice(1)
+      .map(
+        ([key, label]) => `<tr><td>${label}</td>${list.map((p) => `<td>${tidy(p[key])}</td>`).join('')}</tr>`,
+      )
+      .join(
+        '',
+      )}<tr><td>原始资料</td>${list.map((p) => `<td>${p === own ? '<button class="detail" id="ownLink">报告第 07 页 ↗</button>' : anchors(p)}</td>`).join('')}</tr></tbody></table></div>`
+  if (by('ownLink'))
+    by('ownLink').onclick = () => {
+      by('details').close()
+      location.hash = 's07'
+    }
+  if (!by('details').open) by('details').showModal()
+  by('content').querySelector('.wide').scrollTop = 0
+}
+by('tgrid').onchange = (ev) => {
+  const n = +ev.target.dataset.pick
+  if (n) {
+    if (ev.target.checked) picks.add(n)
+    else picks.delete(n)
+    pick()
+  }
+}
+by('tgrid').onclick = (ev) => {
+  const n = +ev.target.dataset.item
+  if (n) details([n])
+}
+by('withOwn').onchange = () => details(chosenIds)
+by('close').onclick = () => by('details').close()
+by('compare').onclick = () => details([...picks])
+by('clearPick').onclick = () => {
+  picks.clear()
+  pick()
+}
+by('clear').onclick = () => {
+  for (const k of ['q', 'tag', 'cat']) by(k).value = ''
+  picks.clear()
+  render()
+}
+for (const k of ['q', 'tag', 'cat']) by(k).oninput = render
+by('csv').onclick = () => {
+  const header = [...Object.values(fields), '出处链接', '查阅日期']
+  const csv = [
+    header,
+    ...filtered.map((p) => [
+      ...Object.keys(fields).map((k) => p[k]),
+      p.refs.map((r) => r.label + ' ' + r.url).join('\n'),
+      '2026-12-15',
+    ]),
+  ]
+    .map((row) => row.map((s) => '"' + s.replaceAll('"', '""') + '"').join(','))
+    .join('\r\n')
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = '织语竞品对照-' + filtered.length + '项.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+const params = Array.from(document.querySelectorAll('#cost input'))
+const ceil = Math.ceil
+const money = (v) => Number(v.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 })
+function calculate() {
+  if (!params.every((p) => p.value !== '' && p.checkValidity())) {
+    by('total').textContent = '请输入有效整数。场次 1–24，时长 1–180，人数 1–100，组数 1–12。'
+    by('est').innerHTML = ''
+    return
+  }
+  const [n, t, h, g] = params.map((p) => +p.value),
+    mins = n * t
+  const pts = Math.max(0, mins - n * 5) * 15
+  const plans = [
+    ['每日免费', 0, 0],
+    ['Starter Pass 一次包', 500, 5],
+    ['Spark 月付', 1200, 9],
+    ['Story 月付', 3600, 24],
+    ['Studio 月付', 10000, 59],
+  ]
+  const tv = plans.find((p) => p[1] >= pts)
+  const wp =
+    mins <= 15
+      ? '免费档'
+      : mins <= 100
+        ? 'Pro £4.99'
+        : mins <= 1200
+          ? 'Meetings £12.99'
+          : `Meetings 加 ${ceil((mins - 1200) / 60)} 份 60 分钟包，£${money(12.99 + ceil((mins - 1200) / 60) * 3.99)}`
+  const credit = ceil((t * 60) / 36) * g + 20 * g * 2 + 30 * g
+  const rows = [
+    [
+      1,
+      `${pts.toLocaleString()} 点 · Live Sketch`,
+      tv ? `${tv[0]}　$${tv[2]}` : '超过所列最大单档，请核加购',
+      `每天 5 分钟免费，超出每分钟 15 点。仅比较单档，不计结转或叠加。`,
+    ],
+    [
+      2,
+      `${mins} 分钟 · 当月语音`,
+      wp,
+      `免费 15，Pro 100，Meetings 1,200。超出按 £3.99 / 60 分钟加购。未优化小额补足。`,
+    ],
+  ]
+  let desc
+  if (h > 30) desc = '超过 Team 房间上限，须询价'
+  else if (h <= 2 && mins <= 30) desc = '免费档'
+  else {
+    const pro = h <= 10,
+      base = pro ? 20 : 45,
+      quota = pro ? 180 : 450
+    const packs = []
+    for (let a = 0; a <= 4; a++)
+      for (let b = 0; a + b <= 4; b++)
+        if (quota + a * 90 + b * 240 >= mins) packs.push([base + a * 10 + b * 25, a, b])
+    const best = packs.sort((a, b) => a[0] - b[0])[0]
+    desc = best
+      ? `${pro ? 'Pro' : 'Team 三席'} $${best[0]}${best[1] ? ' · 90 分钟包 × ' + best[1] : ''}${best[2] ? ' · 240 分钟包 × ' + best[2] : ''}`
+      : '已超示例档和四次加包，请核扩席'
+  }
+  rows.push(
+    [
+      5,
+      `${h} 人 · ${mins} 分钟`,
+      desc,
+      'Pro 含 180 分钟，10 人内。Team 3 席含 450 分钟，30 人内。月付加包每 90 分钟 $10、240 分钟 $25，限四次。未用新人优惠。',
+    ],
+    [
+      9,
+      `${g} 组 · ${n * credit} 点`,
+      `税前 ${money(n * credit * 3)} 日元`,
+      `每组每场连续录制，36 秒一档向上取整。另计 20 条详情或要点、1 张组图，无全体图或翻译。预存门槛 1 万日元。`,
+    ],
+  )
+  by('total').textContent = `单路每月 ${mins} 分钟　 /　多组总计 ${mins * g} 分钟`
+  by('est').innerHTML =
+    `<div class="estimate">${rows.map(([id, amount, cost, rule]) => `<article><small>${items[id - 1].name}　 /　${amount}</small><h2>${tidy(cost)}</h2><p>${rule}</p>${anchors(items[id - 1])}</article>`).join('')}</div>`
+}
+params.forEach((p) => (p.oninput = calculate))
+by('default').onclick = () => {
+  params.forEach((p) => (p.value = p.defaultValue))
+  calculate()
+}
+render()
+calculate()
+sheet()
+</script></body></html>

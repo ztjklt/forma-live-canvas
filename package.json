@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/standalone.mjs",
+    "build:field": "vite build && node scripts/standalone.mjs --field-only",
+    "build:explore": "vite build && node scripts/standalone.mjs --explore-only",
+    "check:explore": "node scripts/audience-field/check-ui.mjs",
     "test": "node --test tests/*.test.js",
     "check:asr": "node scripts/check-asr.mjs",
     "check:writer": "node scripts/check-writer.mjs",
@@ -15,7 +18,9 @@
   },
   "dependencies": {
     "@napi-rs/keyring": "^2.1.2",
+    "decimal.js": "^10.6.0",
     "html-to-image": "^1.11.13",
+    "katex": "^0.16.28",
     "lucide-react": "0.562.0",
     "qrcode": "^1.5.4",
     "react": "19.2.4",

@@ -95,6 +95,7 @@ export function microphoneLink({
   service,
   hints,
   review,
+  clauses = false,
   report,
   start,
   finish,
@@ -105,7 +106,7 @@ export function microphoneLink({
         '/api/forma/listen?provider=' +
         service +
         '&live=1&review=' +
-        (review ? '1' : '0'),
+        (review ? '1' : '0') + (clauses && review && service === 'aliyun' ? '&clauses=1' : ''),
     ),
   delays = [350, 1000, 2500],
 }) {

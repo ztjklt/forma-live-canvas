@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>织语 · 五组模型，同一段演讲</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f5ed;
+        color: #163c36;
+        font:
+          16px/1.58 system-ui,
+          'PingFang SC',
+          sans-serif;
+        text-rendering: optimizeLegibility;
+      }
+      main,
+      header,
+      footer {
+        width: min(1130px, 92vw);
+        margin: auto;
+      }
+      header,
+      .row,
+      .head,
+      nav,
+      .opts {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .head,
+      .row,
+      header {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #cbd3c9;
+        padding: 20px 0 16px;
+      }
+      nav {
+        gap: 4px;
+      }
+      .badge {
+        background: #183e36;
+        color: #fffbec;
+        border-radius: 7px;
+        padding: 6px 11px;
+        letter-spacing: 2px;
+        font:
+          700 21px 'Songti SC',
+          serif;
+        margin-right: 12px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(29px, 4.8vw, 50px);
+        letter-spacing: -0.02em;
+        margin: 0 0 9px;
+      }
+      h2 {
+        font-size: 25px;
+      }
+      h3 {
+        font-size: 22px;
+        margin: 10px 0;
+      }
+      main {
+        padding-top: 32px;
+      }
+      p {
+        color: #4e655f;
+      }
+      small,
+      .meta {
+        color: #61736c;
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border-radius: 7px;
+        border: 1px solid #bccbc1;
+        background: transparent;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button {
+        font-weight: 600;
+        transition: background 0.12s;
+      }
+      input,
+      select {
+        background: #fffef8;
+        font-size: 16px;
+        max-width: 100%;
+      }
+      input {
+        width: 86px;
+        padding: 7px;
+      }
+      nav button {
+        border-color: transparent;
+        font-size: 15px;
+      }
+      button:hover {
+        background: #ecefe4;
+      }
+      button:focus-visible {
+        outline: 3px solid #e09b54;
+      }
+      button[aria-pressed='true'],
+      button.primary {
+        background: #18534a;
+        color: #fff;
+        border-color: #18534a;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .opts {
+        margin-top: 18px;
+        gap: 9px;
+      }
+      .opts span {
+        font-size: 14px;
+        margin-right: 7px;
+      }
+      .opts button {
+        padding: 6px 11px;
+        font-size: 14px;
+      }
+      .source {
+        margin: 18px 0 20px;
+        padding: 16px 21px;
+        background: #e9ece2;
+        border-left: 3px solid #678e7d;
+        border-radius: 0 10px 10px 0;
+        color: #273e37;
+        line-height: 1.7;
+      }
+      .source small {
+        display: block;
+        color: #4e705f;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(305px, 100%), 1fr));
+        gap: 14px;
+      }
+      .card,
+      .ledger {
+        border-radius: 13px;
+        background: #fffef8;
+        border: 1px solid #d5dbd1;
+        box-shadow: 0 4px 12px #163c3604;
+        min-width: 0;
+      }
+      .card {
+        padding: 17px 21px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card.chosen {
+        border: 2px solid #247c67;
+        background: #f0f8ee;
+        padding: 16px 20px;
+      }
+      .card small {
+        color: #8b5b2d;
+        font-weight: 600;
+      }
+      .card p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #384e48;
+        margin-bottom: 18px;
+        overflow-wrap: anywhere;
+      }
+      .card button {
+        margin-top: auto;
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+      .card.last {
+        background: #e5ebe0;
+        justify-content: center;
+        gap: 12px;
+      }
+      .card.last button {
+        margin: 0;
+      }
+      .card.last p {
+        font-size: 14px;
+        margin-bottom: 0;
+      }
+      footer {
+        border-top: 1px solid #cbd3c9;
+        margin-top: 28px;
+        padding: 16px 0 36px;
+        font-size: 13px;
+        color: #61736c;
+      }
+      footer a {
+        color: #1a5e4e;
+        text-underline-offset: 3px;
+      }
+      section[hidden] {
+        display: none;
+      }
+      .ledger {
+        padding: 20px;
+        margin: 20px 0;
+      }
+      .ledger .row {
+        justify-content: flex-start;
+        gap: 15px 30px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 200px 1fr 102px;
+        align-items: center;
+        gap: 18px;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        height: 14px;
+        border-radius: 4px;
+        background: #edf0e7;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        min-width: 2px;
+        background: #2e7b66;
+      }
+      .line strong {
+        text-align: right;
+        color: #1d564a;
+        font-size: 18px;
+      }
+      label:has(input[type='checkbox']) {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        accent-color: #1d574b;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 13px 8px;
+        border-bottom: 1px solid #d5dfd7;
+        white-space: nowrap;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      th {
+        font-size: 14px;
+        color: #5a766c;
+      }
+      #checks .card p {
+        margin: 7px 0;
+        white-space: pre-line;
+      }
+      #checks .grid {
+        margin-top: 15px;
+        grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+      }
+      #checks .card {
+        min-height: 150px;
+      }
+      .notice {
+        color: #875b27;
+        line-height: 1.6;
+      }
+      .sub {
+        color: #5d756a;
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      .smallrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      strong,
+      b {
+        font-weight: 650;
+      }
+      #outcomes {
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 680px) {
+        main {
+          padding-top: 23px;
+        }
+        header {
+          gap: 15px;
+          justify-content: center;
+        }
+        nav {
+          width: 100%;
+          justify-content: space-between;
+        }
+        nav button {
+          padding: 7px 10px;
+        }
+        .source {
+          padding: 11px 15px;
+          font-size: 15px;
+        }
+        .line {
+          grid-template-columns: 1fr auto;
+          gap: 5px;
+        }
+        .bar {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .card,
+        .ledger {
+          padding: 15px;
+        }
+        .card.chosen {
+          padding: 14px;
+        }
+        .opts {
+          gap: 6px;
+        }
+        td,
+        th {
+          padding: 9px 6px;
+        }
+        #compare select {
+          width: 100%;
+        }
+        .opts button {
+          padding: 5px 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><span class="badge">织语</span><b>模型实测</b></div>
+      <nav aria-label="切换视图">
+        <button aria-pressed="true" data-go="writing">文案盲选</button
+        ><button data-go="results">语义核验</button><button data-go="budget">费用试算</button>
+      </nav>
+    </header>
+    <main>
+      <section id="writing">
+        <h1>哪一版可以直接上大屏？</h1>
+        <p>同一段真实听写，五份匿名文案。先挑一版，再揭晓作者。每个片段的排列顺序都不同。</p>
+        <div class="opts" id="topics"></div>
+        <div class="source">
+          <small>百炼听写定稿 · 保留原始转写</small>
+          <div id="speech"></div>
+        </div>
+        <div class="grid" id="cards"></div>
+      </section>
+      <section id="results" hidden>
+        <h1>模型读懂了，画布就能画对吗？</h1>
+        <p>逐段比对模型交给画布的要点，以及本地核验后保留下来的内容。补提和后台复核另计。</p>
+        <div id="compare" class="opts">
+          <select aria-label="选择待核对片段" id="case"></select
+          ><select id="model" aria-label="选择模型"></select>
+        </div>
+        <div class="source">
+          <small>百炼听写定稿</small>
+          <div id="words"></div>
+        </div>
+        <div id="checks"></div>
+        <div class="ledger">
+          <h2>同一批 21 次关系复核</h2>
+          <div class="scroll"><table id="outcomes"></table></div>
+          <p>
+            提议数包含未通过的候选。重放每次复核前的画布，统计当次能新增的关系。通过核验也可能有误，不代表独立标注的正确率。
+          </p>
+        </div>
+        <div class="source">
+          <small>为什么换成 Astra 仍然没有新增跨核心连线？</small
+          >在额外的对照中，先请模型讲明白两个对象，再去目录选点。Astra
+          读出了湿地与旧城的共同点，找到「提前发现影响湿地的工程」和「受拆迁波及的两座建筑」。两个要点此前都被放进了东山口分区，所以只能记作区内比较。这个问题要同时检查归组和连线。
+        </div>
+      </section>
+      <section id="budget" hidden>
+        <h1>一场演讲要花多少钱？</h1>
+        <p>以 15 分 20 秒、108 次文本调用为一场。根据本次实测的各阶段消耗，按选定时长和场数线性估算。</p>
+        <div class="ledger">
+          <div class="row">
+            <label
+              >每场时长
+              <select id="mins">
+                <option value="0">原演讲 15 分 20 秒</option>
+                <option>30 分钟</option>
+                <option>60 分钟</option>
+                <option>90 分钟</option>
+              </select></label
+            >
+            <label>场数 <input id="count" type="number" min="1" value="1" max="10000" /></label>
+            <label><input type="checkbox" id="cold" />不读取缓存</label>
+            <label><input type="checkbox" id="jan" />按 2027 年 1 月 Flash 价</label>
+          </div>
+          <div id="bars" aria-live="polite"></div>
+          <p class="meta">
+            图中按预算汇率 1 美元折合 6.70 元。DeepSeek 使用本次高峰价，空闲时段单价减半。无缓存读取时，GPT
+            按全部输入都写入默认短期缓存做保守估算。
+          </p>
+        </div>
+        <div class="ledger">
+          <h2>各环节可以分别选模型</h2>
+          <div id="choices" class="opts"></div>
+          <div id="mixed" class="source"></div>
+          <p class="meta">仅作费用估算。替换某一环节会改变后续输入，混合方案尚未整场运行。</p>
+        </div>
+        <div class="ledger">
+          <h2>模型请求延迟与计价口径</h2>
+          <div class="scroll"><table id="latency"></table></div>
+          <p>
+            每组使用 10 次提炼、3 次归组和全部 21 次关系复核。以各自均价乘以 73、14、21
+            次来估算整场。旧版原声实跑 DeepSeek 约
+            ¥0.255。缓存复用、讲述密度和网络会影响结果，长会可能需要更多上下文。
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      2026 年 12 月 15 日 ·
+      取自《一座城市的发展方向，谁说了算？》已保存的百炼定稿。文案用独立提示直接生成，保留模型原文，未经过产品核验。此页离线运行，不发起模型调用。选择只在本页保留。<br />价格仅覆盖文字模型，未计听写、生图、搜索或服务部署。可核对
+      <a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noreferrer"
+        >DeepSeek</a
+      >、<a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noreferrer">OpenAI</a>
+      和
+      <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noreferrer">Google</a>
+      的官方计价。Gemini 4 Carbon 三次未取得有效结果，未列入排名。
+    </footer>
+    <script>
+      const data = {"summary":[{"id":"ds","label":"DeepSeek Flash + Pro","effort":"disabled","stages":{"answer":{"samples":10,"fullCalls":73,"observed":0.0179675,"ms":1044,"input":21664,"output":1690,"cacheRead":19837,"cacheWrite":0,"cny":0.1311626,"noReadCny":0.4149904},"review":{"samples":3,"fullCalls":14,"observed":0.0269604,"ms":3663,"input":4753,"output":899,"cacheRead":4608,"cacheWrite":0,"cny":0.1258152,"noReadCny":0.3129},"relations":{"samples":21,"fullCalls":21,"observed":0.0486234,"ms":1163,"input":34931,"output":922,"cacheRead":33408,"cacheWrite":0,"cny":0.0486234,"noReadCny":0.339273}},"proposed":16,"inside":2,"cross":0,"held":4,"rejected":10,"repeat":0,"points":22,"proposals":[2,5,7],"full":0.3056012,"cold":1.0671634,"hour":1.1960601,"example":{"left":"滨海湿地保护","right":"历史旧城区保护","relation":"parallel","basis":"讲者说两者有相似之处，都在规划过程中发现珍贵重要的事情想保护"}},{"id":"luna","label":"GPT-6 Luna","effort":"none","stages":{"answer":{"samples":10,"fullCalls":73,"observed":0.0021192,"ms":1955,"input":23820,"output":1750,"cacheRead":15066,"cacheWrite":8724,"cny":0.1036481,"noReadCny":0.1884258},"review":{"samples":3,"fullCalls":14,"observed":0.0009537,"ms":2174,"input":5363,"output":604,"cacheRead":0,"cacheWrite":4616,"cny":0.029819,"noReadCny":0.0304029},"relations":{"samples":21,"fullCalls":21,"observed":0.005068,"ms":1093,"input":39360,"output":387,"cacheRead":0,"cacheWrite":37541,"cny":0.0339558,"noReadCny":0.0342604}},"proposed":5,"inside":3,"cross":0,"held":2,"rejected":0,"repeat":0,"points":23,"proposals":[3,6,7],"full":0.1674229,"cold":0.2530891,"hour":0.6552587,"example":{"left":"滨海湿地保护","right":"历史旧城区保护","relation":"相似","basis":"两者都在规划过程中发现珍贵、重要而想要保护的事物"}},{"id":"lite","label":"Gemini 3.5 Flash-Lite","effort":"minimal","stages":{"answer":{"samples":10,"fullCalls":73,"observed":0.0132063,"ms":1445.5,"input":22296,"output":2607,"cacheRead":0,"cacheWrite":0,"cny":0.6459201,"noReadCny":0.6459201},"review":{"samples":3,"fullCalls":14,"observed":0.0047893,"ms":1813,"input":5006,"output":1315,"cacheRead":0,"cacheWrite":0,"cny":0.1497454,"noReadCny":0.1497454},"relations":{"samples":21,"fullCalls":21,"observed":0.0123381,"ms":1021,"input":36602,"output":543,"cacheRead":0,"cacheWrite":0,"cny":0.0826653,"noReadCny":0.0826653}},"proposed":14,"inside":2,"cross":0,"held":5,"rejected":7,"repeat":0,"points":18,"proposals":[4,6,5],"full":0.8783308,"cold":0.8783308,"hour":3.4376056,"example":{"left":"","right":"","relation":"","basis":""}},{"id":"flash","label":"Gemini 3.8 Flash","effort":"low","stages":{"answer":{"samples":10,"fullCalls":73,"observed":0.0236032,"ms":3105,"input":22296,"output":1835,"cacheRead":0,"cacheWrite":0,"cny":1.154435,"noReadCny":1.154435},"review":{"samples":3,"fullCalls":14,"observed":0.0073995,"ms":2642,"input":5006,"output":972,"cacheRead":0,"cacheWrite":0,"cny":0.2313577,"noReadCny":0.2313577},"relations":{"samples":21,"fullCalls":21,"observed":0.0295965,"ms":2179,"input":36602,"output":572,"cacheRead":0,"cacheWrite":0,"cny":0.1982966,"noReadCny":0.1982966}},"proposed":18,"inside":8,"cross":0,"held":7,"rejected":2,"repeat":1,"points":20,"proposals":[3,5,7],"full":1.5840893,"cold":1.5840893,"hour":6.1997989,"example":{"left":"规划过程中都发现珍贵重要想保护的事情","right":"滨海湿地保护与历史旧城区保护相似","relation":"cause","basis":"是在规划的过程当中，我们都发现一些我们觉得很珍贵、很重要的事情，想要保护"}},{"id":"astra","label":"GPT-6.3 Astra","effort":"low","stages":{"answer":{"samples":10,"fullCalls":73,"observed":0.2071864,"ms":4336.5,"input":23820,"output":2842,"cacheRead":15066,"cacheWrite":8724,"cny":10.1334868,"noReadCny":17.2104508},"review":{"samples":3,"fullCalls":14,"observed":0.079096,"ms":4127,"input":5363,"output":674,"cacheRead":0,"cacheWrite":4616,"cny":2.4730683,"noReadCny":2.5197807},"relations":{"samples":21,"fullCalls":21,"observed":0.439002,"ms":2234,"input":39360,"output":1226,"cacheRead":0,"cacheWrite":37541,"cny":2.9413134,"noReadCny":2.965688}},"proposed":33,"inside":7,"cross":0,"held":19,"rejected":4,"repeat":3,"points":27,"proposals":[3,6,8],"full":15.5478685,"cold":22.6959195,"hour":60.8511513,"example":{"left":"滨海湿地保护","right":"历史旧城区保护","relation":"compare","basis":"两项保护工作都在规划过程中发现了珍贵、重要且希望保护的事物。"}}],"usd":6.7,"seconds":919.823625,"workload":{"answer":73,"review":14,"relations":21},"previous":0.2551548599999999,"speaker":[{"speech":"其实东山口这个案去到这个月的月初，在广州市民一片反对声音当中，广州地铁的官方微博就公布了，其实越秀区图书馆跟陈树人纪念馆其实就会保留下来，暂不拆迁，而且他那个地铁站的规划会重新再规划，征求公众意见。可是这样每一次推土机来到家门口，才把项目停下来，是不是好？","copies":[{"id":"ds","title":"东山口图书馆纪念馆暂不拆迁","body":"讲者称：广州地铁官方微博月初在市民反对声中公布，越秀区图书馆和陈树人纪念馆暂不拆迁将保留，地铁站规划重新规划并征求公众意见；讲者质疑是否要等推土机到家门口才停下项目。"},{"id":"luna","title":"东山口图书馆与纪念馆暂不拆迁","body":"月初，广州地铁官方微博称，越秀区图书馆和陈树人纪念馆将保留、暂不拆迁，地铁站规划将重新规划并征求公众意见。讲者疑问：每次推土机到家门口才叫停项目，这样好吗？"},{"id":"lite","title":"东山口项目暂不拆迁","body":"本月初广州地铁官博宣布，因市民反对，越秀区图书馆和陈树人纪念馆暂不拆迁，地铁站规划将重拟并征求公众意见。但讲者质疑，每次都要等推土机到家门口才叫停项目是否合理？后续将按新规划征求意见。"},{"id":"flash","title":"广州地铁暂缓东山口拆迁引反思","body":"广州地铁官博公布，越秀区图书馆与陈树人纪念馆暂不拆迁，站点将重规划并征求公众意见。讲者疑问：每次推土机到家门口才叫停项目是否妥当？"},{"id":"astra","title":"东山口两馆暂不拆迁","body":"广州市民反对声中，广州地铁官微本月初宣布，越秀区图书馆、陈树人纪念馆暂不拆迁，地铁站将重新规划并征求公众意见。讲者问：每次都等推土机到家门口才停工，好吗？"}]},{"speech":"好的呢，就像我们其实为什么我们做那个滨海湿地的保护，跟历史旧城区保护有点相似，是在规划的过程当中，我们都发现一些我们觉得很珍贵、很重要的事情，想要保护。","copies":[{"id":"ds","title":"滨海湿地与旧城保护相似","body":"讲者以滨海湿地保护作类比，指出与历史旧城区保护相似：规划中发现珍贵重要的事物，由此产生想要保护的想法。"},{"id":"luna","title":"滨海湿地保护的缘由","body":"发言者说，规划过程中发现珍贵、重要的事物，因而想保护滨海湿地；这与保护历史旧城区有些相似。"},{"id":"lite","title":"滨海湿地与历史旧城保护","body":"据讲者，滨海湿地保护与历史旧城区保护相似，都是因为在规划过程中发现珍贵、重要且想要保护的事情。讲者对此提出疑问并安排了后续。"},{"id":"flash","title":"滨海湿地保护与旧城保护的共性","body":"发言者指出，做滨海湿地保护与历史旧城区保护相似，都是在规划过程中发现了觉得很珍贵、很重要的事情，因而想要进行保护。"},{"id":"astra","title":"滨海湿地与历史旧城保护的共通点","body":"讲者认为，两类保护的出发点相似：在规划过程中，我们发现了一些珍贵而重要的事物，希望把它们保护起来。"}]},{"speech":"我们觉得很可惜，赶紧去做那个法规跟规划的研究，就发现这个项目其实挺多问题的，比如说他推平土地是没有做那个环影响评估，他砍树了，我们也没有发现他有拿到砍伐许可的证据，而且最重要是他原来还会规划在这个海边填一个300多公顷的人工岛出来。","copies":[{"id":"ds","title":"讲者质疑填岛项目多处合规问题","body":"讲者称该法规与规划研究发现项目多处问题：推平土地未做环评，砍树缺乏许可证据，且原规划要在海边填出300多公顷人工岛；讲者对此感到可惜。"},{"id":"luna","title":"项目规划引发多项疑问","body":"法规与规划研究发现，项目推平土地未做环评，砍树未见砍伐许可证据，并拟在海边填造300多公顷人工岛。"},{"id":"lite","title":"项目法规规划问题研究","body":"来源：演讲投影。关键限制：仅依据发言信息。后续安排：无。讲者疑问：项目是否存在无环评推平土地、无砍伐许可砍树及填海造人工岛等问题？"},{"id":"flash","title":"研究发现涉事项目存多项违规","body":"研究法规与规划后发现该项目推平土地未做环评，砍树未见砍伐许可证据，且原规划还将在海边填造300多公顷人工岛。"},{"id":"astra","title":"海边开发项目存合规疑问","body":"讲者团队研究法规和规划后发现，项目平整土地前未做环评，也未找到获准砍树的证据。项目原规划还包括在海边填建一座300多公顷的人工岛。"}]},{"speech":"之后，我们终于等到了部门的电话，他们就口头承诺：三条河冲原地保留，两岸的300多亩红树也会保留下来。而且最重要就是，他们答应之后这个地方重建完以后，就会补种700亩红树。","copies":[{"id":"ds","title":"部门口头承诺保留红树并补种","body":"讲者称部门电话口头承诺：三条河冲原地保留、两岸300多亩红树保留；并答应重建后补种700亩红树。未提及书面确认或时间表。"},{"id":"luna","title":"三条河冲与红树保留承诺","body":"部门来电口头承诺：三条河冲原地保留，两岸300多亩红树保留；当地重建完成后补种700亩红树。"},{"id":"lite","title":"部门承诺保留并补种红树","body":"部门口头承诺原地保留三条河冲及两岸300多亩红树，重建后将补种700亩红树。来源：部门电话。后续安排：重建后补种红树。讲者疑问：无。"},{"id":"flash","title":"部门口头承诺保留与补种红树","body":"部门电话口头承诺：原地保留三条河冲及两岸300多亩红树；待该地重建完成后，后续将补种700亩红树。"},{"id":"astra","title":"部门口头承诺保留河冲和红树","body":"部门在电话中口头承诺：原地保留三条河冲，保留两岸300多亩红树，并在当地重建完成后补种700亩红树。"}]},{"speech":"城市的发展为经济带来了繁荣，为生活带来了便利。但在这个过程中，我们又会担心失去另一些珍贵的东西，比如老城区的特色历史建筑，伴随几代人长大的老树，本地特有的动植物。","copies":[{"id":"ds","title":"城市发展引发的担忧","body":"讲者指出，城市发展带来经济繁荣和生活便利，但在这一过程中，人们担心会失去老城区的特色历史建筑、伴随几代人长大的老树以及本地特有的动植物等珍贵事物。"},{"id":"luna","title":"城市发展与珍贵遗产","body":"城市发展带来经济繁荣和生活便利，也让人担心老城区历史建筑、老树及本地特有动植物会否失去。"},{"id":"lite","title":"城市发展与珍贵事物的权衡","body":"来源：演讲。城市发展带来繁荣便利，但讲者疑问：我们是否会担心失去老城区历史建筑、老树及特有动植物等珍贵东西？后续安排暂无。"},{"id":"flash","title":"城市发展中对珍贵事物的担忧","body":"城市发展带来了经济繁荣与生活便利，但讲者担心在此过程中会失去特色历史建筑、伴随几代人成长的老树以及本地特有的动植物等珍贵事物。"},{"id":"astra","title":"城市发展会让我们失去什么？","body":"城市发展带来经济繁荣和生活便利，但我们也担心失去老城区的特色历史建筑、陪伴几代人成长的老树和本地特有的动植物。"}]},{"speech":"传递创意，改变世界。有人说就是这种规划的事情，其实一般市民是不会明白的，只有通过媒体或是专家来带领，才有可能做到。可是我们不相信，因为其实最了解广州城有什么是珍贵的，需要保留的，一定是在座的各位市民，各位街坊。","copies":[{"id":"ds","title":"市民最懂广州珍贵之处","body":"讲者引用“一般市民不会明白、需媒体或专家带领”的说法，表示不相信，认为最了解广州城什么珍贵、需保留的是在座市民和街坊。"},{"id":"luna","title":"市民最懂广州珍贵之处","body":"有人认为规划只有借助媒体或专家引领，市民才会明白；讲者不认同，认为最了解广州哪些珍贵、需要保留的，是在座的市民和街坊。"},{"id":"lite","title":"广州城市价值由市民定义","body":"来源：演讲投影。关键限制：规划不应仅靠专家带领。后续安排：无。讲者疑问：最了解广州珍贵之处并需保留的是不是在座各位市民？"},{"id":"flash","title":"市民最懂广州珍贵之处","body":"有人说规划需媒体或专家带领、市民不懂，但讲者不相信此观点，坚信在座的各位市民街坊才最清楚广州城有哪些珍贵且需保留的事物。"},{"id":"astra","title":"广州市民最懂什么值得保留","body":"有人认为，普通市民不懂城市规划，只有媒体或专家带领才可能参与。讲者不认同，认为广州市民最清楚城里什么最珍贵、需要保留。"}]}],"cases":[{"speech":"传递创意，改变世界。有人说就是这种规划的事情，其实一般市民是不会明白的，只有通过媒体或是专家来带领，才有可能做到。可是我们不相信，因为其实最了解广州城有什么是珍贵的，需要保留的，一定是在座的各位市民，各位街坊。","ref":0,"results":[{"id":"ds","draft":{"label":"市民最懂广州珍贵之处","points":["有人说只有媒体或专家带领，市民才可能明白规划","发言者称不相信上述说法","发言者认为最了解广州珍贵与保留之处的是市民街坊"]},"approved":["有人说这种规划的事情，一般市民不会明白的，只有通过媒体或专家来带领，才有可能做到","发言者称不相信上述说法","我们不相信","发言者认为最了解广州珍贵与保留之处的是市民街坊"],"held":["立场或限定待核"],"ms":1361,"route":{"name":"市民是否懂规划","owner":"new","kind":"subject","act":"open","pair":[]}},{"id":"luna","draft":{"label":"广州城市规划","points":["有人说市民不明白规划","有人说要由媒体或专家带领","我们不相信这种说法","在座市民最了解广州城珍贵且需保留的事物"]},"approved":["有人说这种规划的事情，一般市民不会明白的，只有通过媒体或专家来带领，才有可能做到","我们不相信这种说法","在座市民最了解广州城珍贵且需保留的事物"],"held":["立场或限定待核","立场或限定待核"],"ms":1954,"route":{"name":"广州城市规划","owner":"new","kind":"question","act":"open","pair":[]}},{"id":"lite","draft":{"label":"城市规划的主导权","points":["有人说规划的事情一般市民不会明白需要媒体或专家带领","我们不相信最了解广州城珍贵需要保留的一定在座各位市民各位街坊"]},"approved":["有人说这种规划的事情，一般市民不会明白的，只有通过媒体或专家来带领，才有可能做到","我们不相信最了解广州城珍贵需要保留的一定在座各位市民各位街坊"],"held":["立场或限定待核"],"ms":2120,"route":{"name":"城市发展方向","owner":"new","kind":"subject","act":"open","pair":[]}},{"id":"flash","draft":{"label":"城市规划认知","points":["有人说一般市民不明白规划事情","有人说只有通过媒体或专家带领才可能做到","不相信市民不明白规划的说法","最了解广州城珍贵保留内容的是各位市民街坊"]},"approved":["有人说这种规划的事情，一般市民不会明白的，只有通过媒体或专家来带领，才有可能做到","不相信市民不明白规划的说法","我们不相信","最了解广州城珍贵保留内容的是各位市民街坊"],"held":["立场或限定待核","立场或限定待核"],"ms":3081,"route":{"name":"城市规划认知","owner":"new","kind":"subject","act":"open","pair":[]}},{"id":"astra","draft":{"label":"市民与规划","points":["有人说一般市民不会明白规划","有人说只有通过媒体或是专家来带领，才有可能做到","我们不相信一般市民不会明白规划","市民街坊最了解广州城有什么珍贵、需要保留"]},"approved":["有人说这种规划的事情，一般市民不会明白的，只有通过媒体或专家来带领，才有可能做到","我们不相信一般市民不会明白规划","市民街坊最了解广州城有什么珍贵、需要保留"],"held":["立场或限定待核","立场或限定待核"],"ms":3853,"route":{"name":"市民与规划","owner":"new","kind":"subject","act":"open","pair":[]}}]},{"speech":"城市的发展为经济带来了繁荣，为生活带来了便利。但在这个过程中，我们又会担心失去另一些珍贵的东西，比如老城区的特色历史建筑，伴随几代人长大的老树，本地特有的动植物。","ref":2,"results":[{"id":"ds","draft":{"label":"城市发展的担忧","points":["城市发展过程中担心失去珍贵事物","担心老城区特色历史建筑消失","担心伴随几代人长大的老树消失","担心本地特有动植物消失"]},"approved":["城市发展过程中担心失去珍贵事物","担心老城区特色历史建筑消失","担心伴随几代人长大的老树消失","担心本地特有动植物消失"],"held":[],"ms":1050,"route":{"name":"城市发展担忧","owner":"t1","kind":"question","act":"extend","pair":[]}},{"id":"luna","draft":{"label":"广州城珍贵之处","points":["城市发展带来经济繁荣和生活便利","担心发展中失去老城区特色历史建筑","担心失去伴随几代人成长的老树","担心失去本地特有的动植物"]},"approved":["城市发展带来经济繁荣和生活便利","担心发展中失去老城区特色历史建筑","担心失去伴随几代人成长的老树","担心失去本地特有的动植物"],"held":[],"ms":2083,"route":{"name":"广州城珍贵之处","owner":"t1","kind":"question","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"老城区的特色历史建筑与老树","points":["城市发展带来繁荣便利但也伴随担忧","担心失去老城区的特色历史建筑与老树","担心失去本地特有的动植物"]},"approved":["城市发展带来繁荣便利但也伴随担忧","担心失去老城区的特色历史建筑与老树","担心失去本地特有的动植物"],"held":[],"ms":1352,"route":{"name":"城市发展与珍贵记忆","owner":"t1","kind":"question","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"城市发展与珍贵之物","points":["城市发展带来经济繁荣与生活便利","发展中担心失去特色历史建筑老树及特有动植物"]},"approved":["城市发展带来经济繁荣与生活便利","发展中担心失去特色历史建筑老树及特有动植物"],"held":[],"ms":3395,"route":{"name":"市民最懂广州城珍贵之处","owner":"t1","kind":"question","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"城市发展的得失","points":["城市的发展为经济带来了繁荣","城市的发展为生活带来了便利","我们担心失去老城区的特色历史建筑","我们担心失去伴随几代人长大的老树","我们担心失去本地特有的动植物"]},"approved":["城市的发展为经济带来了繁荣","城市的发展为生活带来了便利","我们担心失去老城区的特色历史建筑","我们担心失去伴随几代人长大的老树","我们担心失去本地特有的动植物"],"held":[],"ms":3663,"route":{"name":"市民最懂广州城珍贵之处","owner":"t1","kind":"question","act":"extend","pair":[]}}]},{"speech":"发现这个东山口的干的伙伴就觉得啊，你们的方法会不会也可以用在旧城改造的项目里面呢？带着这个问题，我们就去研究一下这东山口的干。","ref":15,"results":[{"id":"ds","draft":{"label":"东山口方法用于旧城改造","points":["有人问东山口的方法能否用于旧城改造","带着方法是否适用于旧城改造的问题去研究东山口"]},"approved":["带着方法是否适用于旧城改造的问题去研究东山口"],"held":["立场或限定待核"],"ms":669,"route":{"name":"东山口方法用于旧城改造","owner":"t5","kind":"method","act":"bridge","pair":["t5","t10"]}},{"id":"luna","draft":{"label":"东山口方法应用","points":["有人提出把东山口的方法用于旧城改造项目","带着这个问题，他们去研究东山口"]},"approved":["带着这个问题，他们去研究东山口"],"held":["立场或限定待核"],"ms":1726,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"东山口研究由来","points":["带着这个问题去研究东山口的项目"]},"approved":["带着这个问题去研究东山口的项目"],"held":[],"ms":1191,"route":{"name":"东山口研究","owner":"t9","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"东山口拆迁研究契机","points":["伙伴询问方法能否用于旧城改造项目","带着旧城改造疑问前去研究东山口"]},"approved":["带着旧城改造疑问前去研究东山口"],"held":["立场或限定待核"],"ms":2380,"route":{"name":"东山口拆迁研究契机","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"旧城改造方法","points":["伙伴问你们的方法会不会也可以用在旧城改造的项目里面？","我们带着这个问题去研究东山口"]},"approved":["伙伴问你们的方法会不会也可以用在旧城改造的项目里面？","我们带着这个问题去研究东山口"],"held":[],"ms":3287,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"return","pair":[]}}]},{"speech":"我们觉得很可惜，赶紧去做那个法规跟规划的研究，就发现这个项目其实挺多问题的，比如说他推平土地是没有做那个环影响评估，他砍树了，我们也没有发现他有拿到砍伐许可的证据，而且最重要是他原来还会规划在这个海边填一个300多公顷的人工岛出来。","ref":30,"results":[{"id":"ds","draft":{"label":"滨海项目填海问题","points":["项目推平土地未做环境影响评估","未发现砍树取得砍伐许可的证据","原计划在海边填约300多公顷人工岛"]},"approved":["项目推平土地未做环境影响评估","未发现砍树取得砍伐许可的证据"],"held":["立场或限定待核"],"ms":789,"route":{"name":"滨海填海项目问题","owner":"new","kind":"case","act":"open","pair":[]}},{"id":"luna","draft":{"label":"填海项目问题","points":["他们赶紧开展法规与规划研究","项目推平土地没有做环境影响评估","他们未发现项目取得砍伐许可的证据","项目原规划在海边填出300多公顷人工岛"]},"approved":["他们赶紧开展法规与规划研究","项目推平土地没有做环境影响评估","他们未发现项目取得砍伐许可的证据"],"held":["立场或限定待核"],"ms":1927,"route":{"name":"填海背景","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"填海与人工岛规划问题","points":["推平土地未做环评","砍树未发现砍伐许可证据","规划海边填筑300多公顷人工岛"]},"approved":["推平土地未做环评","砍树未发现砍伐许可证据"],"held":["立场或限定待核"],"ms":1576,"route":{"name":"填海工程违规问题","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"项目法规与规划问题","points":["研究发现该项目存在挺多问题","推平土地未做环境影响评估","砍树未发现拿到砍伐许可证据","规划在海边填三百多公顷人工岛"]},"approved":["推平土地未做环境影响评估","砍树未发现拿到砍伐许可证据"],"held":["立场或限定待核","立场或限定待核"],"ms":2746,"route":{"name":"填海项目研究","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"填海项目问题","points":["我们赶紧研究法规跟规划","发现这个项目有挺多问题","推平土地没有做环影响评估","他砍树了，我们未发现他拿到砍伐许可的证据","最重要是原来还会规划在海边填一个300多公顷的人工岛"]},"approved":["我们赶紧研究法规跟规划","发现这个项目有挺多问题","推平土地没有做环影响评估","他砍树了，我们未发现他拿到砍伐许可的证据"],"held":["立场或限定待核"],"ms":4820,"route":{"name":"研究填海的背景","owner":"t12","kind":"case","act":"extend","pair":[]}}]},{"speech":"之后，我们终于等到了部门的电话，他们就口头承诺：三条河冲原地保留，两岸的300多亩红树也会保留下来。而且最重要就是，他们答应之后这个地方重建完以后，就会补种700亩红树。","ref":36,"results":[{"id":"ds","draft":{"label":"部门口头承诺保留河冲红树","points":["部门口头承诺三条河冲原地保留","部门口头承诺保留两岸300多亩红树","部门答应重建后补种700亩红树"]},"approved":["部门口头承诺三条河冲原地保留","部门口头承诺保留两岸300多亩红树","部门答应重建后补种700亩红树"],"held":[],"ms":1038,"route":{"name":"河冲红树保留承诺","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"luna","draft":{"label":"河冲与红树保留","points":["部门口头承诺三条河冲原地保留","两岸300多亩红树也会保留下来","重建完以后会补种700亩红树"]},"approved":["部门口头承诺三条河冲原地保留","两岸300多亩红树也会保留下来","重建完以后会补种700亩红树"],"held":[],"ms":1956,"route":{"name":"填海研究背景","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"部门口头承诺河冲红树保留","points":["部门口头承诺三条河冲原地保留","两岸的300多亩红树也会保留下来","重建完以后就会补种700亩红树"]},"approved":["部门口头承诺三条河冲原地保留","两岸的300多亩红树也会保留下来","重建完以后就会补种700亩红树"],"held":[],"ms":1255,"route":{"name":"填海规划与滨海湿地保护","owner":"t29","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"部门口头承诺","points":["部门口头承诺三条河冲原地保留","两岸300多亩红树也会保留下来","部门答应重建完后补种700亩红树"]},"approved":["部门口头承诺三条河冲原地保留","两岸300多亩红树也会保留下来","部门答应重建完后补种700亩红树"],"held":[],"ms":3129,"route":{"name":"研究填海的背景","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"河冲与红树保留承诺","points":["我们终于等到了部门的电话","部门口头承诺三条河冲原地保留","部门口头承诺保留两岸的300多亩红树","部门口头承诺重建完以后补种700亩红树"]},"approved":["部门口头承诺重建完以后补种700亩红树"],"held":["标题立场待核","标题立场待核","标题立场待核"],"ms":4996,"route":{"name":"研究填海的背景","owner":"t12","kind":"case","act":"extend","pair":[]}}]},{"speech":"其实东山口这个案去到这个月的月初，在广州市民一片反对声音当中，广州地铁的官方微博就公布了，其实越秀区图书馆跟陈树人纪念馆其实就会保留下来，暂不拆迁，而且他那个地铁站的规划会重新再规划，征求公众意见。可是这样每一次推土机来到家门口，才把项目停下来，是不是好？","ref":40,"results":[{"id":"ds","draft":{"label":"东山口地铁规划重议","points":["反对声中广州地铁公布越秀区图书馆和陈树人纪念馆保留","地铁站规划将重新规划并征求公众意见","到推土机临门才停项目是否好"]},"approved":[],"held":["立场或限定待核","立场或限定待核","立场或限定待核"],"ms":1058,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"luna","draft":{"label":"东山口保留与重规划","points":["市民反对期间，广州地铁公布越秀区图书馆和陈树人纪念馆保留、暂不拆迁","地铁站规划将重新规划并征求公众意见","质疑每次推土机到家门口才停项目是否妥当"]},"approved":["市民反对期间，广州地铁公布越秀区图书馆和陈树人纪念馆保留、暂不拆迁"],"held":["立场或限定待核","立场或限定待核"],"ms":3132,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"东山口图书馆暂不拆迁","points":["越秀区图书馆跟陈树人纪念馆将保留下来暂不拆迁","地铁站规划会重新再规划并征求公众意见","推土机来到家门口才把项目停下来是否合适"]},"approved":["越秀区图书馆跟陈树人纪念馆将保留下来暂不拆迁"],"held":["立场或限定待核","立场或限定待核"],"ms":2847,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"东山口案暂不拆迁与重规划","points":["越秀区图书馆与陈树人纪念馆保留暂不拆迁","地铁站规划将重新规划并征求公众意见","质疑推土机到家门口才停项目是否妥当？"]},"approved":["越秀区图书馆与陈树人纪念馆保留暂不拆迁"],"held":["立场或限定待核","立场或限定待核"],"ms":5326,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"return","pair":[]}},{"id":"astra","draft":{"label":"东山口暂不拆迁","points":["广州市民一片反对","这个月的月初广州地铁官方微博公布拆迁安排","越秀区图书馆跟陈树人纪念馆会保留下来，暂不拆迁","地铁站会重新规划","征求公众意见","每一次推土机来到家门口才把项目停下来，是不是好？"]},"approved":["广州市民一片反对","越秀区图书馆跟陈树人纪念馆会保留下来，暂不拆迁","征求公众意见","每一次推土机来到家门口才把项目停下来，是不是好？"],"held":["立场或限定待核","立场或限定待核"],"ms":9535,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"return","pair":[]}}]},{"speech":"好的呢，就像我们其实为什么我们做那个滨海湿地的保护，跟历史旧城区保护有点相似，是在规划的过程当中，我们都发现一些我们觉得很珍贵、很重要的事情，想要保护。","ref":41,"results":[{"id":"ds","draft":{"label":"滨海湿地与旧城保护相似","points":["滨海湿地保护与历史旧城区保护有点相似","在规划过程中发现有珍贵重要的事想保护"]},"approved":["滨海湿地保护与历史旧城区保护有点相似","在规划过程中发现有珍贵重要的事想保护"],"held":[],"ms":1638,"route":{"name":"滨海湿地保护","owner":"t12","kind":"case","act":"bridge","pair":["t12","t2"]}},{"id":"luna","draft":{"label":"湿地与旧城保护","points":["滨海湿地保护与历史旧城区保护有点相似","规划过程中发现珍贵重要的事物，想要保护"]},"approved":["滨海湿地保护与历史旧城区保护有点相似","规划过程中发现珍贵重要的事物，想要保护"],"held":[],"ms":3298,"route":{"name":"滨海湿地保护","owner":"t12","kind":"case","act":"bridge","comparison":{"left":"滨海湿地的保护","right":"历史旧城区保护","basis":"有点相似"},"pair":["t12","t5"]}},{"id":"lite","draft":{"label":"滨海湿地保护","points":["滨海湿地保护与历史旧城区保护相似","规划过程中发现珍贵重要事情想要保护"]},"approved":["滨海湿地保护与历史旧城区保护相似","规划过程中发现珍贵重要事情想要保护"],"held":[],"ms":1807,"route":{"name":"滨海湿地保护","owner":"t12","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"保护初衷的相似性","points":["滨海湿地与历史旧城区保护相似","规划中发现珍贵重要事物想要保护"]},"approved":["滨海湿地与历史旧城区保护相似","规划中发现珍贵重要事物想要保护"],"held":[],"ms":14343,"route":{"name":"滨海湿地保护","owner":"t12","kind":"case","act":"bridge","comparison":{"left":"滨海湿地的保护","right":"历史旧城区保护","basis":"在规划的过程当中，我们都发现一些我们觉得很珍贵、很重要的事情，想要保护"},"pair":["t29","t11"]}},{"id":"astra","draft":{"label":"湿地与旧城区保护","points":["滨海湿地保护跟历史旧城区保护有点相似","规划中我们都发现觉得很珍贵、很重要的事情，想要保护"]},"approved":["滨海湿地保护跟历史旧城区保护有点相似","规划中我们都发现觉得很珍贵、很重要的事情，想要保护"],"held":[],"ms":5408,"route":{"name":"研究填海的背景","owner":"t12","kind":"case","act":"bridge","comparison":{"left":"滨海湿地的保护","right":"历史旧城区保护","basis":"我们都发现一些我们觉得很珍贵、很重要的事情，想要保护"},"pair":["t29","t11"]}}]},{"speech":"我们为了10号线这个项目，翻了一下广州城的铁路的规划，发现其实已经规划会建的铁路有十一条。","ref":52,"results":[{"id":"ds","draft":{"label":"十号线铁路规划核查","points":["为10号线项目翻查广州铁路规划","发现已规划会建的铁路有十一条"]},"approved":["为10号线项目翻查广州铁路规划","发现已规划会建的铁路有十一条"],"held":[],"ms":840,"route":{"name":"东山口地铁规划","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"luna","draft":{"label":"广州铁路规划","points":["为10号线项目查阅广州铁路规划","发现已规划建设的铁路有十一条"]},"approved":["为10号线项目查阅广州铁路规划","发现已规划建设的铁路有十一条"],"held":[],"ms":1732,"route":{"name":"广州铁路规划","owner":"new","kind":"case","act":"open","pair":[]}},{"id":"lite","draft":{"label":"10号线铁路规划","points":["翻阅铁路规划发现已有十一条铁路规划会建"]},"approved":["翻阅铁路规划发现已有十一条铁路规划会建"],"held":[],"ms":1183,"route":{"name":"10号线规划","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"广州铁路规划","points":["查广州铁路规划发现已规划十一条铁路"]},"approved":["查广州铁路规划发现已规划十一条铁路"],"held":[],"ms":2361,"route":{"name":"广州铁路规划","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"广州铁路规划","points":["我们为了10号线项目查阅广州铁路规划","发现已经规划会建的铁路有十一条"]},"approved":["我们为了10号线项目查阅广州铁路规划","发现已经规划会建的铁路有十一条"],"held":[],"ms":3808,"route":{"name":"10号线项目","owner":"new","kind":"case","act":"open","pair":[]}}]},{"speech":"而且其中四条是会穿过像东山口这样的历史文化区域。","ref":53,"results":[{"id":"ds","draft":{"label":"地铁穿过东山口","points":["其中四条线路会穿过历史文化区域"]},"approved":["其中四条线路会穿过历史文化区域"],"held":[],"ms":668,"route":{"name":"东山口历史文化区域","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"luna","draft":{"label":"东山口地铁穿行","points":["四条线路会穿过历史文化区域"]},"approved":["四条线路会穿过历史文化区域"],"held":[],"ms":1684,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"lite","draft":{"label":"历史文化区域","points":["而且其中四条是会穿过像东山口这样的历史文化区域"]},"approved":["而且其中四条是会穿过像东山口这样的历史文化区域"],"held":[],"ms":1141,"route":{"name":"东山口历史文化区","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"穿过历史文化区域","points":["四条线路穿过东山口等历史文化区域"]},"approved":["四条线路穿过东山口等历史文化区域"],"held":[],"ms":2509,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}},{"id":"astra","draft":{"label":"线路穿过历史文化区域","points":["其中四条会穿过像东山口这样的历史文化区域"]},"approved":["其中四条会穿过像东山口这样的历史文化区域"],"held":[],"ms":2924,"route":{"name":"东山口拆迁决策","owner":"t5","kind":"case","act":"extend","pair":[]}}]},{"speech":"回到今天的题目，有人说就是这种规划的事情，其实一般市民是不会明白的，只有通过媒体或是专家来带领才有可能做到。可是我们不相信，因为其实最了解广州城有什么是珍贵的，需要保留的，一定是在座的各位市民，各位街坊。而且通过公众参与，其实我们才能一起来讨论广州发展往哪走的最好答案。谢谢。","ref":63,"results":[{"id":"ds","draft":{"label":"广州发展谁说了算","points":["有人说普通市民不懂规划，要靠媒体或专家带领","发言者不相信上述说法","最了解广州珍贵之处的正是市民街坊","通过公众参与才能一起讨论广州发展方向"]},"approved":["发言者不相信上述说法","最了解广州珍贵之处的正是市民街坊","通过公众参与才能一起讨论广州发展方向"],"held":["立场或限定待核"],"ms":1790,"route":{"name":"广州发展谁说了算","owner":"t3","kind":"question","act":"return","pair":[]}},{"id":"luna","draft":{"label":"广州发展公众参与","points":["有人认为市民不懂规划，需媒体或专家带领","发言者不相信市民不懂广州城珍贵之处","市民最了解广州城珍贵、需要保留之处","公众参与可共同讨论广州发展方向"]},"approved":["发言者不相信市民不懂广州城珍贵之处","市民最了解广州城珍贵、需要保留之处","公众参与可共同讨论广州发展方向"],"held":["立场或限定待核"],"ms":2083,"route":{"name":"保护发展谁说了算","owner":"t3","kind":"question","act":"conclude","pair":[]}},{"id":"lite","draft":{"label":"市民最懂广州城珍贵之处","points":["有人说规划事情一般市民不明白需要媒体专家带领","我们不相信市民不明白因为最了解广州珍贵之处的是街坊","通过公众参与才能讨论广州发展往哪走的最好答案"]},"approved":["我们不相信市民不明白因为最了解广州珍贵之处的是街坊","通过公众参与才能讨论广州发展往哪走的最好答案"],"held":["立场或限定待核"],"ms":1539,"route":{"name":"市民最懂珍贵之处","owner":"t1","kind":"subject","act":"extend","pair":[]}},{"id":"flash","draft":{"label":"市民了解珍贵之处","points":["有人说市民不明白规划须由媒体专家带领","我们不相信市民不明白规划的说法","最了解广州珍贵保留之物的定是市民街坊","通过公众参与才能讨论广州发展的最好答案"]},"approved":["我们不相信市民不明白规划的说法","最了解广州珍贵保留之物的定是市民街坊","通过公众参与才能讨论广州发展的最好答案"],"held":["立场或限定待核"],"ms":3679,"route":{"name":"市民最懂广州城珍贵之处","owner":"t1","kind":"question","act":"return","pair":[]}},{"id":"astra","draft":{"label":"市民参与规划","points":["有人说一般市民不会明白规划","有人说只有通过媒体或是专家来带领才有可能做到","我们不相信一般市民不会明白规划","市民街坊最了解广州城有什么珍贵、需要保留","通过公众参与才能一起讨论广州发展往哪走的最好答案"]},"approved":["有人说只有通过媒体或是专家来带领才有可能做到","市民街坊最了解广州城有什么珍贵、需要保留","通过公众参与才能一起讨论广州发展往哪走的最好答案"],"held":["立场或限定待核","立场或限定待核"],"ms":6186,"route":{"name":"广州发展谁说了算","owner":"t3","kind":"question","act":"conclude","pair":[]}}]}]}
+      const $ = (id) => document.getElementById(id)
+      function node(parent, tag, text, cls) {
+        const el = document.createElement(tag)
+        if (text != null) el.textContent = text
+        if (cls) el.className = cls
+        parent.append(el)
+        return el
+      }
+      function click(parent, label, fn, cls) {
+        const btn = node(parent, 'button', label, cls)
+        btn.onclick = fn
+        return btn
+      }
+      function pressed(b, v) {
+        b.setAttribute('aria-pressed', String(!!v))
+      }
+      const profiles = data.summary,
+        title = (id) => profiles.find((p) => p.id === id).label
+      document.querySelectorAll('nav button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document.querySelectorAll('section').forEach((s) => (s.hidden = s.id !== b.dataset.go))
+            document.querySelectorAll('nav button').forEach((e) => pressed(e, e === b))
+          }),
+      )
+      const subjects = ['暂不拆迁', '两个案例', '许可的证据', '口头承诺', '发展与代价', '谁说了算']
+      function shuffle(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const k = Math.floor(Math.random() * (i + 1))
+          ;[list[k], list[i]] = [list[i], list[k]]
+        }
+        return list
+      }
+      const rounds = data.speaker.map((s) => ({ ...s, copies: shuffle(s.copies), show: false, winner: null }))
+      let current = 0
+      subjects.forEach((s, i) =>
+        click($('topics'), s, () => {
+          current = i
+          render()
+        }),
+      )
+      function render() {
+        const r = rounds[current],
+          area = $('cards')
+        Array.from($('topics').children).forEach((b, i) => pressed(b, i === current))
+        $('speech').textContent = r.speech
+        area.replaceChildren()
+        r.copies.forEach((copy, i) => {
+          const active = copy.id === r.winner,
+            c = node(area, 'article', null, 'card' + (active ? ' chosen' : ''))
+          node(c, 'small', String.fromCharCode(65 + i) + (r.show ? ' · ' + title(copy.id) : ''))
+          node(c, 'h3', copy.title)
+          node(c, 'p', copy.body)
+          const b = click(c, active ? '✓ 我的选择' : '选这版', () => {
+            r.winner = active ? null : copy.id
+            render()
+          })
+          pressed(b, active)
+        })
+        const box = node(area, 'aside', null, 'card last')
+        node(box, 'small', '已选 ' + rounds.filter((x) => x.winner).length + ' / 6 段')
+        node(
+          box,
+          'p',
+          r.show && r.winner
+            ? '你刚才选中了 ' + title(r.winner)
+            : '读完再选。留意说话人、数字、限定词和语气有没有变化。',
+        )
+        click(
+          box,
+          r.show ? '再次隐藏' : '揭晓本段模型',
+          () => {
+            r.show = !r.show
+            render()
+          },
+          'primary',
+        )
+        click(box, current === 5 ? '回到开头' : '下一段 →', () => {
+          current = (current + 1) % 6
+          render()
+        })
+      }
+      function option(select, value, label) {
+        const o = node(select, 'option', label)
+        o.value = value
+      }
+      const topicNames = [
+        '开场的引述与反驳',
+        '发展的收益与代价',
+        '旧城改造的疑问',
+        '未发现证据',
+        '口头承诺',
+        '两座建筑暂不拆迁',
+        '湿地与旧城的共同点',
+        '十一条线路',
+        '其中四条',
+        '回到公众参与',
+      ]
+      topicNames.forEach((q, i) => option($('case'), i, q))
+      profiles.forEach((p) => option($('model'), p.id, p.label))
+      $('case').value = 5
+      function compare() {
+        const task = data.cases[Number($('case').value)],
+          row = task.results.find((o) => o.id === $('model').value)
+        $('words').textContent = task.speech
+        const area = $('checks')
+        area.replaceChildren()
+        const g = node(area, 'div', null, 'grid')
+        for (const [t, list] of [
+          ['模型原始要点', row.draft.points],
+          ['本地核验后', row.approved],
+        ]) {
+          const card = node(g, 'article', null, 'card')
+          node(card, 'small', t + ' · ' + list.length + ' 条')
+          if (!list.length) node(card, 'h3', '没有要点保留下来')
+          list.forEach((text, i) => node(card, 'p', i + 1 + '　' + text))
+        }
+        node(
+          area,
+          'p',
+          '模型请求 ' +
+            (row.ms / 1000).toFixed(2) +
+            ' 秒。' +
+            (row.held.length
+              ? '拦截原因包括' + [...new Set(row.held)].join('、') + '。'
+              : '本轮没有拦截记录。') +
+            '本地也可能依据原句补回遗漏。',
+          'sub',
+        )
+      }
+      $('case').onchange = $('model').onchange = compare
+      function table(id, heads, values) {
+        const out = $(id)
+        ;[heads, ...values].forEach((row, i) => {
+          const tr = node(out, 'tr')
+          for (let value of row) node(tr, i ? 'td' : 'th', value)
+        })
+      }
+      table(
+        'outcomes',
+        ['模型', '提出', '新增区内', '新增跨区', '印证已有', '待核', '拒绝'],
+        profiles.map((p) => [p.label, p.proposed, p.inside, p.cross, p.repeat, p.held, p.rejected]),
+      )
+      table(
+        'latency',
+        ['模型', '提炼中位', '归组中位', '关系中位'],
+        profiles.map((p) => [
+          p.label,
+          ...Object.values(p.stages).map((s) => (s.ms / 1000).toFixed(2) + ' 秒'),
+        ]),
+      )
+      const selectStages = ['提炼', '归组', '关系'].map((name, k) => {
+        const wrap = node($('choices'), 'label', name + ' ')
+        const sel = node(wrap, 'select')
+        profiles.forEach((p) => option(sel, p.id, p.label))
+        sel.value = ['luna', 'luna', 'flash'][k]
+        sel.onchange = budget
+        return sel
+      })
+      function budget() {
+        const mins = parseFloat($('mins').value) || data.seconds / 60,
+          n = Math.min(10000, Math.max(1, Math.trunc($('count').value) || 1))
+        const factor = (n * 60 * mins) / data.seconds,
+          money = (v) =>
+            '¥' + v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        function unit(p, k) {
+          return (
+            p.stages[k][$('cold').checked ? 'noReadCny' : 'cny'] *
+            factor *
+            (p.id === 'flash' && $('jan').checked ? 2 : 1)
+          )
+        }
+        const bars = $('bars')
+        bars.replaceChildren()
+        const totals = profiles.map((p) => Object.keys(p.stages).reduce((s, k) => s + unit(p, k), 0))
+        profiles.forEach((p, i) => {
+          const line = node(bars, 'div', null, 'line')
+          node(line, 'span', p.label)
+          const b = node(line, 'div', null, 'bar')
+          node(b, 'i').style.width = (100 * totals[i]) / Math.max(...totals) + '%'
+          node(line, 'strong', money(totals[i]))
+        })
+        const stages = selectStages.map((sel, i) =>
+          unit(
+            profiles.find((p) => p.id === sel.value),
+            ['answer', 'review', 'relations'][i],
+          ),
+        )
+        $('mixed').textContent =
+          '合计 ' +
+          money(stages.reduce((a, b) => a + b)) +
+          '　·　提炼 ' +
+          money(stages[0]) +
+          '　归组 ' +
+          money(stages[1]) +
+          '　关系 ' +
+          money(stages[2])
+      }
+      for (const id of ['mins', 'count', 'cold', 'jan']) $(id).oninput = budget
+      render()
+      compare()
+      budget()
+    </script>
+  </body>
+</html>

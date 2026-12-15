@@ -1,0 +1,11 @@
+[
+  {
+    "id": "custom-w3c",
+    "kind": "institution",
+    "name": "W3C",
+    "fullName": "World Wide Web Consortium",
+    "summary": "万维网联盟，协调制定开放的 Web 标准。",
+    "example": "网页的无障碍规范是这类标准的一个例子。",
+    "url": "https://www.w3.org/about/"
+  }
+]

@@ -71,6 +71,16 @@ function actionObject({ asset, anchor }) {
   })
 }
 
+// A shared heading such as “交通” or “末班车” does not justify using
+// the wrong vehicle. Require a matching specific subject when one is named.
+const transport = [
+  /地铁|轻轨|轨道交通|地下铁|\b(?:subway|metro)\b/iu,
+  /高铁|火车|动车组|铁道|铁路|绿皮车|蒸汽机车|\b(?:railway|train)\b/iu,
+  /公交|巴士|接驳车|公共汽车|大巴|\b(?:shuttle|bus)\b/iu,
+  /轿车|私家车|(?<!公共)汽车|出租车|网约车|\b(?:taxi|car)\b/iu,
+  /单车|自行车|脚踏车|\b(?:bike|bicycle)\b/iu,
+]
+
 export function searchCandidates(
   houseArt,
   {
@@ -95,6 +105,7 @@ export function searchCandidates(
   const matches = []
   const term = printed(focus?.term || '')
   const fragments = points.map((p) => ({ p, normalized: printed(p), vector: topicVector([p, 1]) }))
+  const vehicles = transport.filter((pattern) => pattern.test(visible))
   const intent = topicVector([headline, 1.15], [points.join(' '), 1])
   const veto = notes
     .filter((s) => denied.test(s) || !allowDecoration(s) || isFigurative(s))
@@ -111,6 +122,19 @@ export function searchCandidates(
       continue
     const tags = asset.tags.map(printed).filter((t) => t.length >= 2)
     const hits = tags.filter((t) => visible.includes(t))
+    if (vehicles.length) {
+      const description = [asset.caption, ...tags].join(' ')
+      const specific = hits.some(
+        (t) =>
+          fragments.some((f) => f.normalized.includes(t)) &&
+          !/^(交通|出行|末班车|接送|通勤|车站|车辆|交通工具)$/u.test(t),
+      )
+      if (
+        !vehicles.some((pattern) => pattern.test(description)) &&
+        (!specific || transport.some((pattern) => pattern.test(description)))
+      )
+        continue
+    }
     const vector = assetVector(asset)
     const similarity = cosine(intent, vector)
     if (!hits.length && (asset.celebration || similarity < 0.68)) continue

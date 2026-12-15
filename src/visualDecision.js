@@ -40,7 +40,7 @@ const ready = (r) =>
   !isPrivate(r.text) &&
   !unreliable.test(r.text) &&
   !disputed.test(r.text)
-const ranked = (kind, name, reason, values, card) => {
+export const ranked = (kind, name, reason, values, card) => {
   const scores = Object.fromEntries(Object.keys(criteria).map((k, i) => [k, values[i]]))
   return { kind, name, reason, scores, score: values.reduce((a, b) => a + b, 0), card }
 }

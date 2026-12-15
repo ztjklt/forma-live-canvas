@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>织语 · 五组模型，同一段演讲</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f5ed;
+        color: #163c36;
+        font:
+          16px/1.58 system-ui,
+          'PingFang SC',
+          sans-serif;
+        text-rendering: optimizeLegibility;
+      }
+      main,
+      header,
+      footer {
+        width: min(1130px, 92vw);
+        margin: auto;
+      }
+      header,
+      .row,
+      .head,
+      nav,
+      .opts {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .head,
+      .row,
+      header {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #cbd3c9;
+        padding: 20px 0 16px;
+      }
+      nav {
+        gap: 4px;
+      }
+      .badge {
+        background: #183e36;
+        color: #fffbec;
+        border-radius: 7px;
+        padding: 6px 11px;
+        letter-spacing: 2px;
+        font:
+          700 21px 'Songti SC',
+          serif;
+        margin-right: 12px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(29px, 4.8vw, 50px);
+        letter-spacing: -0.02em;
+        margin: 0 0 9px;
+      }
+      h2 {
+        font-size: 25px;
+      }
+      h3 {
+        font-size: 22px;
+        margin: 10px 0;
+      }
+      main {
+        padding-top: 32px;
+      }
+      p {
+        color: #4e655f;
+      }
+      small,
+      .meta {
+        color: #61736c;
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border-radius: 7px;
+        border: 1px solid #bccbc1;
+        background: transparent;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button {
+        font-weight: 600;
+        transition: background 0.12s;
+      }
+      input,
+      select {
+        background: #fffef8;
+        font-size: 16px;
+        max-width: 100%;
+      }
+      input {
+        width: 86px;
+        padding: 7px;
+      }
+      nav button {
+        border-color: transparent;
+        font-size: 15px;
+      }
+      button:hover {
+        background: #ecefe4;
+      }
+      button:focus-visible {
+        outline: 3px solid #e09b54;
+      }
+      button[aria-pressed='true'],
+      button.primary {
+        background: #18534a;
+        color: #fff;
+        border-color: #18534a;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .opts {
+        margin-top: 18px;
+        gap: 9px;
+      }
+      .opts span {
+        font-size: 14px;
+        margin-right: 7px;
+      }
+      .opts button {
+        padding: 6px 11px;
+        font-size: 14px;
+      }
+      .source {
+        margin: 18px 0 20px;
+        padding: 16px 21px;
+        background: #e9ece2;
+        border-left: 3px solid #678e7d;
+        border-radius: 0 10px 10px 0;
+        color: #273e37;
+        line-height: 1.7;
+      }
+      .source small {
+        display: block;
+        color: #4e705f;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(305px, 100%), 1fr));
+        gap: 14px;
+      }
+      .card,
+      .ledger {
+        border-radius: 13px;
+        background: #fffef8;
+        border: 1px solid #d5dbd1;
+        box-shadow: 0 4px 12px #163c3604;
+        min-width: 0;
+      }
+      .card {
+        padding: 17px 21px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card.chosen {
+        border: 2px solid #247c67;
+        background: #f0f8ee;
+        padding: 16px 20px;
+      }
+      .card small {
+        color: #8b5b2d;
+        font-weight: 600;
+      }
+      .card p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #384e48;
+        margin-bottom: 18px;
+        overflow-wrap: anywhere;
+      }
+      .card button {
+        margin-top: auto;
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+      .card.last {
+        background: #e5ebe0;
+        justify-content: center;
+        gap: 12px;
+      }
+      .card.last button {
+        margin: 0;
+      }
+      .card.last p {
+        font-size: 14px;
+        margin-bottom: 0;
+      }
+      footer {
+        border-top: 1px solid #cbd3c9;
+        margin-top: 28px;
+        padding: 16px 0 36px;
+        font-size: 13px;
+        color: #61736c;
+      }
+      footer a {
+        color: #1a5e4e;
+        text-underline-offset: 3px;
+      }
+      section[hidden] {
+        display: none;
+      }
+      .ledger {
+        padding: 20px;
+        margin: 20px 0;
+      }
+      .ledger .row {
+        justify-content: flex-start;
+        gap: 15px 30px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 200px 1fr 102px;
+        align-items: center;
+        gap: 18px;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        height: 14px;
+        border-radius: 4px;
+        background: #edf0e7;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        min-width: 2px;
+        background: #2e7b66;
+      }
+      .line strong {
+        text-align: right;
+        color: #1d564a;
+        font-size: 18px;
+      }
+      label:has(input[type='checkbox']) {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        accent-color: #1d574b;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 13px 8px;
+        border-bottom: 1px solid #d5dfd7;
+        white-space: nowrap;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      th {
+        font-size: 14px;
+        color: #5a766c;
+      }
+      #checks .card p {
+        margin: 7px 0;
+        white-space: pre-line;
+      }
+      #checks .grid {
+        margin-top: 15px;
+        grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+      }
+      #checks .card {
+        min-height: 150px;
+      }
+      .notice {
+        color: #875b27;
+        line-height: 1.6;
+      }
+      .sub {
+        color: #5d756a;
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      .smallrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      strong,
+      b {
+        font-weight: 650;
+      }
+      #outcomes {
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 680px) {
+        main {
+          padding-top: 23px;
+        }
+        header {
+          gap: 15px;
+          justify-content: center;
+        }
+        nav {
+          width: 100%;
+          justify-content: space-between;
+        }
+        nav button {
+          padding: 7px 10px;
+        }
+        .source {
+          padding: 11px 15px;
+          font-size: 15px;
+        }
+        .line {
+          grid-template-columns: 1fr auto;
+          gap: 5px;
+        }
+        .bar {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .card,
+        .ledger {
+          padding: 15px;
+        }
+        .card.chosen {
+          padding: 14px;
+        }
+        .opts {
+          gap: 6px;
+        }
+        td,
+        th {
+          padding: 9px 6px;
+        }
+        #compare select {
+          width: 100%;
+        }
+        .opts button {
+          padding: 5px 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><span class="badge">织语</span><b>模型实测</b></div>
+      <nav aria-label="切换视图">
+        <button aria-pressed="true" data-go="writing">文案盲选</button
+        ><button data-go="results">语义核验</button><button data-go="budget">费用试算</button>
+      </nav>
+    </header>
+    <main>
+      <section id="writing">
+        <h1>哪一版可以直接上大屏？</h1>
+        <p id="intro">同一段真实听写，五份匿名文案。先挑一版，再揭晓作者。每个片段的排列顺序都不同。</p>
+        <div class="opts" id="topics"></div>
+        <div class="source">
+          <small>百炼听写定稿 · 保留原始转写</small>
+          <div id="speech"></div>
+        </div>
+        <div class="grid" id="cards"></div>
+      </section>
+      <section id="results" hidden>
+        <h1>模型读懂了，画布就能画对吗？</h1>
+        <p>逐段比对模型交给画布的要点，以及本地核验后保留下来的内容。补提和后台复核另计。</p>
+        <div id="compare" class="opts">
+          <select aria-label="选择待核对片段" id="case"></select
+          ><select id="model" aria-label="选择模型"></select>
+        </div>
+        <div class="source">
+          <small>百炼听写定稿</small>
+          <div id="words"></div>
+        </div>
+        <div id="checks"></div>
+        <div class="ledger">
+          <h2>同一批 21 次关系复核</h2>
+          <div class="scroll"><table id="outcomes"></table></div>
+          <p>
+            提议数包含未通过的候选。重放每次复核前的画布，统计当次能新增的关系。通过核验也可能有误，不代表独立标注的正确率。
+          </p>
+        </div>
+        <div class="source">
+          <small>为什么换成 Astra 仍然没有新增跨核心连线？</small
+          >在额外的对照中，先请模型讲明白两个对象，再去目录选点。Astra
+          读出了湿地与旧城的共同点，找到「提前发现影响湿地的工程」和「受拆迁波及的两座建筑」。两个要点此前都被放进了东山口分区，所以只能记作区内比较。这个问题要同时检查归组和连线。
+        </div>
+      </section>
+      <section id="budget" hidden>
+        <h1>一场演讲要花多少钱？</h1>
+        <p>以 15 分 20 秒、108 次文本调用为一场。根据本次实测的各阶段消耗，按选定时长和场数线性估算。</p>
+        <div class="ledger">
+          <div class="row">
+            <label
+              >每场时长
+              <select id="mins">
+                <option value="0">原演讲 15 分 20 秒</option>
+                <option>30 分钟</option>
+                <option>60 分钟</option>
+                <option>90 分钟</option>
+              </select></label
+            >
+            <label>场数 <input id="count" type="number" min="1" value="1" max="10000" /></label>
+            <label><input type="checkbox" id="cold" />不读取缓存</label>
+            <label><input type="checkbox" id="jan" />按 2027 年 1 月 Flash 价</label>
+          </div>
+          <div id="bars" aria-live="polite"></div>
+          <p class="meta">
+            图中按预算汇率 1 美元折合 6.70 元。DeepSeek 使用本次高峰价，空闲时段单价减半。无缓存读取时，GPT
+            按全部输入都写入默认短期缓存做保守估算。
+          </p>
+        </div>
+        <div class="ledger">
+          <h2>各环节可以分别选模型</h2>
+          <div id="choices" class="opts"></div>
+          <div id="mixed" class="source"></div>
+          <p class="meta">仅作费用估算。替换某一环节会改变后续输入，补提和仲裁也会影响总价。</p>
+        </div>
+        <div class="ledger">
+          <h2>模型请求延迟与计价口径</h2>
+          <div class="scroll"><table id="latency"></table></div>
+          <p>
+            每组使用 10 次提炼、3 次归组和全部 21 次关系复核。以各自均价乘以 73、14、21
+            次来估算整场。旧版原声实跑 DeepSeek 约
+            ¥0.255。缓存复用、讲述密度和网络会影响结果，长会可能需要更多上下文。
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      2026 年 12 月 15 日 ·
+      取自《一座城市的发展方向，谁说了算？》已保存的百炼定稿。文案用独立提示直接生成，保留模型原文，未经过产品核验。此页离线运行，不发起模型调用。选择只在本页保留。<br />价格仅覆盖文字模型，未计听写、生图、搜索或服务部署。可核对
+      <a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noreferrer"
+        >DeepSeek</a
+      >、<a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noreferrer">OpenAI</a>
+      和
+      <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noreferrer">Google</a>
+      的官方计价。Gemini 4 Carbon 三次未取得有效结果，未列入排名。
+    </footer>
+    <script>
+      const data = /*EXPERIMENT*/ null
+      if (data.expanded) {
+        document.title = '织语 · Luna、Sol 和 Gemini 4'
+        document.getElementById('intro').textContent =
+          '匿名比较 Luna、两个 Sol 版本、Neon 与 Hydrogen。逐段顺序随机，先选再揭晓。语义核验和费用试算保留上轮四组参照。'
+      }
+      const $ = (id) => document.getElementById(id)
+      function node(parent, tag, text, cls) {
+        const el = document.createElement(tag)
+        if (text != null) el.textContent = text
+        if (cls) el.className = cls
+        parent.append(el)
+        return el
+      }
+      function click(parent, label, fn, cls) {
+        const btn = node(parent, 'button', label, cls)
+        btn.onclick = fn
+        return btn
+      }
+      function pressed(b, v) {
+        b.setAttribute('aria-pressed', String(!!v))
+      }
+      const profiles = data.summary,
+        title = (id) => profiles.find((p) => p.id === id).label
+      document.querySelectorAll('nav button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document.querySelectorAll('section').forEach((s) => (s.hidden = s.id !== b.dataset.go))
+            document.querySelectorAll('nav button').forEach((e) => pressed(e, e === b))
+          }),
+      )
+      const subjects = ['暂不拆迁', '两个案例', '许可的证据', '口头承诺', '发展与代价', '谁说了算']
+      function shuffle(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const k = Math.floor(Math.random() * (i + 1))
+          ;[list[k], list[i]] = [list[i], list[k]]
+        }
+        return list
+      }
+      const rounds = data.speaker.map((s) => ({ ...s, copies: shuffle(s.copies), show: false, winner: null }))
+      let current = 0
+      subjects.forEach((s, i) =>
+        click($('topics'), s, () => {
+          current = i
+          render()
+        }),
+      )
+      function render() {
+        const r = rounds[current],
+          area = $('cards')
+        Array.from($('topics').children).forEach((b, i) => pressed(b, i === current))
+        $('speech').textContent = r.speech
+        area.replaceChildren()
+        r.copies.forEach((copy, i) => {
+          const active = copy.id === r.winner,
+            c = node(area, 'article', null, 'card' + (active ? ' chosen' : ''))
+          node(c, 'small', String.fromCharCode(65 + i) + (r.show ? ' · ' + title(copy.id) : ''))
+          node(c, 'h3', copy.title)
+          node(c, 'p', copy.body)
+          const b = click(c, active ? '✓ 我的选择' : '选这版', () => {
+            r.winner = active ? null : copy.id
+            render()
+          })
+          pressed(b, active)
+        })
+        const box = node(area, 'aside', null, 'card last')
+        node(box, 'small', '已选 ' + rounds.filter((x) => x.winner).length + ' / 6 段')
+        node(
+          box,
+          'p',
+          r.show && r.winner
+            ? '你刚才选中了 ' + title(r.winner)
+            : '读完再选。留意说话人、数字、限定词和语气有没有变化。',
+        )
+        click(
+          box,
+          r.show ? '再次隐藏' : '揭晓本段模型',
+          () => {
+            r.show = !r.show
+            render()
+          },
+          'primary',
+        )
+        click(box, current === 5 ? '回到开头' : '下一段 →', () => {
+          current = (current + 1) % 6
+          render()
+        })
+      }
+      function option(select, value, label) {
+        const o = node(select, 'option', label)
+        o.value = value
+      }
+      const topicNames = [
+        '开场的引述与反驳',
+        '发展的收益与代价',
+        '旧城改造的疑问',
+        '未发现证据',
+        '口头承诺',
+        '两座建筑暂不拆迁',
+        '湿地与旧城的共同点',
+        '十一条线路',
+        '其中四条',
+        '回到公众参与',
+      ]
+      topicNames.forEach((q, i) => option($('case'), i, q))
+      profiles.forEach((p) => option($('model'), p.id, p.label))
+      if (data.expanded) $('model').value = 'sol'
+      $('case').value = 5
+      function compare() {
+        const task = data.cases[Number($('case').value)],
+          row = task.results.find((o) => o.id === $('model').value)
+        $('words').textContent = task.speech
+        const area = $('checks')
+        area.replaceChildren()
+        const g = node(area, 'div', null, 'grid')
+        for (const [t, list] of [
+          ['模型原始要点', row.draft.points],
+          ['本地核验后', row.approved],
+        ]) {
+          const card = node(g, 'article', null, 'card')
+          node(card, 'small', t + ' · ' + list.length + ' 条')
+          if (!list.length) node(card, 'h3', '没有要点保留下来')
+          list.forEach((text, i) => node(card, 'p', i + 1 + '　' + text))
+        }
+        node(
+          area,
+          'p',
+          '模型请求 ' +
+            (row.ms / 1000).toFixed(2) +
+            ' 秒。' +
+            (row.held.length
+              ? '拦截原因包括' + [...new Set(row.held)].join('、') + '。'
+              : '本轮没有拦截记录。') +
+            '本地也可能依据原句补回遗漏。',
+          'sub',
+        )
+      }
+      $('case').onchange = $('model').onchange = compare
+      function table(id, heads, values) {
+        const out = $(id)
+        ;[heads, ...values].forEach((row, i) => {
+          const tr = node(out, 'tr')
+          for (let value of row) node(tr, i ? 'td' : 'th', value)
+        })
+      }
+      table(
+        'outcomes',
+        ['模型', '提出', '新增区内', '新增跨区', '印证已有', '待核', '拒绝'],
+        profiles.map((p) => [p.label, p.proposed, p.inside, p.cross, p.repeat, p.held, p.rejected]),
+      )
+      table(
+        'latency',
+        ['模型', '提炼中位', '归组中位', '关系中位'],
+        profiles.map((p) => [
+          p.label,
+          ...Object.values(p.stages).map((s) => (s.ms / 1000).toFixed(2) + ' 秒'),
+        ]),
+      )
+      const selectStages = ['提炼', '归组', '关系'].map((name, k) => {
+        const wrap = node($('choices'), 'label', name + ' ')
+        const sel = node(wrap, 'select')
+        profiles.forEach((p) => option(sel, p.id, p.label))
+        sel.value = ['luna', 'luna', 'flash'][k]
+        sel.onchange = budget
+        return sel
+      })
+      function budget() {
+        const mins = parseFloat($('mins').value) || data.seconds / 60,
+          n = Math.min(10000, Math.max(1, Math.trunc($('count').value) || 1))
+        const factor = (n * 60 * mins) / data.seconds,
+          money = (v) =>
+            '¥' + v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        function unit(p, k) {
+          return (
+            p.stages[k][$('cold').checked ? 'noReadCny' : 'cny'] *
+            factor *
+            (p.id === 'flash' && $('jan').checked ? 2 : 1)
+          )
+        }
+        const bars = $('bars')
+        bars.replaceChildren()
+        const totals = profiles.map((p) => Object.keys(p.stages).reduce((s, k) => s + unit(p, k), 0))
+        profiles.forEach((p, i) => {
+          const line = node(bars, 'div', null, 'line')
+          node(line, 'span', p.label)
+          const b = node(line, 'div', null, 'bar')
+          node(b, 'i').style.width = (100 * totals[i]) / Math.max(...totals) + '%'
+          node(line, 'strong', money(totals[i]))
+        })
+        const stages = selectStages.map((sel, i) =>
+          unit(
+            profiles.find((p) => p.id === sel.value),
+            ['answer', 'review', 'relations'][i],
+          ),
+        )
+        $('mixed').textContent =
+          '合计 ' +
+          money(stages.reduce((a, b) => a + b)) +
+          '　·　提炼 ' +
+          money(stages[0]) +
+          '　归组 ' +
+          money(stages[1]) +
+          '　关系 ' +
+          money(stages[2])
+      }
+      for (const id of ['mins', 'count', 'cold', 'jan']) $(id).oninput = budget
+      render()
+      compare()
+      budget()
+    </script>
+  </body>
+</html>

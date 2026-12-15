@@ -1,7 +1,7 @@
 import { readFileSync as read, writeFileSync as write, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-export function encodeRecording({ folder, voice, dest, until, rateArg = 30, cleanDest, title }) {
+export function encodeRecording({ folder, voice, dest, until, rateArg = 30, cleanDest, title, crf = 16 }) {
   const duration = Number(until),
     rate = Number(rateArg || 30)
   if (!Number.isFinite(duration) || !Number.isFinite(rate) || duration <= 0) throw Error('Invalid clock')
@@ -69,7 +69,7 @@ export function encodeRecording({ folder, voice, dest, until, rateArg = 30, clea
       '-preset',
       'veryfast',
       '-crf',
-      '16',
+      String(crf),
       '-g',
       String(rate * 3),
       '-pix_fmt',

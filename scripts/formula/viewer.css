@@ -1,0 +1,274 @@
+* {
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .stage.interactive {
+    aspect-ratio: 1/1.05;
+  }
+}
+body {
+  margin: 0;
+  color: #193f37;
+  background: #f4f4ee;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  width: min(1510px, 92vw, calc((100vh - 224px) * 1.548 + 280px));
+  min-width: min(92vw, 940px);
+  margin: 0 auto;
+}
+header,
+.brand,
+.heading,
+.tabs,
+.note,
+.controls,
+.label,
+footer,
+header a,
+.tabs button,
+.note button,
+.jump,
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header {
+  height: 64px;
+  border-bottom: 1px solid #24443d22;
+}
+.brand {
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+.brand span {
+  padding-left: 16px;
+  margin-left: 8px;
+  border-left: 1px solid #24443d33;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5a7066;
+}
+header a {
+  color: #526c61;
+  font-size: 13px;
+  text-decoration: none;
+  gap: 4px;
+}
+.heading {
+  padding: 19px 0;
+}
+h1 {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+  letter-spacing: 0.04em;
+  font-size: clamp(23px, 2.1vw, 33px);
+  line-height: 1.25;
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.tabs {
+  background: #e8ebe2;
+  padding: 4px;
+  gap: 0;
+  border-radius: 25px;
+}
+.tabs button,
+.note button,
+.jump {
+  font-size: 13px;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 22px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tabs button[aria-pressed='true'],
+.jump {
+  background: #194d41;
+  color: white;
+}
+.tabs button:hover:not([aria-pressed='true']),
+.note button:hover {
+  background: #d6e3d9;
+}
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 246px;
+  gap: 26px;
+}
+.stage {
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 1920/1240;
+  background: #102a23;
+  box-shadow: 0 3px 16px #1834260a;
+}
+video {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.note {
+  font-size: 14px;
+  min-height: 58px;
+  line-height: 1.6;
+}
+.note > button {
+  color: #1a5b43;
+  border: 1px solid #21463644;
+}
+.controls {
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.controls button {
+  padding: 7px;
+}
+.label {
+  font-size: 13px;
+  color: #67776e;
+  padding: 12px 10px 18px;
+  font-weight: 500;
+  border-bottom: 1px solid #24443d22;
+}
+time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #647b71;
+  letter-spacing: 0.03em;
+}
+nav {
+  padding: 10px 0 14px;
+}
+nav button {
+  width: 100%;
+  padding: 0 11px;
+  gap: 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  height: clamp(44px, 5.8vh, 63px);
+  text-align: left;
+  line-height: 1.4;
+}
+nav button span {
+  flex: 1;
+}
+nav button[aria-current='true'] {
+  background: #dfeae0;
+  color: #12573f;
+  font-weight: 600;
+}
+nav button:hover {
+  background: #e7eae1;
+}
+.jump {
+  width: 100%;
+  font-weight: 600;
+  padding: 14px;
+}
+.jump:hover {
+  background: #22634e;
+}
+footer {
+  font-size: 12px;
+  color: #64786e;
+  border-top: 1px solid #24443d22;
+  padding: 15px 0 24px;
+  line-height: 1.65;
+  flex-wrap: wrap;
+}
+[role='alert'] {
+  color: #962510;
+}
+@media (max-width: 1000px) {
+  .watch {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .jump {
+    margin-bottom: 20px;
+  }
+  .label {
+    padding: 6px 6px 12px;
+  }
+  .controls button span {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  main {
+    width: 94vw;
+  }
+  header {
+    height: 48px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand span {
+    display: none;
+  }
+  .heading {
+    display: grid;
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .note {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .note > button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .note > button svg {
+    display: none;
+  }
+  .controls button {
+    padding: 5px;
+  }
+  nav {
+    gap: 1px 4px;
+  }
+  nav button {
+    height: 44px;
+    font-size: 12px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+  nav button svg {
+    display: none;
+  }
+  time {
+    font-size: 11px;
+  }
+  footer {
+    display: block;
+  }
+  footer span {
+    display: block;
+    margin-top: 5px;
+  }
+}

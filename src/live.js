@@ -5,29 +5,32 @@ import { symbolFor } from './visuals.js'
 import { overviewNodes } from './overview.js'
 
 // Persistent slot IDs let a speaker keep a branch in focus during a rewrite.
-export function normalizeOutline(raw, limit = 4, maxPoints = 2, headings = false) {
+const slideTextLimits = { heading: 6, point: 20 }
+export const fieldTextLimits = Object.freeze({ heading: 12, point: 40 })
+export function normalizeOutline(raw, limit = 4, maxPoints = 2, headings = false, limits = slideTextLimits) {
   const short = (text, n) =>
     typeof text === 'string' ? Array.from(text.replace(/\s+/g, ' ').trim()).slice(0, n).join('') : ''
   if (!Array.isArray(raw)) return []
   return raw
     .map((b) => ({
-      label: short(b?.label, 6),
+      label: short(b?.label, limits.heading),
       points: Array.isArray(b?.points)
-        ? [...new Set(b.points.map((p) => short(p, 20)).filter(Boolean))].slice(0, maxPoints)
+        ? [...new Set(b.points.map((p) => short(p, limits.point)).filter(Boolean))].slice(0, maxPoints)
         : [],
     }))
     .filter((b) => b.label && (headings || b.points.length))
     .slice(0, limit)
 }
 
-export function parseNotes(text, previous = [], headings = false) {
+export function parseNotes(text, previous = [], headings = false, limits = slideTextLimits) {
   const entries = previous.map((b) => ({ ...b, points: [...b.points] }))
   for (const row of text
     .split(/\n/)
     .map((x) => x.trim())
     .filter(Boolean)) {
-    const parts = row.match(/^(.{1,6})[：:](.*)$/u)
-    if (!parts) throw Error('每行写一个话题，例如「现场体验：先看全景；再聚焦分支」')
+    const parts = row.match(/^([^：:]+)[：:](.*)$/u)
+    if (!parts || Array.from(parts[1].trim()).length > limits.heading)
+      throw Error('每行写一个话题，标题最多 ' + limits.heading + ' 字，例如「现场体验：先看全景；再聚焦分支」')
     const label = parts[1].trim()
     const value = parts[2]
       .split(/[；;]/)
@@ -39,14 +42,14 @@ export function parseNotes(text, previous = [], headings = false) {
       !label ||
       (!headings && !points.length) ||
       points.length > 6 ||
-      points.some((p) => Array.from(p).length > 20)
+      points.some((p) => Array.from(p).length > limits.point)
     )
-      throw Error('每个话题放 1–6 个要点，每个要点最多 20 字')
+      throw Error('每个话题放 1–6 个要点，每个要点最多 ' + limits.point + ' 字')
     if (same) same.points = points
     else entries.push({ label, points })
   }
   if (entries.length > 80) throw Error('本场最多 80 个话题，请另存后继续')
-  return normalizeOutline(entries, 80, 6, headings)
+  return normalizeOutline(entries, 80, 6, headings, limits)
 }
 export const asNotes = (outline) => outline.map((b) => b.label + '：' + b.points.join('；')).join('\n')
 
@@ -58,6 +61,19 @@ function numeral(raw) {
   const m = raw.match(/^([一二两三四五六七八九]?)十([一二三四五六七八九]?)$/)
   if (m) return 10 * (m[1] ? digit(m[1]) : 1) + (m[2] ? digit(m[2]) : 0)
   return raw.length === 1 ? digit(raw) : -1
+}
+
+// Convert only explicit durations, using the smaller of the two original
+// units as the common bar scale. Keep the spoken amounts for the caption.
+export function durationPair(first, second) {
+  const factorA = durations[first.unit],
+    factorB = durations[second.unit]
+  if (!factorA || !factorB) return null
+  const unit = factorA < factorB ? first.unit : second.unit
+  const a = (numeral(String(first.count)) * factorA) / durations[unit]
+  const b = (numeral(String(second.count)) * factorB) / durations[unit]
+  if (!Number.isFinite(a + b) || Math.min(a, b) < 0) return null
+  return { a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, unit }
 }
 
 export function timeComparison(text) {

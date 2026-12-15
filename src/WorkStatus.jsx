@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { isCloud } from './ai.js'
+import { group2, groupName, groupSummary } from './modelGroup.js'
 import {
   AudioLines,
   ArrowRight,
@@ -18,6 +20,7 @@ const speechNames = {
   local: '文字',
 }
 const writerNames = {
+  [group2]: groupName,
   local: '手写提纲',
   excerpt: '原文摘录',
   qwen: '千问 3',
@@ -25,7 +28,6 @@ const writerNames = {
   openai: 'GPT',
   gemini: 'Gemini',
 }
-const external = (p) => ['openai', 'gemini', 'deepseek', 'aliyun'].includes(p)
 function Job({ Icon, label, active, done, children }) {
   return (
     <div className={'model-job' + (active ? ' running' : '')}>
@@ -53,7 +55,7 @@ export function WorkStatus({
   const n = records.length,
     k = outline.length
   const used = session.artJobs?.length || 0
-  const cloud = [speech, writer].some(external) || !!session.artLimit
+  const cloud = [speech, writer].some(isCloud) || !!session.artLimit
   const manual = speech === 'local'
   const photos = [session.coverSource, ...Object.values(session.photos || {})].filter((p) => p?.automatic)
   const generated = photos.filter((p) => p.generatedBy === 'openai').length
@@ -131,7 +133,9 @@ export function WorkStatus({
                   ? '从原话截取片段，不调用生成模型。'
                   : writer === 'qwen'
                     ? '提炼话题和要点，点击话题可查原文。'
-                    : '云端模型根据发言和已有提纲更新要点。'}
+                    : writer === group2
+                      ? session.threadMode ? groupSummary : 'Luna 提炼新发言，Sol 整理整份文字和导入的录音定稿。'
+                      : '云端模型根据发言和已有提纲更新要点。'}
             </Job>
             <Job Icon={LayoutDashboard} label="画布 · 图表与配图" done={k} active={!!drawing}>
               程序排版并计算图表。

@@ -20,7 +20,8 @@ import {
   Gauge,
   Sparkles,
 } from 'lucide-react'
-import { api, routes, isCloud, providerFor, vendors, serverAvailable, isDesktop } from './ai'
+import { api, routes, isCloud, serviceName, usable, serverAvailable, isDesktop } from './ai'
+import { fieldWriter, group2, liveOptions } from './modelGroup.js'
 import { Library } from './CanvasLibrary.jsx'
 import { ListeningArchive } from './ListeningArchive.jsx'
 import { routesFor, textCanvas, textLimit } from './launch'
@@ -47,7 +48,7 @@ const options = {
 function Route({ kind, id, values, change, icon: Icon }) {
   const label = kind === 'speech' ? '选择转写方式' : '选择观点整理模型'
   const medium = kind === 'speech' ? '音频' : '文字'
-  const cloudHint = isCloud(id) ? vendors[providerFor(id)] + ' 处理' + medium + '，可能计费' : undefined
+  const cloudHint = isCloud(id) ? serviceName(id) + ' 处理' + medium + '，可能计费' : undefined
   return (
     <label className="loom-route" title={cloudHint || label}>
       <Icon size={15} />
@@ -80,6 +81,12 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
   const [details, detail] = useState(false)
+  const [exploreChoice, setExplore] = useState(() => {
+    const mode = new URLSearchParams(location.search).get('engine')
+    return mode === null ? null : mode === 'on'
+  })
+  const [structure, setStructure] = useState(true)
+  const [relations, setRelations] = useState(true)
   const picker = useRef(null)
   const [offline, unavailable] = useState(false)
   const [drawer, library] = useState(() => {
@@ -126,6 +133,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
     return () => window.removeEventListener('keydown', handle)
   }, [])
   const { speech, writer } = routesFor(status || {}, mode, preferred)
+  const explore = exploreChoice ?? (writer === group2)
   const isText = mode === 'text',
     importing = mode === 'file'
   const speechList = options.speech.filter(
@@ -133,7 +141,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
       (!importing || id.startsWith('whisper')) &&
       (id === 'whisper-speakers' ? status?.whisper && status.speakers : status?.[id]),
   )
-  const writerList = options.writer.filter(([id]) => id === 'excerpt' || status?.[id])
+  const writerList = options.writer.filter(([id]) => usable(status || {}, id))
   const length = isText ? text.trim().length : 0
   const ready =
     status && !busy && (isText ? length > 0 && length <= textLimit : !!speech && (!importing || !!file))
@@ -163,6 +171,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
         hints: hints.trim(),
         sceneMode,
         saving: true,
+        ...(mode === 'voice' && (explore || writer === group2) ? liveOptions(writer, explore, structure, relations) : {}),
         speech,
         writer,
         outline: [],
@@ -337,7 +346,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                         placeholder="这次想聊什么？"
                         aria-label="画布主题"
                       />
-                      <span className="loom-tip">{sceneHints[sceneMode]}</span>
+                      <span className="loom-tip">{explore ? '实时画布已开启 · 分享和外查需另行开启' : sceneHints[sceneMode]}</span>
                     </>
                   )}
                   <input
@@ -350,6 +359,27 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                       e.target.value = ''
                     }}
                   />
+                  {details && mode === 'voice' && (
+                    <label className="loom-explore">
+                      <input type="checkbox" checked={explore} onChange={(e) => setExplore(e.target.checked)} />
+                      实时画布与知识补充
+                      {fieldWriter(writer) && <small>逐段整理可能增加调用次数</small>}
+                    </label>
+                  )}
+                  {details && mode === 'voice' && explore && fieldWriter(writer) && (
+                    <>
+                      <label className="loom-explore">
+                        <input type="checkbox" checked={structure} onChange={(e) => setStructure(e.target.checked)} />
+                        {writer === group2 ? 'GPT-6.2 Sol' : 'DeepSeek V4 Pro'} 复核分区
+                        <small>仅发送公开摘要</small>
+                      </label>
+                      <label className="loom-explore">
+                        <input type="checkbox" checked={relations} onChange={(e) => setRelations(e.target.checked)} />
+                        {writer === group2 ? 'Gemini 3.8 Flash' : 'DeepSeek V4 Pro'} 核对关系
+                        <small>发送公开要点和相关定稿</small>
+                      </label>
+                    </>
+                  )}
                   {details && (
                     <div className="loom-extra">
                       {mode !== 'voice' && (
@@ -447,6 +477,10 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                     ? '导入录音需要本机 Whisper 听写环境'
                     : '请在 AI 设置中配置语音转写，或粘贴文字生成'}
                 </strong>
+              ) : writer === group2 ? (
+                mode !== 'voice' ? 'GPT-6.2 Sol 整理文字，可能计费' :
+                  explore ? '公开文字按需发送至 OpenAI、DeepSeek' + (relations ? ' 和 Gemini' : '') + '，可能计费' :
+                    'GPT-6 Luna 整理文字，可能计费'
               ) : null}
             </div>
             <SceneShelf

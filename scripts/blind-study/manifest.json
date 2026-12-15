@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "type": "manifest",
+  "simulation": false,
+  "version": "",
+  "baseline": "",
+  "frozenAt": "",
+  "display": "",
+  "distanceM": null,
+  "volume": null,
+  "scenes": [
+    {
+      "id": "S1",
+      "category": "演讲",
+      "authorized": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "durationMs": null,
+      "joinMs": null,
+      "audio": "",
+      "old": "",
+      "next": "",
+      "answers": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": ""
+      },
+      "retrieval": {
+        "prompt": "",
+        "startMs": null,
+        "endMs": null
+      },
+      "concepts": [
+        {
+          "id": "n1",
+          "label": ""
+        },
+        {
+          "id": "n2",
+          "label": ""
+        }
+      ],
+      "turns": [
+        {
+          "id": "r1",
+          "section": "开头",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r2",
+          "section": "中段",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r3",
+          "section": "转场",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r4",
+          "section": "结尾",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "category": "项目会议",
+      "authorized": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "durationMs": null,
+      "joinMs": null,
+      "audio": "",
+      "old": "",
+      "next": "",
+      "answers": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": ""
+      },
+      "retrieval": {
+        "prompt": "",
+        "startMs": null,
+        "endMs": null
+      },
+      "concepts": [
+        {
+          "id": "n1",
+          "label": ""
+        },
+        {
+          "id": "n2",
+          "label": ""
+        }
+      ],
+      "turns": [
+        {
+          "id": "r1",
+          "section": "开头",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r2",
+          "section": "中段",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r3",
+          "section": "转场",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r4",
+          "section": "结尾",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "category": "辩论",
+      "authorized": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "durationMs": null,
+      "joinMs": null,
+      "audio": "",
+      "old": "",
+      "next": "",
+      "answers": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": ""
+      },
+      "retrieval": {
+        "prompt": "",
+        "startMs": null,
+        "endMs": null
+      },
+      "concepts": [
+        {
+          "id": "n1",
+          "label": ""
+        },
+        {
+          "id": "n2",
+          "label": ""
+        }
+      ],
+      "turns": [
+        {
+          "id": "r1",
+          "section": "开头",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r2",
+          "section": "中段",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r3",
+          "section": "转场",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r4",
+          "section": "结尾",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "category": "教学",
+      "authorized": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "durationMs": null,
+      "joinMs": null,
+      "audio": "",
+      "old": "",
+      "next": "",
+      "answers": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": ""
+      },
+      "retrieval": {
+        "prompt": "",
+        "startMs": null,
+        "endMs": null
+      },
+      "concepts": [
+        {
+          "id": "n1",
+          "label": ""
+        },
+        {
+          "id": "n2",
+          "label": ""
+        }
+      ],
+      "turns": [
+        {
+          "id": "r1",
+          "section": "开头",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r2",
+          "section": "中段",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r3",
+          "section": "转场",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        },
+        {
+          "id": "r4",
+          "section": "结尾",
+          "startMs": null,
+          "endMs": null,
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

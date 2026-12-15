@@ -15,6 +15,7 @@ export function roundtable(mode) {
   ].map(([at, speaker, text]) => ({ at, speaker, text }))
   return {
     title: '滨水步道夜谈',
+    sampleMode: mode || 'debate',
     subtitle: '现场编排 · 虚构示例',
     speech: 'local',
     writer: 'local',
@@ -74,6 +75,7 @@ function rehearsal(mode) {
   }
   return {
     title: talk ? '河岸公园的春天' : '夜骑的人',
+    sampleMode: mode,
     subtitle: '现场编排 · 虚构示例',
     speech: 'local',
     writer: 'local',

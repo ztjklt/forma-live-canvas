@@ -21,9 +21,13 @@ import {
   Network,
   PanelsTopLeft,
 } from 'lucide-react'
-import { identifyTopics, literalTurn, mergeTopics, topicStructure, writerContext } from './topicFlow.js'
+import { identifyTopics, literalTurn, mergeTopics, topicStructure, writerContext, withholdRecordedOutline } from './topicFlow.js'
 import './topicFlow.css'
-import { api as call, routeDefaults, isCloud, vendors, serverAvailable, isDesktop } from './ai'
+import { judgeTurn, repairPool, liveWait, splitLiveTurn } from './engine/liveTurns.js'
+import { threadRequest, reviewSchedule } from './engine/threads.js'
+import { relationSchedule } from './engine/relationWindows.js'
+import { api as call, routeDefaults, isCloud, vendors, serviceName, serverAvailable, isDesktop } from './ai'
+import { fieldWriter, group2, groupName, hasGroup, liveOptions } from './modelGroup.js'
 import worklet from './pcm.js?raw'
 import { recordingGroups, appendRecording } from './terms.js'
 import { LiveText } from './LiveText'
@@ -35,9 +39,20 @@ import { analysisInput, attachEvents, isPrivate, forecast } from './meetingGraph
 import { stageView } from './editorial'
 import { useAutoArt } from './useAutoArt'
 import { WorkStatus } from './WorkStatus'
+import { createShadow } from './engine/adapters.js'
+import { prepareFocus, focusForScreen } from './engine/shortFocus.js'
+import { EnginePanel } from './engine/EnginePanel.jsx'
+import { useResearch } from './engine/useResearch.js'
+import { useResearchPanel } from './engine/ResearchPanel.jsx'
+import { useOriginal } from './engine/useOriginal.js'
+import { fieldArtStage } from './engine/fieldArt.js'
+import { projectStage, engineMode, bindProposals, screenSources } from './engine/project.js'
+import { snapshotFor, unpackProposals } from './engine/storage.js'
+import { readArrangement } from './engine/arrangementStorage.js'
 import { transcribeFile, microphoneLink } from './recording'
 import {
   archiveMessage,
+  downloadFile,
   deskData,
   saveSession,
   saveVersion,
@@ -46,7 +61,7 @@ import {
   removeSession,
 } from './sessions'
 import { SaveDialog } from './CanvasLibrary.jsx'
-import { parseNotes, asNotes, startsTurn } from './live'
+import { parseNotes, asNotes, startsTurn, fieldTextLimits } from './live'
 import { TranscriptReview } from './Corrections.jsx'
 import { appendExcerpt, correctionPatch, correctionUndo, transcriptRows } from './corrections.js'
 
@@ -61,6 +76,10 @@ const example =
 
 export function StudioSetup({ close, enter }) {
   const [keys, setKeys] = useState({})
+  const [exploreChoice, startExploring] = useState(() =>
+    new URLSearchParams(location.search).has('engine') ? engineMode(location.search) === 'on' : null)
+  const [reviewStructure, setReviewStructure] = useState(true)
+  const [reviewRelations, setReviewRelations] = useState(true)
   const [trial, trialState] = useState('')
   const sampleRequest = useRef()
   useEffect(() => () => sampleRequest.current?.abort(), [])
@@ -118,6 +137,7 @@ export function StudioSetup({ close, enter }) {
         .catch(() => {})
   }, [])
   const cloud = [writer, speech].some(isCloud)
+  const explore = exploreChoice ?? (writer === group2)
   function create(recordNow) {
     enter({
       title: title.trim() || '现场试讲',
@@ -129,6 +149,7 @@ export function StudioSetup({ close, enter }) {
       outline: [],
       records: [],
       review: !!keys.whisper && speech !== 'local',
+      ...liveOptions(writer, explore, reviewStructure, reviewRelations),
       recordNow,
     })
   }
@@ -257,6 +278,9 @@ export function StudioSetup({ close, enter }) {
                   </option>
                   <option value="excerpt">原文摘录</option>
                   {keys.qwen && <option value="qwen">本机千问 3</option>}
+                  <option value={group2} disabled={!hasGroup(keys)}>
+                    {groupName}{!hasGroup(keys) && ' · 需配置三家服务'}
+                  </option>
                   <option value="deepseek" disabled={!keys.deepseek}>
                     DeepSeek Flash
                   </option>
@@ -281,6 +305,22 @@ export function StudioSetup({ close, enter }) {
               </label>
             )}
             <label className="save-toggle">
+              <input type="checkbox" checked={explore} onChange={(e) => startExploring(e.target.checked)} />
+              启用实时画布与知识补充（分享和联网另行开启）
+            </label>
+            {explore && fieldWriter(writer) && (
+              <label className="save-toggle">
+                <input type="checkbox" checked={reviewStructure} onChange={(e) => setReviewStructure(e.target.checked)} />
+                {writer === group2 ? 'GPT-6.2 Sol' : 'DeepSeek V4 Pro'} 复核分区（约每 50 秒发送公开摘要，另计费）
+              </label>
+            )}
+            {explore && fieldWriter(writer) && (
+              <label className="save-toggle">
+                <input type="checkbox" checked={reviewRelations} onChange={(e) => setReviewRelations(e.target.checked)} />
+                {writer === group2 ? 'Gemini 3.8 Flash' : 'DeepSeek V4 Pro'} 核对关系（按需发送公开要点及相关录音定稿，另计费）
+              </label>
+            )}
+            <label className="save-toggle">
               <input type="checkbox" checked={saving} onChange={(e) => remember(e.target.checked)} />
               {isDesktop ? '在这台 Mac 上' : '在此浏览器'}自动保存画布、原文、讲者备注和投稿
             </label>
@@ -289,7 +329,7 @@ export function StudioSetup({ close, enter }) {
                 {cloud
                   ? [
                       isCloud(speech) && '音频送至 ' + vendors[speech],
-                      isCloud(writer) && '文字送至 ' + vendors[writer],
+                      isCloud(writer) && '文字送至 ' + serviceName(writer),
                     ]
                       .filter(Boolean)
                       .join('，') + ' · 可能计费'
@@ -302,14 +342,19 @@ export function StudioSetup({ close, enter }) {
                       : speech.startsWith('whisper')
                         ? 'Whisper 在本机听写。'
                         : '') +
-                    (isCloud(writer) ? '发言文字和提纲将发送到 ' + vendors[writer] + '。' : '') +
+                    (isCloud(writer) ? '发言文字和提纲将发送到 ' + serviceName(writer) + '。' : '') +
                     '云端调用可能计费。'
                   : (speech.startsWith('whisper') ? 'Whisper 在本机听写。' : '') +
                     (writer === 'qwen' ? '千问 3 在本机提炼观点。' : '') +
                     '当前流程不调用收费 API。'}
                 {speech !== 'local' ? '请先征得发言者同意。' : ''}
                 {speech === 'whisper-speakers' ? '按声音粗分发言人。' : ''}
-                {keys.whisper && speech === 'aliyun' && '百炼实时出字，停顿后本机复听整句再定稿。'}
+                {keys.whisper &&
+                  speech === 'aliyun' &&
+                  (explore
+                    ? '百炼定稿直接送入画布，本机复听短句和公式。'
+                    : '百炼实时出字，停顿后本机复听整句再定稿。')}
+                {explore && fieldWriter(writer) && '定稿后会较快逐段整理，连续发言时可能增加请求次数。'}
                 {keys.whisper && speech === 'gemini' && '本机实时出字，停顿后 Gemini 听完整段再定稿。'}
                 {speech !== 'local' && keys.whisper ? '长段复听在本机进行，音频不落盘。' : ''}
                 {writer === 'excerpt' ? '摘录保留原句片段，可随时校对。' : ''}
@@ -365,7 +410,7 @@ export function StudioSetup({ close, enter }) {
   )
 }
 
-function microphone(service, hints, report, finish, meter, review) {
+function microphone(service, hints, report, finish, meter, review, clauses) {
   let context,
     stream,
     link,
@@ -423,6 +468,7 @@ function microphone(service, hints, report, finish, meter, review) {
         service,
         hints,
         review,
+        clauses,
         finish: close,
         report(item) {
           if (item.limit) release()
@@ -487,6 +533,11 @@ export function useStudio({
   paused,
   width,
   infinite,
+  fieldArt,
+  canvasView,
+  resetField,
+  artBlocked,
+  fieldDecision,
 }) {
   const [desk, setDesk] = useState(deskData)
   const [archive, showArchive] = useState(false)
@@ -515,6 +566,70 @@ export function useStudio({
     bottom = useRef(null),
     fileInput = useRef(null)
   const meter = useRef(null)
+  // Presenter only. This ref is deliberately outside session, stage and canvas().
+  const shadow = useRef(null)
+  const sound = useOriginal(say)
+  const activeEngine = useRef('legacy')
+  // A capture callback outlives the render that launched it. In particular
+  // "start and record" switches views and creates the microphone together.
+  const liveCanvas = useRef(infinite)
+  liveCanvas.current = infinite
+  const [mode, setMode] = useState('legacy')
+  const previousProjection = useRef(null)
+  const architecture = useRef(null)
+  const relationLane = useRef(null)
+  const [quick, setQuick] = useState(null)
+  const [proofs, setProofs] = useState(new Map())
+  const [formulaReviews, setFormulaReviews] = useState([])
+  // Key by record identity, never a mutable row number. This is presenter
+  // state only. It is neither included in sessions nor sent to viewers.
+  const [unpublished, setUnpublished] = useState(new Map())
+  const repairs = useRef(null)
+  if (!repairs.current) repairs.current = repairPool()
+  const shortGate = useRef(null)
+  function clearProofs() {
+    repairs.current = repairPool()
+    setUnpublished(new Map())
+    setQuick(null)
+    setProofs(new Map())
+    setFormulaReviews([])
+  }
+  const trial = useRef(false)
+  function connectEngine(next, value) {
+    activeEngine.current = value
+    setMode(value)
+    if (value === 'on' || value === 'preview' || next.guardSources || next.engineV2) trial.current = true
+    if (!shadow.current && (value !== 'legacy' || trial.current)) {
+      shadow.current = createShadow(next.id)
+      shadow.current.sync(
+        next.records,
+        next.outline.map((b) => ({ id: b.topicId, label: b.label })),
+        { restoring: true, snapshot: next.engineV2 },
+      )
+      next.judgments = next.engineV2?.actions || []
+      next.suggestions = unpackProposals(next.engineV2, shadow.current.rows)
+      if (!next.routeBook && next.engineV2?.arrangement) {
+        const book = readArrangement(next, next.engineV2.sources, next.engineV2.arrangement)
+        if (book) next.routeBook = book
+      }
+    }
+    if (value === 'legacy' && !trial.current) shadow.current = null
+  }
+  function changeEngine(nextMode) {
+    setQuick(null)
+    const next = { ...current.current, artLimit: 0 }
+    connectEngine(next, nextMode)
+    current.current = next
+    set(next)
+    resetField()
+    say(
+      nextMode === 'on'
+        ? '本场已启用新版画布，自动生图需单独授权'
+        : nextMode === 'preview'
+          ? '仅讲者预览新版画布'
+          : '独立投影沿用原版画布',
+    )
+  }
   const turn = useRef([]),
     boundary = useRef(0),
     nextBatch = useRef(),
@@ -527,6 +642,11 @@ export function useStudio({
     if (!followNew.current && patch.records && !Object.hasOwn(patch, 'overview'))
       patch = { ...patch, overview: showingOverview.current }
     if (patch.outline) patch = { ...patch, outline: identifyTopics(patch.outline, current.current?.outline) }
+    if (patch.records && shadow.current)
+      shadow.current.sync(
+        patch.records,
+        (current.current?.outline || []).map((b) => ({ id: b.topicId, label: b.label })),
+      )
     current.current = { ...current.current, showcase: false, ...patch }
     set(current.current)
   }
@@ -546,7 +666,15 @@ export function useStudio({
   function canvas() {
     const pendingBatches = [...inFlight.current, ...queue.current]
     if (turn.current.length) pendingBatches.push([...turn.current])
-    return { ...session, pendingBatches, desk, positions, draft, edit, theme: visuals.theme }
+    const data = { ...session, pendingBatches, desk, positions, draft, edit, theme: visuals.theme }
+    delete data.structureReview
+    delete data.relationReview
+    delete data.reviewRelations
+    if (trial.current) data.guardSources = true
+    if (mode === 'on' && shadow.current)
+      data.engineV2 = snapshotFor(data, shadow.current, session.judgments, session.suggestions, projection)
+    else if (trial.current && mode === 'legacy') delete data.engineV2
+    return data
   }
   async function storeVersion(name) {
     const info = await saveVersion(canvas(), name)
@@ -620,13 +748,31 @@ export function useStudio({
     window.addEventListener('beforeunload', guard)
     return () => window.removeEventListener('beforeunload', guard)
   }, [!!session, saved, !!state, thinking, untouched, hasDesk])
-  function enter({ sample, audioFile, recordNow, desk: restored, ...data }) {
+  function enter({ sample, audioFile, recordNow, startExploring, desk: restored, ...data }) {
+    if (typeof startExploring === 'boolean') liveCanvas.current = startExploring
+    clearProofs()
+    sound.stop()
     showArchive(false)
     setDesk(deskData(restored))
     const next = { id: crypto.randomUUID(), page: 0, photos: {}, ...data, artLimit: 0 }
     next.outline = identifyTopics(next.outline)
     browsing.current = false
     next.records = transcriptRows(next.records || [])
+    shadow.current = null
+    previousProjection.current = null
+    architecture.current = reviewSchedule()
+    relationLane.current = relationSchedule()
+    trial.current = false
+    connectEngine(
+      next,
+      startExploring === true
+        ? 'on'
+        : startExploring === false
+          ? 'legacy'
+          : engineMode(
+              location.search || (document.documentElement.dataset.field === 'trial' ? '?engine=on' : ''),
+            ),
+    )
     queue.current = (next.pendingBatches || []).map((ids) => [...ids])
     failed.current = !!queue.current.length
     inFlight.current = []
@@ -679,6 +825,48 @@ export function useStudio({
     if (active >= 0 && active < s.outline.length - 1 && s.outline[active]?.label === outline[active]?.label)
       say('已补充「' + outline[active].label + '」')
   }
+  function observeCommit(ticket, indices) {
+    if (!ticket) return
+    const s = current.current
+    const owners = indices.map((i) => s.outline.find((b) => s.sources?.[b.label]?.includes?.(i))?.label)
+    shadow.current?.mark('commit', ticket, undefined, owners)
+  }
+  // Only pursue gaps when the main queue is idle. The supplemental response
+  // has no authority to move a new topic back to a previous speaker.
+  async function fillGap(turn) {
+    const owner = current.current
+    const adapter = shadow.current
+    if (!capture.current || queue.current.length || turn.coverage.length === 0 ||
+        activeEngine.current !== 'on' || !adapter || !liveCanvas.current) return
+    const request = repairs.current.take(turn, owner, adapter)
+    if (!request) return
+    const { ticket, refs, input, focus } = request
+    adapter.mark('repair-request', ticket)
+    try {
+      const result = await call('outline', input)
+      const live = current.current
+      if (!live || owner.id !== live.id || adapter !== shadow.current || activeEngine.current !== 'on' ||
+          live.outline !== owner.outline || live.records.length !== owner.records.length ||
+          live.needsReview || live.summaryReview || !fieldWriter(live.writer) ||
+          screenSources(stageView(live), adapter.rows).blocked.has(focus.ref)) return
+      const next = judgeTurn({ ...request, live, result, shadow: adapter })
+      if (!next.change) return
+      adapter.mark('repair-decision', ticket)
+      if (next.extras.routeBook) update({routeBook:next.extras.routeBook})
+      applyTurn({ ...next.change, active: -1 })
+      observeCommit(ticket, refs)
+      const remain = turn.coverage.filter((r) => r.ref === focus.ref && (r.status === 'held' || (r.status === 'missing' && (r.start !== focus.start || r.end !== focus.end))))
+      setUnpublished((before) => {
+        const after = new Map(before)
+        if (!remain.length) after.delete(live.records[focus.ref])
+        else after.set(live.records[focus.ref], '部分已整理，另有 ' + remain.length + ' 处待核')
+        return after
+      })
+    } catch {
+      // The first pass is already committed. Keep the presenter's retry entry.
+      adapter.mark('repair-held', ticket)
+    }
+  }
   async function process() {
     clearTimeout(nextBatch.current)
     nextBatch.current = null
@@ -699,12 +887,14 @@ export function useStudio({
             continue
           }
         }
-        const batch = queue.current.splice(0, wholeFile || ['qwen', 'deepseek'].includes(s.writer) ? 1 : 4)
+        const batch = queue.current.splice(0, wholeFile || ['qwen', 'deepseek', group2].includes(s.writer) ? 1 : 4)
         inFlight.current = batch
         try {
           if (wholeFile) {
             const approved = first.filter((i) => !isPrivate(s.records[i].text))
             if (!approved.length) continue
+            const ticket = shadow.current?.batch(approved)
+            shadow.current?.mark('request', ticket)
             const result = await call('transcript', {
               provider: s.writer,
               title: s.title,
@@ -712,47 +902,88 @@ export function useStudio({
               text: approved.map((i) => s.records[i].text).join('\n'),
             })
             if (s.id !== current.current?.id) return
+            shadow.current?.mark('decision', ticket)
             const summaryReview = [s.summaryReview, result.summaryReview].filter(Boolean).join('、')
             apply(appendRecording(s.outline, result.outline), { summaryReview })
+            observeCommit(ticket, approved)
             if (summaryReview) warn('请检查提纲 · ' + summaryReview)
             continue
           }
           const refs = batch.flat().filter((i) => !isPrivate(s.records[i].text) && !forecast(s.records[i]))
           if (!refs.length) continue
+          const ticket = shadow.current?.batch(refs)
           const direct = refs.length === 1 && literalTurn(s, s.records[refs[0]], refs[0])
           if (direct) {
+            shadow.current?.mark('local', ticket)
             applyTurn(direct)
+            observeCommit(ticket, refs)
             continue
           }
           const text = refs.map((i) => s.records[i].text).join('\n')
           const previous = writerContext(s.outline, text)
-          const context = s.writer === 'deepseek' ? analysisInput(s, refs) : null
-          const { outline, warning, events } = await call('outline', {
+          const context = fieldWriter(s.writer) ? analysisInput(s, refs) : null
+          shadow.current?.mark('request', ticket)
+          const fieldRequest =
+            activeEngine.current === 'on' && liveCanvas.current && context?.turns.length === refs.length
+          const response = await call('outline', {
             ...(context?.turns.length === refs.length ? context : {}),
+            ...(fieldRequest && { engineVersion: 2 }),
+            ...(fieldRequest && refs.every((i) => s.records[i].recorded && !s.records[i].imported) && {
+              threads: threadRequest(previousProjection.current),
+              ...(s.writer === group2 && { sessionId: s.id, liveReview: true }),
+            }),
             provider: s.writer,
             title: s.title,
             previous,
             text,
           })
+          const { outline: delivered, warning, events, proposals } = response
           if (s.id !== current.current?.id) return
+          shadow.current?.mark('decision', ticket)
           if (
             s.outline !== current.current.outline ||
+            (fieldRequest && !shadow.current?.valid(ticket)) ||
             refs.some((i) => s.records[i] !== current.current.records[i])
           )
             throw Error('提纲或原文已更新，已保留当前画面')
           if (warning) say(warning)
-          if (
-            batch.flat().every((index) => s.records[index].recorded) &&
-            outline.some(
-              (b, i) => b.label.startsWith('原文片段') && JSON.stringify(previous[i]) !== JSON.stringify(b),
-            )
-          ) {
+          const recorded = batch.flat().map((index) => s.records[index])
+          const checkSpoken = fieldRequest && recorded.every((r) => r.recorded)
+          if (checkSpoken) {
+            if (activeEngine.current !== 'on') continue
+            const turn = judgeTurn({ live: s, refs, context, previous, result: response, shadow: shadow.current, ticket, writerModel: response.writerModel })
+            if (turn.stale) continue
+            repairs.current.count()
+            setUnpublished((before) => {
+              const next = new Map(before)
+              for (const ref of refs) {
+                const row = s.records[ref]
+                if (turn.notices.has(ref)) next.set(row, turn.notices.get(ref))
+                else next.delete(row)
+              }
+              return next
+            })
+            if (Object.keys(turn.extras).length) update(turn.extras)
+            if (turn.change) applyTurn(turn.change)
+            if (turn.change || turn.relationOnly) observeCommit(ticket, refs)
+            else if (turn.reason) say('这段原文已保存，未能提炼成要点，暂不上屏')
+            if (turn.reason) void fillGap(turn)
+            setError('')
+            continue
+          }
+          if (withholdRecordedOutline(delivered, previous, recorded)) {
             setError('')
             say('这段原文已保存，未能提炼成要点，暂不上屏')
             continue
           }
-          if (events?.length) update({ semanticEvents: attachEvents(s, events, refs, 'deepseek-flash') })
-          applyTurn(mergeTopics(s, outline, refs, previous))
+          if (fieldRequest && activeEngine.current === 'on' && proposals?.length) {
+            const valid = bindProposals(proposals, context, shadow.current, ticket)
+            if (valid.length)
+              update({ suggestions: [...(current.current.suggestions || []), ...valid].slice(-300) })
+          }
+          if (events?.length) update({ semanticEvents: attachEvents(s, events, refs, response.writerModel || 'deepseek-flash') })
+          applyTurn(mergeTopics(s, delivered, refs, previous))
+          observeCommit(ticket, refs)
           setError('')
         } catch (e) {
           if (s.id !== current.current?.id) return
@@ -774,7 +1005,9 @@ export function useStudio({
     clearTimeout(nextBatch.current)
     nextBatch.current = null
     if (!turn.current.length) return
-    queue.current.push(turn.current.splice(0, size))
+    const queued = turn.current.splice(0, size)
+    queue.current.push(queued)
+    shadow.current?.mark('queued', shadow.current.batch(queued))
     boundary.current = 0
     if (!failed.current) process()
     else update({ pendingBatches: [...queue.current] })
@@ -789,6 +1022,7 @@ export function useStudio({
     speakerReview,
     heard,
     wholeFile = false,
+    original,
   ) {
     const s = current.current
     const record = {
@@ -809,11 +1043,24 @@ export function useStudio({
             : new Date().toLocaleTimeString('zh-CN', { hour12: false }),
     }
     const records = [...s.records, record]
+    if (original) sound.retain(record, original.file, original.start, original.end)
+    shadow.current?.sync(
+      records,
+      s.outline.map((b) => ({ id: b.topicId, label: b.label })),
+      {
+        begin: at,
+        end: to,
+      },
+    )
     if (s.writer === 'excerpt') {
+      const indices = [records.length - 1]
+      const ticket = shadow.current?.batch(indices)
       const next =
         literalTurn(s, record, records.length - 1) ||
         appendExcerpt(s.outline, s.sources, record, records.length - 1)
+      shadow.current?.mark('local', ticket)
       applyTurn(next, records)
+      observeCommit(ticket, indices)
       return
     }
     setPrior(null)
@@ -824,10 +1071,11 @@ export function useStudio({
       turn.current.push(records.length - 1)
       return
     }
-    if (auto && (['qwen', 'deepseek'].includes(s.writer) || !file)) {
+    if (auto && (['qwen', 'deepseek', group2].includes(s.writer) || !file)) {
       // A very short final exchange belongs with the last answer, not on an empty page.
       const recent = turn.current.slice(boundary.current).map((i) => records[i])
-      if (startsTurn(recent, record)) {
+      const realtime = !file && activeEngine.current === 'on' && fieldWriter(s.writer) && liveCanvas.current
+      if (startsTurn(recent, record) || (realtime && splitLiveTurn(recent.at(-1), record))) {
         if (file) boundary.current = turn.current.length
         else flushTurn()
       }
@@ -840,12 +1088,17 @@ export function useStudio({
       if (!file && !nextBatch.current)
         nextBatch.current = setTimeout(
           () => flushTurn(),
-          s.writer === 'deepseek' && !s.outline.length ? 3800 : 10000,
+            realtime
+            ? liveWait(record.text, doing.current || queue.current.length > 0)
+            : fieldWriter(s.writer) && !s.outline.length
+              ? 3800
+              : 10000,
         )
       return
     }
     flushTurn()
     queue.current.push([records.length - 1])
+    shadow.current?.mark('queued', shadow.current.batch([records.length - 1]))
     if (!failed.current) process()
     else update({ pendingBatches: [...queue.current] })
   }
@@ -878,10 +1131,43 @@ export function useStudio({
     let merge = drafts(),
       activeDraft = ''
     const speakers = speakerSession(source.records, source.speakerHighWater)
+    const handles = new Map()
+    let prepared
     status(file ? '读取中' : '连接中')
     const run = (item) => {
+      if (item.phrase) {
+        const event = item.phrase
+        shadow.current?.phrase(event)
+        if (event.action === 'cancel') {
+          if (prepared?.key === event.key) prepared = null
+          setQuick((old) => (old?.key === event.key ? null : old))
+        } else if (shortGate.current && ['on', 'preview'].includes(activeEngine.current)) {
+          const graph = previousProjection.current?.graph
+          if (event.action === 'prepare') {
+            prepared = prepareFocus(graph, current.current, event)
+            setQuick(null)
+          }
+          if (event.action === 'verified') {
+            const id = focusForScreen(prepared, event, graph)
+            setQuick(id ? { ...prepared, id: item.id } : null)
+          }
+        }
+        return
+      }
+      if (item.independent) {
+        const row = handles.get(item.id)
+        if (row && shadow.current?.current(row.sourceId)?.revision === row.revision)
+          setProofs((old) =>
+            new Map(old).set(row.sourceId, { revision: row.revision, text: item.independent }),
+          )
+        handles.delete(item.id)
+        return
+      }
       if (item.stopping) status('收尾中')
       if (item.restart) {
+        setQuick(null)
+        handles.clear()
+        prepared = null
         speakers.restart()
         merge = drafts()
       }
@@ -902,6 +1188,13 @@ export function useStudio({
         update({ reviews: [...(current.current.reviews || []), segment], elapsed })
       }
       if ('partial' in item || 'final' in item) {
+        if ('final' in item) setQuick((old) => (old?.id === item.id ? null : old))
+        if (item.partial && !item.final)
+          shadow.current?.draft(
+            undefined,
+            item.at != null ? baseline + item.at : undefined,
+            item.to != null ? baseline + item.to : undefined,
+          )
         setChecking(!!item.checking)
         activeDraft = merge(item)
         preview(activeDraft)
@@ -919,10 +1212,17 @@ export function useStudio({
           review,
           item.heard,
           wholeFile,
+          file ? { file, start: item.at, end: item.to } : null,
         )
+        const last = shadow.current?.rows.at(-1)
+        if (item.id && last) {
+          handles.set(item.id, { sourceId: last.sourceId, revision: last.revision })
+          if (handles.size > 32) handles.delete(handles.keys().next().value)
+        }
       }
     }
     const done = (msg) => {
+      setQuick(null)
       if (current.current) {
         // Keep incomplete hypotheses private. They never enter records, the
         // summarizer, or the projector as if the speaker had said them.
@@ -939,6 +1239,8 @@ export function useStudio({
         const groups = recordingGroups(records, turn.current)
         turn.current = []
         queue.current.push(...groups)
+        if (shadow.current)
+          for (const group of groups) shadow.current.mark('queued', shadow.current.batch(group))
         if (msg) {
           failed.current = true
           update({ pendingBatches: [...queue.current] })
@@ -957,9 +1259,22 @@ export function useStudio({
     const args = [source.speech, source.hints, run, done]
     capture.current = file
       ? transcribeFile(file, ...args, { trial, review: source.review })
-      : microphone(...args, meter, source.review)
+      : microphone(...args, meter, source.review, ['on', 'preview'].includes(activeEngine.current))
   }
   const blocked = !!state || thinking
+  function retryRecord(index) {
+    const s = current.current
+    if (!s || s !== session || blocked || doing.current || correction || capture.current ||
+        queue.current.length || turn.current.length || !infinite || activeEngine.current !== 'on' ||
+        !fieldWriter(s.writer) || s.needsReview || !shadow.current) return
+    const record = s.records[index]
+    if (!unpublished.has(record) || !record.recorded || record.imported ||
+        !analysisInput(s, [index]).turns.length || screenSources(stageView(s), shadow.current.rows).blocked.has(index))
+      return say('这段原文已变化或不允许公开，未发送')
+    queue.current.push([index])
+    shadow.current.mark('queued', shadow.current.batch([index]))
+    process()
+  }
   function exit() {
     if (archive) return false
     if (correction) {
@@ -981,8 +1296,11 @@ export function useStudio({
       return false
     clearTimeout(nextBatch.current)
     queue.current = []
+    sound.stop()
+    clearProofs()
     set(null)
     current.current = null
+    shadow.current = null
     openPanel(false)
     resetCamera()
     return true
@@ -1022,6 +1340,9 @@ export function useStudio({
           text,
           [],
           session.outline.some((b) => !b.points.length),
+          (infinite && mode === 'on') || session.outline.some(
+            (b) => b.label.length > 6 || b.points.some((p) => p.length > 20),
+          ) ? fieldTextLimits : undefined,
         )
         apply(list, {
           corrected: true,
@@ -1063,8 +1384,137 @@ export function useStudio({
       ),
     [session, visuals.emphasis, desk.topicRules, visuals.reactions, visuals.theme],
   )
+  const projection = useMemo(() => {
+    if (!stage || !shadow.current || !trial.current) return null
+    try {
+      if (mode === 'legacy' || mode === 'shadow') return screenSources(stage, shadow.current.rows)
+      return projectStage(
+        stage,
+        shadow.current,
+        {
+          hidden: desk.hideNames,
+          theme: visuals.theme,
+          actions: session.judgments,
+          proposals: session.suggestions,
+          formulaReviews,
+          playable: sound.has,
+          protectedPublicIds: canvasView?.anchor?.ids || [canvasView?.focusId].filter(Boolean),
+        },
+        previousProjection.current,
+      )
+    } catch {
+      return {
+        failed: true,
+        fallback: {
+          ...stage,
+          title: '',
+          subtitle: '',
+          records: [],
+          cover: null,
+          outline: [],
+          photos: {},
+          structure: { groups: [] },
+        },
+      }
+    }
+  }, [stage, mode, desk.hideNames, visuals.theme, canvasView?.anchor, canvasView?.focusId, formulaReviews])
+  shortGate.current = !!(infinite && !artBlocked && !canvasView && !correction && !edit)
+  const quickFocus =
+    shortGate.current && quick?.revision === projection?.graph?.revision ? quick?.nodeId : null
+  useEffect(() => {
+    if (!quickFocus) return
+    const previous = shadow.current
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => {
+        if (!document.hidden && document.querySelector('.field-mention'))
+          previous?.phrase({ action: 'display', key: quick.key })
+      })
+    })
+    const timeout = setTimeout(() => setQuick((old) => (old === quick ? null : old)), 4200)
+    return () => {
+      cancelAnimationFrame(id)
+      clearTimeout(timeout)
+    }
+  }, [quickFocus, quick])
+  React.useLayoutEffect(() => {
+    if (projection?.graph) previousProjection.current = projection
+  }, [projection])
+  useEffect(()=>{
+    if(!capture.current||!infinite||mode!=='on'||!session?.reviewStructure||!fieldWriter(session.writer)||session.needsReview||session.summaryReview||edit||correction||archive||!projection?.architecture)return
+    const schedule=architecture.current
+    const row=session.records.at(-1)
+    if(!row?.recorded||row.imported||row.private||row.withdrawn||row.speakerReview||row.partial)return
+    const task=schedule?.take(projection,performance.now(),true)
+    if(!task)return
+    const adapter=shadow.current
+    const ticket=adapter.batch(session.records.map((_,i)=>i))
+    call('architecture', { ...task.input, provider: session.writer }).then(answer=>{
+      const result=task.finish(answer,previousProjection.current)
+      const now=current.current
+      if(!result||!capture.current||now?.id!==session.id||adapter!==shadow.current||!adapter.valid(ticket)||schedule!==architecture.current||!now.reviewStructure||now.needsReview||now.summaryReview||now.writer!==session.writer||activeEngine.current!=='on'||!liveCanvas.current)return
+      update({structureReview:result})
+    }).catch(()=>task.finish(null,null))
+  },[projection,session,infinite,mode,edit,correction,archive])
+  useEffect(() => {
+    if (!capture.current || !infinite || mode !== 'on' || !session?.reviewRelations ||
+        !fieldWriter(session.writer) || session.needsReview || session.summaryReview ||
+        edit || correction || archive || !projection?.relationPoints?.length) return
+    const schedule = relationLane.current
+    const adapter = shadow.current
+    const row = session.records.at(-1)
+    if (!adapter || !row?.recorded || row.imported || row.private || row.withdrawn || row.speakerReview || row.partial) return
+    const task = schedule?.take(projection, session.records, performance.now(), true)
+    if (!task) return
+    const ticket = adapter.batch(session.records.map((_, i) => i))
+    call('relations', { ...task.input, provider: session.writer }).then(answer => {
+      const result = task.finish(answer, previousProjection.current)
+      const now = current.current
+      if (!result || !capture.current || now?.id !== session.id || adapter !== shadow.current ||
+          !adapter.valid(ticket) || schedule !== relationLane.current || !now.reviewRelations ||
+          now.needsReview || now.summaryReview || now.writer !== session.writer ||
+          activeEngine.current !== 'on' || !liveCanvas.current) return
+      update({ relationReview: result })
+    }).catch(() => task.finish(null, null))
+  }, [projection, session, infinite, mode, edit, correction, archive])
+  const pauseResearch = !!(artBlocked || correction || archive || edit || picture || state.startsWith('导入'))
+  const research = useResearch({
+    projection,
+    stage,
+    shadow,
+    mode,
+    infinite,
+    paused: pauseResearch,
+    manual: !!canvasView,
+    hidden: desk.hideNames,
+  })
+  const researchPanel = useResearchPanel({
+    research,
+    stage,
+    showRecord,
+    rows: shadow.current?.rows,
+    projection,
+    proofs,
+    reviews: formulaReviews,
+    setReviews: setFormulaReviews,
+    paused: pauseResearch,
+    authority: shadow,
+  })
+  function playableRecord(id) {
+    const point = projection?.knowledge?.nodes.find((n) => projection.publicIds.get(n.id) === id)
+    if (!point?.refs.length) return
+    const ref = point.refs[0]
+    const index = shadow.current.rows.findIndex(
+      (r) => r.sourceId === ref.sourceId && r.revision === ref.revision,
+    )
+    if (index < 0 || projection.blocked.has(index)) return
+    return stage.records[index]
+  }
+  useEffect(() => {
+    if (sound.playing && (!infinite || artBlocked || playableRecord(sound.playing) !== sound.record))
+      sound.stop()
+  }, [infinite, projection, sound.playing, artBlocked])
   const guide = useVisualGuide({
-    live: infinite ? null : stage,
+    live: infinite ? null : projection?.fallback || stage,
     current,
     update,
     width,
@@ -1076,11 +1526,20 @@ export function useStudio({
   })
   const drawing = useAutoArt({
     stage,
+    field:
+      infinite && (mode === 'on' || mode === 'preview')
+        ? mode === 'on' && !projection?.failed
+          ? (fieldArt ?? null)
+          : null
+        : undefined,
     current,
     theme: visuals.theme,
     update,
     say,
     paused: !!(
+      artBlocked ||
+      projection?.failed ||
+      mode === 'preview' ||
       picture ||
       archive ||
       edit ||
@@ -1155,6 +1614,7 @@ export function useStudio({
     setPrior(correctionUndo(before))
     queue.current = [...patch.pendingBatches]
     jumpTo.current = correction.index
+    shadow.current?.sync(patch.records, [], { split: correction.second == null ? -1 : correction.index })
     update({ ...patch, page })
     correct(null)
     if (page !== s.page) resetCamera()
@@ -1167,7 +1627,7 @@ export function useStudio({
     )
   }
   async function refreshTopic(topic, related) {
-    if (blocked || !related?.length || !['qwen', 'deepseek'].includes(session.writer)) return
+    if (blocked || !related?.length || !['qwen', 'deepseek', group2].includes(session.writer)) return
     const source = related
       .map((i) => session.records[i]?.text)
       .filter(Boolean)
@@ -1190,9 +1650,11 @@ export function useStudio({
         topic.startsWith('原文片段') &&
         !session.outline.some((b) => b.label === label) &&
         !Object.hasOwn(session.photos || {}, topic)
-      const next = session.outline.map((b, i) =>
-        i === slot ? { ...b, label: rename ? label : topic, points: outline[0].points } : b,
-      )
+      const next = session.outline.map((b, i) => {
+        if (i !== slot) return b
+        const { pointSources, ...original } = b
+        return { ...original, label: rename ? label : topic, points: outline[0].points }
+      })
       const patch = {}
       if (rename) {
         patch.sources = { ...session.sources, [label]: related }
@@ -1241,6 +1703,33 @@ export function useStudio({
           </button>
         </div>
         <div className="studio-body">
+          {infinite && (
+            <EnginePanel
+              tools={researchPanel}
+              mode={mode}
+              change={changeEngine}
+              decision={fieldDecision?.current}
+              art={mode === 'on' ? fieldArtStage(stage, fieldArt ?? null)?.artPlan : null}
+              projection={mode === 'on' || mode === 'preview' ? projection : null}
+              rows={shadow.current?.rows}
+              actions={session.judgments || []}
+              decide={(judgments) => update({ judgments })}
+              showRecord={showRecord}
+            />
+          )}
+          {shadow.current && mode !== 'legacy' && (
+            <button
+              className="link"
+              onClick={() =>
+                downloadFile(
+                  '织语-并行核对.json',
+                  new Blob([JSON.stringify(shadow.current.report(), null, 2)], { type: 'application/json' }),
+                )
+              }
+            >
+              导出并行核对记录 · 仅本机
+            </button>
+          )}
           {!editing && !correction && guide.button}
           <WorkStatus
             session={stage}
@@ -1336,6 +1825,7 @@ export function useStudio({
               disabled={blocked || !prior || !!correction || (!!error && !prior?.records)}
               onClick={() => {
                 if (prior.records) {
+                  shadow.current?.sync(prior.records)
                   queue.current = [...(prior.pendingBatches || [])]
                   jumpTo.current = prior.records.findIndex((r, i) => session.records[i] !== r)
                   if (jumpTo.current < 0) jumpTo.current = null
@@ -1359,13 +1849,13 @@ export function useStudio({
               >
                 定位「{topic}」原文 · {related.length} 段
               </button>
-              {['qwen', 'deepseek'].includes(session.writer) && (
+              {['qwen', 'deepseek', group2].includes(session.writer) && (
                 <button
                   className="source-jump"
                   disabled={blocked || !!correction || !!error}
                   title={
-                    session.writer === 'deepseek'
-                      ? '用 DeepSeek 重新提炼这个话题，可能计费'
+                    fieldWriter(session.writer)
+                      ? '用 ' + (session.writer === group2 ? 'GPT-6 Luna' : 'DeepSeek') + ' 重新提炼这个话题，可能计费'
                       : '用本机千问重新提炼这个话题，保留标题和配图'
                   }
                   onClick={() => refreshTopic(topic, related)}
@@ -1412,6 +1902,8 @@ export function useStudio({
                     related={related}
                     checks={speakerChecks}
                     notes={speakerNotes}
+                    unpublished={infinite && mode === 'on' ? unpublished : null}
+                    retryRecord={!error && !session.needsReview && fieldWriter(session.writer) ? retryRecord : null}
                   />
                 )}
                 {partial && <p className="draft">{partial}</p>}
@@ -1420,7 +1912,7 @@ export function useStudio({
                     {error}{' '}
                     {session.pendingBatches?.length > 0 &&
                       '待整理 ' + session.pendingBatches.length + ' 批。'}
-                    {isCloud(session.writer) && '重试将发送至 ' + vendors[session.writer] + '，可能计费。'}{' '}
+                    {isCloud(session.writer) && '重试将发送至 ' + serviceName(session.writer) + '，可能计费。'}{' '}
                     <button className="link" disabled={blocked || !!correction} onClick={process}>
                       重试整理
                     </button>{' '}
@@ -1626,6 +2118,15 @@ export function useStudio({
   )
   return {
     session: stage,
+    playingOriginal: sound.playing,
+    playOriginal: (id) => sound.play(id, playableRecord(id)),
+    mode,
+    projection,
+    fieldGraph: research.graph,
+    quickFocus,
+    quickLabel: quickFocus ? quick.term : null,
+    quickKey: quickFocus ? quick.key : null,
+    shadow,
     guide,
     desk,
     setDesk,
@@ -1642,7 +2143,13 @@ export function useStudio({
       }
       setPrior(null)
       browsing.current = false
-      update({ topicStep, outline, records, sources, showcase: true, overview: true, page: 0 })
+      // A rehearsal step appends the next utterance. Reuse unmodified rows
+      // so a point already open on another screen retains its evidence.
+      const next = transcriptRows(records).map((r, i) => {
+        const old = currentSample.records[i]
+        return old?.text === r.text && old.speaker === r.speaker && old.at === r.at ? old : r
+      })
+      update({ topicStep, outline, records: next, sources, showcase: true, overview: true, page: 0 })
     },
     showRecords,
     showRecord,

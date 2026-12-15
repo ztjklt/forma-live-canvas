@@ -75,7 +75,7 @@ function pointItems(id, points, old, photo, theme) {
 // Input is the complete *publicMap*, never the studio session or a page of
 // liveMap slots. Rebuild from the current public fields even on a correction,
 // a retraction or a change in speaker privacy.
-function contentGraph(map, previous, theme = 'ink') {
+export function contentGraph(map, previous, theme = 'ink') {
   const prior = indexTopics(previous)
   let changed, regrouped
   const topics = map.outline.map(({ topicId, label, points }, i) => {

@@ -26,7 +26,10 @@ import { artCandidates } from '../../src/editorial.js'
 import { denied } from '../../src/artPlan.js'
 import { emptySynthesis, synthesisGraph, findPoint } from '../../src/liveSynthesis.js'
 import { mapRequest, reviseMap } from '../../src/rollingMap.js'
+import { createShadow } from '../../src/engine/adapters.js'
 import { openSurface } from './screen.mjs'
+import { fieldFrame } from './field.mjs'
+import { confirmedBrief } from '../../src/engine/brief.js'
 import { performance } from 'node:perf_hooks'
 
 const digest = (x) => createHash('sha256').update(x).digest('hex')
@@ -42,13 +45,23 @@ const { values } = parseArgs({
     audio: { type: 'string' },
     out: { type: 'string' },
     perform: { type: 'boolean' },
+    shadow: { type: 'boolean' },
+    field: { type: 'boolean' },
+    requests: { type: 'string', default: '120' },
     images: { type: 'string', default: '3' },
     library: { type: 'string' },
   },
 })
 const maxImages = Number(values.images)
+const shadow = values.shadow || values.field ? createShadow('recording', () => elapsed() * 1000) : null
+let field,
+  attempts = 0
+const limit = Number(values.requests)
 if (
   !values.perform ||
+  !Number.isSafeInteger(limit) ||
+  limit < 1 ||
+  limit > 500 ||
   !values.audio ||
   !values.out ||
   !Number.isSafeInteger(maxImages) ||
@@ -137,7 +150,21 @@ const pending = new Set(),
 const fmt = (t) =>
   String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 const send = async (info = {}, refresh = false, photo) => {
-  const data = { info, graph: refresh ? synthesisGraph(state) : undefined, photo }
+  if (refresh && values.field) {
+    field = fieldFrame(state, shadow, field, elapsed() * 1000)
+    const { knowledge, graph } = field
+    log('knowledge', {
+      revision: graph.revision,
+      active: graph.activeId,
+      changed: knowledge.changed,
+      edges: knowledge.edges.length,
+      pending: knowledge.pending.length,
+      held: knowledge.nodes.filter((n) => n.status === 'pending').length,
+      topics: graph.branches.length,
+      points: graph.branches.flatMap((b) => b.groups.flatMap((g) => g.items)).length,
+    })
+  }
+  const data = { info, graph: refresh ? (field?.graph ?? synthesisGraph(state)) : undefined, photo }
   const screenState = await screen.event(data)
   log('paint', { info, graph: data.graph, photo: photo?.key, screenState })
 }
@@ -153,6 +180,24 @@ const describe = (list) => {
     .join('     ·     ')
 }
 async function art(pic, row) {
+  const displayed = async () => {
+    if (!values.field) return true
+    const { visible } = await screen.fieldStatus()
+    const id = field.publicIds.get(pic.point)
+    return (
+      !!id &&
+      visible?.graphRevision === field.graph.revision &&
+      visible.focusId === id &&
+      visible.visibleIds.includes(id)
+    )
+  }
+  if (values.field) {
+    for (let i = 0; i < 36 && !(await displayed()); i++) await wait(180)
+    if (!(await displayed())) {
+      log('offscreen', { row: row.id })
+      return
+    }
+  }
   const target = findPoint(state, pic.point)
   if (!target || holdPhoto || used.has(pic.word) || privateTurn(pic.subject) || denied.test(pic.subject))
     return
@@ -189,6 +234,18 @@ async function art(pic, row) {
       }
       used.add(asset.src)
     } else {
+      const brief = values.field
+        ? confirmedBrief(
+            pic.word,
+            pic.subject,
+            shadow.current('r' + row.id),
+            shadow.rows.filter((r) => Number(r.sourceId.slice(1)) < row.id),
+          )
+        : pic.subject
+      if (!brief) {
+        log('wait-for-subject', { row: row.id })
+        return
+      }
       if (
         generations >= maxImages ||
         !store.status().openai.enabled ||
@@ -200,31 +257,38 @@ async function art(pic, row) {
       await store.unlock('openai')
       generations++
       kind = 'GPT 生图'
-      log('generate', { ...pic, row: row.id })
+      log('generate', { ...pic, subject: brief, row: row.id })
       await send({ art: '图库未匹配，GPT 正在画「' + pic.word + '」' })
       url = await cover(env(), 'openai', {
         automatic: true,
         placement: 'point',
         theme: 'iris',
-        title: pic.subject,
+        title: brief,
       })
     }
     if (!/^data:image\//.test(url)) throw Error('bad photo')
     const key = digest(url).slice(0, 15)
     writeFileSync('photos/' + key + '.txt', url, { mode: 0o600 })
     const now = findPoint(state, pic.point)
-    if (!now || now.p.image || (now.p.text !== target.p.text && !now.p.text.includes(pic.word))) {
+    if (
+      !now ||
+      now.p.image ||
+      !(await displayed()) ||
+      (now.p.text !== target.p.text && !now.p.text.includes(pic.word))
+    ) {
       log('stale-image', { kind, key, point: pic.point })
       await send({ art: '原要点已改变，跳过配图' })
       return
     }
     used.add(pic.word)
     now.p.image = key
+    if (values.field) now.p.generated = kind === 'GPT 生图'
     now.p.imageWord = pic.word
     log('image', { key, kind, word: pic.word, point: pic.point, row: row.id })
     await send({ art: kind + '   ·   ' + pic.word }, true, { key, url })
     console.log(fmt(elapsed()), kind)
   } catch (e) {
+    if (values.field && kind === 'GPT 生图') generations = maxImages
     log('art-error', { kind, error: e.name })
     await send({ art: '图片未就绪，保留文字' })
   } finally {
@@ -234,6 +298,16 @@ async function art(pic, row) {
 async function processLine(row) {
   const req = mapRequest(state, prev, row.text, row.id)
   if (!req) return
+  if (values.field) {
+    if (attempts >= limit) {
+      log('limit', { id: row.id })
+      return
+    }
+    req.prompt +=
+      '\n画布可有多个独立核心。先后出现不等于递进。回到旧问题后出现的故事，与上一问题分开，等总结再确定它解释什么。每个事实只保留一个编号，明确的跨核心关系在 links 提供连续原话。'
+    attempts++
+  }
+  const ticket = shadow?.ticket(['r' + row.id])
   const start = elapsed()
   row.last = prev
   prev = (prev + ' ' + row.text).slice(-224)
@@ -245,16 +319,17 @@ async function processLine(row) {
   })
   await send({ status: '正在整理', text: row.text })
   try {
+    shadow?.mark('request', ticket)
     let result
     try {
       result = await jsonResponse(env(), 'deepseek', req)
     } catch (err) {
-      if (req.model !== 'deepseek-v4-pro') throw err
+      if (values.field || req.model !== 'deepseek-v4-pro') throw err
       log('fallback', { id: row.id })
       result = await jsonResponse(env(), 'deepseek', { ...req, model: 'deepseek-flash' })
     }
     let change = reviseMap(state, result, row)
-    if (change.reason && result.map?.length) {
+    if (!values.field && change.reason && result.map?.length) {
       log('blocked', { id: row.id, result, why: change.reason })
       const corrected = await jsonResponse(env(), 'deepseek', {
         ...req,
@@ -268,7 +343,12 @@ async function processLine(row) {
       result = corrected
       change = reviseMap(state, corrected, row)
     }
+    shadow?.mark('decision', ticket)
     state = change.state
+    if (shadow) {
+      const owner = state.branches.find((b) => b.points.some((p) => p.refs.includes(row.id)))
+      shadow.mark('commit', ticket, undefined, [owner?.label])
+    }
     const action = change.changes.length ? describe(change.changes) : change.reason
     log('decision', {
       id: row.id,
@@ -284,6 +364,7 @@ async function processLine(row) {
       { status: '已听到', text: row.text, action, ...(!mounted && !holdPhoto ? { art: '' } : {}) },
       change.changes.length > 0,
     )
+    if (change.changes.length) shadow?.mark('wallReady', ticket)
     console.log(fmt(elapsed()), row.id, change.changes.map((c) => c.op).join(' · '))
     if (change.picture) {
       const task = art(change.picture, row).catch(() => log('photo-skip', { id: row.id }))
@@ -325,11 +406,14 @@ function hear(cut, final) {
       }
       const row = { id: identifier, begin, end: cut, text }
       log(mode, { ...row, ms: Math.round((elapsed() - start) * 1000) })
+      shadow?.record({ ...row, event: mode }, state.branches, Math.round(elapsed() * 1000))
       if (!final) {
         await send({ status: '听写中', text })
         return
       }
+      if (values.field) await send({ status: '已定稿', text, action: '正在核对原话与当前画布' }, true)
       if (/^[（(]?(?:掌声|鼓掌|音乐|笑声|欢呼|谢谢大家|谢谢)[）)。.!！\s]*$/u.test(text)) return
+      shadow?.mark('queued', shadow.ticket(['r' + identifier]))
       editorQueue = editorQueue.then(() => processLine(row))
     })
     .catch((e) => {
@@ -397,6 +481,7 @@ try {
   await screen.grab(elapsed(), levels, true)
   log('complete', { stats: screen.stats(), n: sentence, elapsed: elapsed() })
   writeFileSync('final.json', JSON.stringify(state))
+  if (shadow) writeFileSync('shadow.json', JSON.stringify(shadow.report()), { mode: 0o600 })
 } finally {
   halted = true
   clearInterval(collect)
@@ -413,6 +498,7 @@ encodeRecording({
   folder: 'frames',
   voice: 'voice.m4a',
   dest: '实时整理实录.mp4',
+  ...(values.field ? { rateArg: 24, title: '织语 · 多核心画布现场实录' } : {}),
   until: lastCapture,
   cleanDest: '纯画布投影.mp4',
 })

@@ -109,7 +109,15 @@ export function correctionPatch(session, draft) {
   const sources = Object.fromEntries(
     Object.entries(session.sources || {}).map(([key, ids]) => [key, shift(ids, index, split)]),
   )
-  return { ...patch, outline: session.outline, sources, needsReview: !!session.outline.length }
+  const remap = (split || original.text !== text) && session.outline.some((b) => Array.isArray(b.pointSources))
+  const outline = !remap ? session.outline : session.outline.map((b) => {
+    if (!Array.isArray(b.pointSources)) return b
+    // The original wording no longer identifies a half after a split.
+    return { ...b, pointSources: b.pointSources.map((i) =>
+      i === index ? null : split && i > index ? i + 1 : i,
+    ) }
+  })
+  return { ...patch, outline, sources, needsReview: !!session.outline.length }
 }
 
 export function correctionUndo(session) {

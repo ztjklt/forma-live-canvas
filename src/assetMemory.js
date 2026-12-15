@@ -14,7 +14,7 @@ export function usageFor(stage, src) {
 }
 
 // One record per asset and actual location, not per render or per repeated utterance.
-export function retainUsage(stage) {
+export function retainUsage(stage, field) {
   const prior = Array.isArray(stage?.artHistory) ? stage.artHistory : []
   const added = []
   const note = (src, topic) => {
@@ -23,8 +23,17 @@ export function retainUsage(stage) {
     if (prior.some((p) => p?.id === id && p.topic === topic)) return
     added.push({ id, topic, turn: stage.records?.length || 0 })
   }
-  note(stage.cover, 'cover')
-  if (!stage.overview) {
+  if (field) {
+    for (const { label, text } of field.visible) {
+      const i = stage.outline.findIndex((row) => row.label === label && row.points.includes(text))
+      if (i < 0) continue
+      const row = stage.outline[i],
+        photo = stage.photos?.[label]
+      if (photo && (!photo.anchor || photo.anchor === text))
+        note(photo.src, /^t\d{1,9}$/.test(row.topicId) ? row.topicId : 'slot' + i)
+    }
+  } else if (field === undefined) note(stage.cover, 'cover')
+  if (field === undefined && !stage.overview) {
     const start = (stage.page || 0) * 4
     for (let i = start; i < Math.min(stage.outline.length, start + 4); i++) {
       const row = stage.outline[i]

@@ -115,6 +115,7 @@ test('Fun-ASR streams PCM, ignores heartbeats, replaces drafts and drains one fi
   upstream.emit('open')
   const start = upstream.data[0]
   assert.equal(start.payload.parameters.sample_rate, 24000)
+  assert.equal(start.payload.parameters.max_sentence_silence, 680)
   const emit = (event, sentence) =>
     upstream.emit(
       'message',

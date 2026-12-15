@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:"
+    />
+    <title>织语 · 观众理解测试</title>
+    <link rel="stylesheet" href="study.css" />
+    <script src="core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong><i></i>织语</strong><span>观众理解测试</span>
+      </div>
+      <div class="local">仅在本机处理</div>
+    </header>
+    <main>
+      <section id="view" aria-live="polite"></section>
+      <noscript>请在本机浏览器中启用 JavaScript，然后重新打开此文件。</noscript>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import { WebSocket } from 'ws'
 import { createWorker } from './local.js'
 import { audioWindow, chooseTranscript } from './secondPass.js'
+import { createClauseStream, mathSignal } from './shortClauses.js'
 import { listening } from './listening.js'
 import { connectFun } from './funAsr.js'
 import { recognize } from './providers.js'
@@ -129,17 +130,66 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
   const twoPass = options.preview && options.review
   const audio = twoPass && provider === 'aliyun' ? audioWindow() : null
   const geminiDraft = twoPass && provider === 'gemini'
+  const short =
+    options.clauses &&
+    audio &&
+    createClauseStream({
+      audio,
+      send,
+      decode(pcm, current) {
+        // No speculative queue. A pending final, long review or other short window wins.
+        if (jobs || disabled || done || finishing) return
+        jobs++
+        const task = reviewQueue.then(() => (current() && !done && !disabled ? timedReview(pcm) : null))
+        reviewQueue = task.catch(disableReview).finally(() => {
+          jobs--
+          end()
+        })
+        return task
+      },
+    })
   if (provider === 'aliyun') {
     try {
       dash = connectFun(
         env,
         hints,
         {
-          send,
+          shortTurns: !!short,
+          send(item) {
+            send(item)
+            if (item.partial) short?.partial?.(item, clock * 100)
+          },
           ready,
           fail,
           sentence(item, start, stop) {
             if (!audio) return send(item)
+            if (short) {
+              short.reset(item.id)
+              const complete = Number.isFinite(stop) && stop > start
+              // The final never waits behind a speculative decode. Re-listen to
+              // the original interval separately for the presenter's math audit.
+              send({ ...item, ...(complete ? { to: stop / 1000 } : {}) })
+              if (!complete || disabled || !mathSignal.test(item.final)) return
+              const clip = audio.slice(
+                Math.max(0, start - 200, stop - 27000),
+                Math.min(stop + 200, clock * 100),
+              )
+              if (!clip || jobs >= 3) return
+              jobs++
+              reviewQueue = reviewQueue
+                .then(async () => {
+                  if (disabled || done) return
+                  const answer = await timedReview(clip)
+                  const proof = answer?.heard ?? answer?.text
+                  if (proof && !done) send({ id: item.id, independent: proof })
+                })
+                .catch(disableReview)
+                .finally(() => {
+                  jobs--
+                  end()
+                })
+              return
+            }
             const pcm = !disabled && item.final && audio.slice(start, stop)
             if (item.final) send({ partial: item.final, id: item.id, replace: true, checking: !!pcm })
             // Queue even fallbacks so a later sentence cannot overtake a slow decode.
@@ -342,6 +392,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
   })
   client.on('error', () => client.close())
   client.on('close', () => {
+    short?.stop?.()
     clearTimeout(timeout)
     done = true
     local?.stop()

@@ -50,6 +50,15 @@ const matches = (outline, label) => outline.filter((b) => !placeholder(b) && key
 
 // Keep one slot available to writers that emit at most four branches.
 // Only send a bounded context, including an older topic actually mentioned.
+// Mic dictation keeps a failed summary in the presenter's notes. Decide
+// against the original request, not the position of a rolling context entry.
+export function withholdRecordedOutline(outline, previous, records) {
+  if (!records.length || !records.every((r) => r.recorded)) return false
+  return outline.some((b) => b.label.startsWith('原文片段') && !previous.some(
+    (p) => p.label === b.label && JSON.stringify(p.points) === JSON.stringify(b.points)
+  ))
+}
+
 export function writerContext(outline, text) {
   const input = key(text)
   const hits = outline.filter((b) => !placeholder(b) && b.label.length >= 2 && input.includes(key(b.label)))
@@ -96,10 +105,17 @@ export function mergeTopics(session, incoming, refs, previous = []) {
     const found = matches(outline, item.label)
     const old = found.length === 1 && !placeholder(item) ? found[0] : null
     const points = [...new Set([...(old?.points || []), ...delta])]
-    const addition = { ...item, points: delta }
+    const getRef = (point) => {
+      const ref = item.pointSources?.[item.points.indexOf(point)]
+      return Number.isSafeInteger(ref) && refs.includes(ref) ? ref : null
+    }
+    const addition = { ...item, points: delta, ...(item.pointSources ? { pointSources: delta.map(getRef) } : {}) }
     if (old && points.length <= 6 && (points.length === old.points.length || compatible(old, addition))) {
       active = outline.indexOf(old)
-      outline[active] = { ...old, points }
+      const pointSources = old.pointSources || item.pointSources
+        ? points.map((point, i) => i < old.points.length ? old.pointSources?.[i] ?? null : getRef(point))
+        : null
+      outline[active] = { ...old, points, ...(pointSources ? { pointSources } : {}) }
     } else {
       active = outline.length
       const unique = appendRecording(outline, [addition]).at(-1)

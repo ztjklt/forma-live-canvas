@@ -38,7 +38,10 @@ const content = join(bundle, 'Contents')
 const resources = join(content, 'Resources')
 const root = join(resources, 'app')
 const plist = join(content, 'Info.plist')
-const target = 'release/织语.app'
+const edition = process.env.ZHIYU_BUILD_EDITION
+if (edition && !/^[\p{Script=Han}a-zA-Z0-9_-]{1,32}$/u.test(edition)) throw Error('无效版本目录')
+if (edition) mkdirSync(join('release', edition), { recursive: true })
+const target = join('release', edition || '', '织语.app')
 const { version: appVersion } = JSON.parse(readFileSync('package.json'))
 try {
   run('/usr/bin/ditto', '-x', '-k', zip, staging)
@@ -57,7 +60,8 @@ try {
     CFBundleVersion: appVersion,
     LSApplicationCategoryType: 'public.app-category.productivity',
     NSMicrophoneUsageDescription: '点击开始收音后，织语会使用麦克风生成实时转写和演讲画布。',
-    NSLocalNetworkUsageDescription: '开启手机遥控后，允许同一局域网内已配对的手机切换演讲话题。',
+    NSLocalNetworkUsageDescription:
+      '开启观众浏览或手机遥控后，同一局域网内的观众可查看公开画布，已配对的遥控器可切换话题。',
   }))
     run('/usr/bin/plutil', '-replace', key, '-string', value, plist)
   for (const key of [
@@ -83,6 +87,7 @@ try {
   for (const name of ['main.js', 'menu.js', 'service.js', 'preload.cjs']) include('desktop/' + name)
   for (const name of [
     'ai',
+    'modelGroup',
     'artDirection',
     'model',
     'visuals',
@@ -91,13 +96,32 @@ try {
     'live',
     'series',
     'overview',
+    'speechRelations',
+    'meetingGraph',
+    'engine/proposals',
+    'engine/evidence',
+    'engine/enrichment',
+    'engine/dictated',
+    'engine/clauseCoverage',
+    'engine/publicTerms',
   ])
     include('src/' + name + '.js')
   for (const name of [
     'archive',
+    'architecture',
+    'relationReview',
     'backend',
+    'visualStrategy',
     'credentials',
     'funAsr',
+    'fieldProposals',
+    'fieldDraft',
+    'shortClauses',
+    'mapRoom',
+    'mapProtocol',
+    'mapViewer',
+    'formulaReview',
+    'enrichment',
     'secondPass',
     'illustration',
     'listening',
@@ -111,6 +135,7 @@ try {
   ])
     include('server/' + name + '.js')
   include('server/phone.html')
+  include('server/mapViewer.html')
   include('server/contribute.html')
   include('server/local_asr.py')
   for (const name of ['ws', '@napi-rs/keyring', '@napi-rs/keyring-darwin-arm64'])
@@ -119,8 +144,17 @@ try {
   mkdirSync(join(root, 'notices'))
   for (const name of ['LICENSE', 'LICENSES.chromium.html'])
     cpSync(join(staging, name), join(root, 'notices', name))
-  for (const name of ['react', 'react-dom', 'html-to-image', 'qrcode', 'lucide-react', 'scheduler']) {
-    const license = ['LICENSE', 'LICENSE.txt', 'LICENSE.md']
+  for (const name of [
+    'react',
+    'react-dom',
+    'html-to-image',
+    'qrcode',
+    'lucide-react',
+    'scheduler',
+    'katex',
+    'decimal.js',
+  ]) {
+    const license = ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'LICENCE.md']
       .map((file) => 'node_modules/' + name + '/' + file)
       .find(existsSync)
     if (license) cpSync(license, join(root, 'notices', name + '.txt'))

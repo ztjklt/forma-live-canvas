@@ -2,6 +2,7 @@ import { safeReel } from './reel.js'
 import { topicRules } from './emphasis.js'
 import { safeHistory, sceneModes } from './playbook.js'
 import { pollFrame } from './polls.js'
+import { readSnapshot } from './engine/storage.js'
 // Upgrade in place. A version's small, searchable metadata lives separately
 // so listing versions never has to deserialize all the embedded artwork.
 let db
@@ -216,6 +217,14 @@ export function canvasData(entry) {
       !data.library.every((asset) => asset && Array.isArray(asset.tags) && asset.tags.every(validString)))
   )
     throw archiveError('这份画布的素材库不完整，可以尝试其他版本。')
+  if (entry.engineV2 != null) {
+    const snapshot = readSnapshot(data, entry.engineV2)
+    if (snapshot) data.engineV2 = snapshot
+    else data.needsReview = true
+  }
+  // This only requires filtering on restore. It cannot enable a new engine,
+  // publish anything, or grant permission to call an external service.
+  if (entry.guardSources === true || entry.engineV2 != null) data.guardSources = true
   return data
 }
 

@@ -41,7 +41,10 @@ async function inspect(browser, server, size) {
   const [width, height] = size.split('x').map(Number)
   const desktop = width >= 900
   const origin = server.resolvedUrls.local[0]
-  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    reducedMotion: process.env.UI_MOTION ? 'no-preference' : 'reduce',
+  })
   if (desktop)
     await ctx.addInitScript(() => {
       globalThis.zhiyu = { desktop: true, onCommand: () => () => {} }
@@ -137,10 +140,10 @@ async function inspect(browser, server, size) {
     })
     if (clipped.length) report(name + ' clipped ' + clipped.join(','))
   }
-  async function flow(name, open, run) {
+  async function flow(name, open, run, query = '') {
     if (!filter.test(name)) return
     try {
-      await p.goto(origin + '?open=' + open)
+      await p.goto(origin + '?open=' + open + query)
       await see('.app')
       await run()
       console.log(size, name, 'OK')
@@ -392,6 +395,7 @@ async function inspect(browser, server, size) {
   })
   await flow('notes', 'visuals', async () => {
     await click('现场记录')
+    assert.equal(await btn(/导出并行核对记录/).count(), 0)
     await click('查看处理流程')
     await screen('notes', '.transcript')
     await click('存档')
@@ -422,6 +426,146 @@ async function inspect(browser, server, size) {
     await click('在画布展示')
     await click('返回导图')
   })
+  await flow(
+    'shadow',
+    '',
+    async () => {
+      await click('粘贴文字')
+      await p.getByLabel('观点整理').selectOption('excerpt')
+      await p.getByLabel('发言原文').fill('我们先看展馆照明。\n本次活动在周末举办。')
+      await click('生成画布')
+      await see('.app-header')
+      await click('演示选项')
+      await click('无限画布投影')
+      await click('演示选项')
+      const [view] = await Promise.all([p.waitForEvent('popup'), click('打开独立投影窗口')])
+      try {
+        await view.locator('.field-root').waitFor({ timeout: 5000 })
+        if (!(await el('.transcript.studio').isVisible())) await click('现场记录')
+        await p.getByLabel('补充发言').fill('活动人数还在核实。回到展馆照明，重点是阅读体验。')
+        await click('添加摘录')
+        await view.locator('.field-node').filter({ hasText: '阅读体验' }).first().waitFor({ timeout: 4000 })
+        await view.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+              ),
+            ),
+        )
+        const [download] = await Promise.all([p.waitForEvent('download'), click(/导出并行核对记录/)])
+        const data = await readFile(await download.path(), 'utf8')
+        assert.doesNotMatch(data, /展馆照明|阅读体验/)
+        const book = JSON.parse(data)
+        assert.equal(book.decisions.at(-1).action, 'resume')
+        assert.ok(book.trace.some((t) => t.kind === 'paintAck'))
+        assert.ok(!book.trace.some((t) => t.kind === 'request'))
+        assert.equal(await view.getByRole('button', { name: /导出并行核对/ }).count(), 0)
+      } finally {
+        await view.close()
+      }
+    },
+    '&engine=shadow',
+  )
+  await flow(
+    'field-v2',
+    '',
+    async () => {
+      await click('粘贴文字')
+      await p.getByLabel('观点整理').selectOption('excerpt')
+      await p.getByLabel('发言原文').fill('展馆照明需要调整。\n本次活动在周末举办。')
+      await click('生成画布')
+      await see('.app-header')
+      await click('演示选项')
+      await click('无限画布投影')
+      await click('演示选项')
+      const [view] = await Promise.all([p.waitForEvent('popup'), click('打开独立投影窗口')])
+      try {
+        await view.setViewportSize({ width: 1920, height: 1080 })
+        await view.locator('.field-root').waitFor({ timeout: 5000 })
+        if (!(await el('.transcript.studio').isVisible())) await click('现场记录')
+        const change = (value) => p.getByLabel('视觉引擎模式').selectOption(value)
+        const add = async (text) => {
+          await p.getByLabel('补充发言').fill(text)
+          await click('添加摘录')
+        }
+        await change('preview')
+        await add('观看时长从120分钟降到114分钟。')
+        await see('.field-delta')
+        assert.equal(await view.locator('.field-delta').count(), 0)
+        await change('on')
+        await view.locator('.field-delta').first().waitFor({ timeout: 4000 })
+        await add('更正成116分钟。')
+        await view.locator('.field-delta').filter({ hasText: '减少4分钟' }).first().waitFor({ timeout: 4000 })
+        assert.doesNotMatch(await view.locator('.field-root').innerText(), /114/)
+        if (shots) await view.screenshot({ path: join(shots, 'metric-' + size + '.png') })
+        await click('锁定投影')
+        await add('撤回上一句。')
+        await view.locator('.audience-blackout').waitFor({ timeout: 4000 })
+        await view.reload()
+        await view.locator('.audience-blackout').waitFor({ timeout: 4000 })
+        await click('恢复投影')
+        await view.locator('.field-root').waitFor({ timeout: 5000 })
+        assert.doesNotMatch(await view.locator('.field-root').innerText(), /114|116/)
+        await click('锁定投影')
+        for (const s of ['照明', '门票', '海报', '座位', '场地']) await add('正在复核' + s + '安排。')
+        assert.doesNotMatch(await view.locator('.field-root').innerText(), /场地/)
+        await click('单次上屏')
+        await view
+          .locator('.field-node')
+          .filter({ hasText: '场地' })
+          .first()
+          .waitFor({ timeout: 5000, state: 'attached' })
+        await click('恢复同步')
+        if (process.env.UI_TIMING) {
+          const samples = []
+          for (let i = 1; i <= 30; i++) {
+            await p.getByLabel('补充发言').fill('排队时长从200分钟降至' + (200 - i) + '分钟。')
+            const start = performance.now()
+            await click('添加摘录')
+            await view.waitForFunction(
+              (text) =>
+                [...document.querySelectorAll('.field-delta')].some((e) => {
+                  if (e.textContent !== text) return false
+                  if (
+                    !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ||
+                    !e.getBoundingClientRect().width
+                  )
+                    return false
+                  const r = e.closest('.field-node').getBoundingClientRect()
+                  return (
+                    r.width > 100 &&
+                    r.left >= 0 &&
+                    r.top >= 0 &&
+                    r.bottom <= innerHeight &&
+                    r.right <= innerWidth
+                  )
+                }),
+              '减少' + i + '分钟',
+              { timeout: 5000 },
+            )
+            await view.evaluate(
+              () =>
+                new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+            )
+            samples.push(Math.round(performance.now() - start))
+          }
+          const p95 = samples.slice().sort((a, b) => a - b)[28]
+          console.log(JSON.stringify({ samples, p95 }))
+          assert.ok(p95 <= 1500)
+        }
+        await change('legacy')
+        await view.locator('.field-delta').first().waitFor({ state: 'detached', timeout: 4000 })
+        assert.doesNotMatch(await view.locator('.field-root').innerText(), /114分钟|116分钟/)
+        assert.equal(await view.locator('.engine-review').count(), 0)
+        await change('on')
+        await see('.engine-review')
+      } finally {
+        await view.close()
+      }
+    },
+    '&engine=on',
+  )
   await flow('exports', 'visuals', async () => {
     await click('更多操作')
     await download(/导出纪要/, '.md')

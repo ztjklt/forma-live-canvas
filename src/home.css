@@ -293,6 +293,28 @@
   gap: 18px;
   margin-top: 13px;
 }
+.loom-explore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #295441;
+}
+.loom-explore input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #295441;
+}
+.loom-explore small {
+  color: #695a47;
+}
+.loom-explore:focus-within {
+  outline: 2px solid #497c67;
+  outline-offset: 3px;
+}
 .loom-extra input {
   font-size: 13px;
   padding: 9px 11px;

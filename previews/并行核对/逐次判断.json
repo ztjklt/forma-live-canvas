@@ -1,0 +1,8684 @@
+{
+  "times": [
+    {
+      "source": 1,
+      "segmentEndMs": 6200,
+      "firstDraftMs": 3734,
+      "finalMs": 6849,
+      "requestMs": 6849,
+      "decisionMs": 8071,
+      "endToFinalMs": 649,
+      "finalToDecisionMs": 1222,
+      "paintAckMs": null
+    },
+    {
+      "source": 2,
+      "segmentEndMs": 15800,
+      "firstDraftMs": 10167,
+      "finalMs": 16590,
+      "requestMs": 16591,
+      "decisionMs": 18194,
+      "endToFinalMs": 790,
+      "finalToDecisionMs": 1604,
+      "paintAckMs": null
+    },
+    {
+      "source": 3,
+      "segmentEndMs": 26400,
+      "firstDraftMs": 19770,
+      "finalMs": 27126,
+      "requestMs": 27126,
+      "decisionMs": 28459,
+      "endToFinalMs": 726,
+      "finalToDecisionMs": 1333,
+      "paintAckMs": null
+    },
+    {
+      "source": 4,
+      "segmentEndMs": 34700,
+      "firstDraftMs": 30373,
+      "finalMs": 35373,
+      "requestMs": 35374,
+      "decisionMs": 37122,
+      "endToFinalMs": 673,
+      "finalToDecisionMs": 1749,
+      "paintAckMs": null
+    },
+    {
+      "source": 5,
+      "segmentEndMs": 43100,
+      "firstDraftMs": 38666,
+      "finalMs": 43754,
+      "requestMs": 43754,
+      "decisionMs": 45399,
+      "endToFinalMs": 654,
+      "finalToDecisionMs": 1645,
+      "paintAckMs": null
+    },
+    {
+      "source": 6,
+      "segmentEndMs": 53800,
+      "firstDraftMs": 47110,
+      "finalMs": 54517,
+      "requestMs": 54518,
+      "decisionMs": 56098,
+      "endToFinalMs": 717,
+      "finalToDecisionMs": 1581,
+      "paintAckMs": null
+    },
+    {
+      "source": 7,
+      "segmentEndMs": 63900,
+      "firstDraftMs": 57813,
+      "finalMs": 64574,
+      "requestMs": 64575,
+      "decisionMs": 66539,
+      "endToFinalMs": 674,
+      "finalToDecisionMs": 1965,
+      "paintAckMs": null
+    },
+    {
+      "source": 8,
+      "segmentEndMs": 74800,
+      "firstDraftMs": 67891,
+      "finalMs": 76004,
+      "requestMs": 76005,
+      "decisionMs": 77917,
+      "endToFinalMs": 1204,
+      "finalToDecisionMs": 1913,
+      "paintAckMs": null
+    },
+    {
+      "source": 9,
+      "segmentEndMs": 84500,
+      "firstDraftMs": 78787,
+      "finalMs": 85190,
+      "requestMs": 85191,
+      "decisionMs": 86725,
+      "endToFinalMs": 690,
+      "finalToDecisionMs": 1535,
+      "paintAckMs": null
+    },
+    {
+      "source": 10,
+      "segmentEndMs": 95900,
+      "firstDraftMs": 88466,
+      "finalMs": 96661,
+      "requestMs": 96662,
+      "decisionMs": 98556,
+      "endToFinalMs": 761,
+      "finalToDecisionMs": 1895,
+      "paintAckMs": null
+    },
+    {
+      "source": 11,
+      "segmentEndMs": 105600,
+      "firstDraftMs": 99874,
+      "finalMs": 106320,
+      "requestMs": 106320,
+      "decisionMs": 107938,
+      "endToFinalMs": 720,
+      "finalToDecisionMs": 1618,
+      "paintAckMs": null
+    },
+    {
+      "source": 12,
+      "segmentEndMs": 114800,
+      "firstDraftMs": 109580,
+      "finalMs": 115459,
+      "requestMs": 115459,
+      "decisionMs": 117121,
+      "endToFinalMs": 659,
+      "finalToDecisionMs": 1662,
+      "paintAckMs": null
+    },
+    {
+      "source": 13,
+      "segmentEndMs": 123400,
+      "firstDraftMs": 118807,
+      "finalMs": 124066,
+      "requestMs": 124066,
+      "decisionMs": 126764,
+      "endToFinalMs": 666,
+      "finalToDecisionMs": 2698,
+      "paintAckMs": null
+    },
+    {
+      "source": 14,
+      "segmentEndMs": 133100,
+      "firstDraftMs": 127367,
+      "finalMs": 133774,
+      "requestMs": 133775,
+      "decisionMs": 136097,
+      "endToFinalMs": 674,
+      "finalToDecisionMs": 2323,
+      "paintAckMs": null
+    },
+    {
+      "source": 15,
+      "segmentEndMs": 142100,
+      "firstDraftMs": 137067,
+      "finalMs": 142762,
+      "requestMs": 142763,
+      "decisionMs": 146583,
+      "endToFinalMs": 662,
+      "finalToDecisionMs": 3821,
+      "paintAckMs": null
+    },
+    {
+      "source": 16,
+      "segmentEndMs": 153300,
+      "firstDraftMs": 146076,
+      "finalMs": 154217,
+      "requestMs": 154217,
+      "decisionMs": 157491,
+      "endToFinalMs": 917,
+      "finalToDecisionMs": 3274,
+      "paintAckMs": null
+    },
+    {
+      "source": 17,
+      "segmentEndMs": 162800,
+      "firstDraftMs": 157274,
+      "finalMs": 163507,
+      "requestMs": 163508,
+      "decisionMs": 165457,
+      "endToFinalMs": 707,
+      "finalToDecisionMs": 1950,
+      "paintAckMs": null
+    },
+    {
+      "source": 18,
+      "segmentEndMs": 173500,
+      "firstDraftMs": 166768,
+      "finalMs": 174191,
+      "requestMs": 174192,
+      "decisionMs": 176376,
+      "endToFinalMs": 691,
+      "finalToDecisionMs": 2185,
+      "paintAckMs": null
+    },
+    {
+      "source": 19,
+      "segmentEndMs": 182000,
+      "firstDraftMs": 177457,
+      "finalMs": 182640,
+      "requestMs": 182641,
+      "decisionMs": 185015,
+      "endToFinalMs": 640,
+      "finalToDecisionMs": 2375,
+      "paintAckMs": null
+    },
+    {
+      "source": 20,
+      "segmentEndMs": 194800,
+      "firstDraftMs": 185971,
+      "finalMs": 195597,
+      "requestMs": 195597,
+      "decisionMs": 198018,
+      "endToFinalMs": 797,
+      "finalToDecisionMs": 2421,
+      "paintAckMs": null
+    },
+    {
+      "source": 21,
+      "segmentEndMs": 203600,
+      "firstDraftMs": 198780,
+      "finalMs": 204261,
+      "requestMs": 204262,
+      "decisionMs": 206351,
+      "endToFinalMs": 661,
+      "finalToDecisionMs": 2090,
+      "paintAckMs": null
+    },
+    {
+      "source": 22,
+      "segmentEndMs": 212200,
+      "firstDraftMs": 207606,
+      "finalMs": 212877,
+      "requestMs": 212877,
+      "decisionMs": 215093,
+      "endToFinalMs": 677,
+      "finalToDecisionMs": 2216,
+      "paintAckMs": null
+    },
+    {
+      "source": 23,
+      "segmentEndMs": 223300,
+      "firstDraftMs": 216171,
+      "finalMs": 224250,
+      "requestMs": 224250,
+      "decisionMs": 226797,
+      "endToFinalMs": 950,
+      "finalToDecisionMs": 2547,
+      "paintAckMs": null
+    },
+    {
+      "source": 24,
+      "segmentEndMs": 233300,
+      "firstDraftMs": 227295,
+      "finalMs": 233995,
+      "requestMs": 233995,
+      "decisionMs": 236822,
+      "endToFinalMs": 695,
+      "finalToDecisionMs": 2827,
+      "paintAckMs": null
+    },
+    {
+      "source": 25,
+      "segmentEndMs": 244000,
+      "firstDraftMs": 237285,
+      "finalMs": 244729,
+      "requestMs": 244729,
+      "decisionMs": 247935,
+      "endToFinalMs": 729,
+      "finalToDecisionMs": 3206,
+      "paintAckMs": null
+    },
+    {
+      "source": 26,
+      "segmentEndMs": 252300,
+      "firstDraftMs": 247972,
+      "finalMs": 252931,
+      "requestMs": 252931,
+      "decisionMs": 255334,
+      "endToFinalMs": 631,
+      "finalToDecisionMs": 2403,
+      "paintAckMs": null
+    },
+    {
+      "source": 27,
+      "segmentEndMs": 262100,
+      "firstDraftMs": 256283,
+      "finalMs": 262823,
+      "requestMs": 262824,
+      "decisionMs": 266117,
+      "endToFinalMs": 723,
+      "finalToDecisionMs": 3294,
+      "paintAckMs": null
+    },
+    {
+      "source": 28,
+      "segmentEndMs": 271300,
+      "firstDraftMs": 266140,
+      "finalMs": 271960,
+      "requestMs": 271960,
+      "decisionMs": 274845,
+      "endToFinalMs": 660,
+      "finalToDecisionMs": 2885,
+      "paintAckMs": null
+    },
+    {
+      "source": 29,
+      "segmentEndMs": 280200,
+      "firstDraftMs": 275286,
+      "finalMs": 280896,
+      "requestMs": 280897,
+      "decisionMs": 284074,
+      "endToFinalMs": 696,
+      "finalToDecisionMs": 3178,
+      "paintAckMs": null
+    },
+    {
+      "source": 30,
+      "segmentEndMs": 291400,
+      "firstDraftMs": 284186,
+      "finalMs": 292258,
+      "requestMs": 292258,
+      "decisionMs": 295031,
+      "endToFinalMs": 858,
+      "finalToDecisionMs": 2773,
+      "paintAckMs": null
+    },
+    {
+      "source": 31,
+      "segmentEndMs": 302900,
+      "firstDraftMs": 295374,
+      "finalMs": 303579,
+      "requestMs": 303579,
+      "decisionMs": 306510,
+      "endToFinalMs": 679,
+      "finalToDecisionMs": 2931,
+      "paintAckMs": null
+    },
+    {
+      "source": 32,
+      "segmentEndMs": 312300,
+      "firstDraftMs": 306879,
+      "finalMs": 312958,
+      "requestMs": 312958,
+      "decisionMs": 316184,
+      "endToFinalMs": 658,
+      "finalToDecisionMs": 3226,
+      "paintAckMs": null
+    },
+    {
+      "source": 33,
+      "segmentEndMs": 320700,
+      "firstDraftMs": 316266,
+      "finalMs": 321321,
+      "requestMs": 321322,
+      "decisionMs": 324500,
+      "endToFinalMs": 621,
+      "finalToDecisionMs": 3179,
+      "paintAckMs": null
+    },
+    {
+      "source": 34,
+      "segmentEndMs": 329500,
+      "firstDraftMs": 324670,
+      "finalMs": 330153,
+      "requestMs": 330153,
+      "decisionMs": 334293,
+      "endToFinalMs": 653,
+      "finalToDecisionMs": 4140,
+      "paintAckMs": null
+    },
+    {
+      "source": 35,
+      "segmentEndMs": 339900,
+      "firstDraftMs": 333461,
+      "finalMs": 340598,
+      "requestMs": 340598,
+      "decisionMs": 343853,
+      "endToFinalMs": 698,
+      "finalToDecisionMs": 3255,
+      "paintAckMs": null
+    },
+    {
+      "source": 36,
+      "segmentEndMs": 348500,
+      "firstDraftMs": 343877,
+      "finalMs": 349161,
+      "requestMs": 349161,
+      "decisionMs": 352968,
+      "endToFinalMs": 661,
+      "finalToDecisionMs": 3807,
+      "paintAckMs": null
+    },
+    {
+      "source": 37,
+      "segmentEndMs": 356800,
+      "firstDraftMs": 352453,
+      "finalMs": 357448,
+      "requestMs": 357449,
+      "decisionMs": 360622,
+      "endToFinalMs": 648,
+      "finalToDecisionMs": 3174,
+      "paintAckMs": null
+    },
+    {
+      "source": 38,
+      "segmentEndMs": 365400,
+      "firstDraftMs": 360769,
+      "finalMs": 366052,
+      "requestMs": 366053,
+      "decisionMs": 369646,
+      "endToFinalMs": 652,
+      "finalToDecisionMs": 3594,
+      "paintAckMs": null
+    },
+    {
+      "source": 39,
+      "segmentEndMs": 378400,
+      "firstDraftMs": 369394,
+      "finalMs": 378984,
+      "requestMs": 378985,
+      "decisionMs": 382412,
+      "endToFinalMs": 584,
+      "finalToDecisionMs": 3428,
+      "paintAckMs": null
+    },
+    {
+      "source": 40,
+      "segmentEndMs": 389100,
+      "firstDraftMs": 382365,
+      "finalMs": 389764,
+      "requestMs": 389764,
+      "decisionMs": 392791,
+      "endToFinalMs": 664,
+      "finalToDecisionMs": 3027,
+      "paintAckMs": null
+    },
+    {
+      "source": 41,
+      "segmentEndMs": 400200,
+      "firstDraftMs": 393072,
+      "finalMs": 401216,
+      "requestMs": 401217,
+      "decisionMs": 404169,
+      "endToFinalMs": 1016,
+      "finalToDecisionMs": 2953,
+      "paintAckMs": null
+    },
+    {
+      "source": 42,
+      "segmentEndMs": 412400,
+      "firstDraftMs": 404176,
+      "finalMs": 413112,
+      "requestMs": 413112,
+      "decisionMs": 416378,
+      "endToFinalMs": 712,
+      "finalToDecisionMs": 3266,
+      "paintAckMs": null
+    },
+    {
+      "source": 43,
+      "segmentEndMs": 424400,
+      "firstDraftMs": 416365,
+      "finalMs": 425096,
+      "requestMs": 425096,
+      "decisionMs": 427802,
+      "endToFinalMs": 696,
+      "finalToDecisionMs": 2706,
+      "paintAckMs": null
+    },
+    {
+      "source": 44,
+      "segmentEndMs": 432700,
+      "firstDraftMs": 428389,
+      "finalMs": 433244,
+      "requestMs": 433245,
+      "decisionMs": 436176,
+      "endToFinalMs": 544,
+      "finalToDecisionMs": 2932,
+      "paintAckMs": null
+    },
+    {
+      "source": 45,
+      "segmentEndMs": 441000,
+      "firstDraftMs": 436673,
+      "finalMs": 441650,
+      "requestMs": 441650,
+      "decisionMs": 444625,
+      "endToFinalMs": 650,
+      "finalToDecisionMs": 2975,
+      "paintAckMs": null
+    },
+    {
+      "source": 46,
+      "segmentEndMs": 449400,
+      "firstDraftMs": 444992,
+      "finalMs": 450072,
+      "requestMs": 450072,
+      "decisionMs": 453394,
+      "endToFinalMs": 672,
+      "finalToDecisionMs": 3322,
+      "paintAckMs": null
+    },
+    {
+      "source": 47,
+      "segmentEndMs": 457700,
+      "firstDraftMs": 453375,
+      "finalMs": 458354,
+      "requestMs": 458355,
+      "decisionMs": 461308,
+      "endToFinalMs": 654,
+      "finalToDecisionMs": 2954,
+      "paintAckMs": null
+    },
+    {
+      "source": 48,
+      "segmentEndMs": 467700,
+      "firstDraftMs": 461678,
+      "finalMs": 468372,
+      "requestMs": 468373,
+      "decisionMs": 471449,
+      "endToFinalMs": 672,
+      "finalToDecisionMs": 3077,
+      "paintAckMs": null
+    },
+    {
+      "source": 49,
+      "segmentEndMs": 476000,
+      "firstDraftMs": 471672,
+      "finalMs": 476664,
+      "requestMs": 476664,
+      "decisionMs": 480134,
+      "endToFinalMs": 664,
+      "finalToDecisionMs": 3470,
+      "paintAckMs": null
+    },
+    {
+      "source": 50,
+      "segmentEndMs": 485400,
+      "firstDraftMs": 479996,
+      "finalMs": 486059,
+      "requestMs": 486059,
+      "decisionMs": 489026,
+      "endToFinalMs": 659,
+      "finalToDecisionMs": 2967,
+      "paintAckMs": null
+    },
+    {
+      "source": 51,
+      "segmentEndMs": 497100,
+      "firstDraftMs": 489378,
+      "finalMs": 497771,
+      "requestMs": 497771,
+      "decisionMs": 500789,
+      "endToFinalMs": 671,
+      "finalToDecisionMs": 3018,
+      "paintAckMs": null
+    },
+    {
+      "source": 52,
+      "segmentEndMs": 506100,
+      "firstDraftMs": 501063,
+      "finalMs": 506707,
+      "requestMs": 506707,
+      "decisionMs": 509574,
+      "endToFinalMs": 607,
+      "finalToDecisionMs": 2867,
+      "paintAckMs": null
+    },
+    {
+      "source": 53,
+      "segmentEndMs": 515000,
+      "firstDraftMs": 510070,
+      "finalMs": 515671,
+      "requestMs": 515672,
+      "decisionMs": 519097,
+      "endToFinalMs": 671,
+      "finalToDecisionMs": 3426,
+      "paintAckMs": null
+    },
+    {
+      "source": 54,
+      "segmentEndMs": 524000,
+      "firstDraftMs": 518985,
+      "finalMs": 524714,
+      "requestMs": 524714,
+      "decisionMs": 528341,
+      "endToFinalMs": 714,
+      "finalToDecisionMs": 3627,
+      "paintAckMs": null
+    },
+    {
+      "source": 55,
+      "segmentEndMs": 534700,
+      "firstDraftMs": 527990,
+      "finalMs": 535428,
+      "requestMs": 535429,
+      "decisionMs": 538899,
+      "endToFinalMs": 728,
+      "finalToDecisionMs": 3471,
+      "paintAckMs": null
+    },
+    {
+      "source": 56,
+      "segmentEndMs": 545500,
+      "firstDraftMs": 538661,
+      "finalMs": 546128,
+      "requestMs": 546128,
+      "decisionMs": 549997,
+      "endToFinalMs": 628,
+      "finalToDecisionMs": 3869,
+      "paintAckMs": null
+    },
+    {
+      "source": 57,
+      "segmentEndMs": 555400,
+      "firstDraftMs": 549472,
+      "finalMs": 556108,
+      "requestMs": 556109,
+      "decisionMs": 559725,
+      "endToFinalMs": 708,
+      "finalToDecisionMs": 3617,
+      "paintAckMs": null
+    },
+    {
+      "source": 58,
+      "segmentEndMs": 570400,
+      "firstDraftMs": 559362,
+      "finalMs": 571100,
+      "requestMs": 571100,
+      "decisionMs": 575223,
+      "endToFinalMs": 700,
+      "finalToDecisionMs": 4123,
+      "paintAckMs": null
+    },
+    {
+      "source": 59,
+      "segmentEndMs": 580600,
+      "firstDraftMs": 574375,
+      "finalMs": 581291,
+      "requestMs": 581291,
+      "decisionMs": 584791,
+      "endToFinalMs": 691,
+      "finalToDecisionMs": 3500,
+      "paintAckMs": null
+    },
+    {
+      "source": 60,
+      "segmentEndMs": 589500,
+      "firstDraftMs": 584595,
+      "finalMs": 590214,
+      "requestMs": 590215,
+      "decisionMs": 594322,
+      "endToFinalMs": 714,
+      "finalToDecisionMs": 4108,
+      "paintAckMs": null
+    },
+    {
+      "source": 61,
+      "segmentEndMs": 598400,
+      "firstDraftMs": 593482,
+      "finalMs": 599093,
+      "requestMs": 599093,
+      "decisionMs": 602947,
+      "endToFinalMs": 693,
+      "finalToDecisionMs": 3854,
+      "paintAckMs": null
+    },
+    {
+      "source": 62,
+      "segmentEndMs": 607700,
+      "firstDraftMs": 602387,
+      "finalMs": 608364,
+      "requestMs": 608365,
+      "decisionMs": 612045,
+      "endToFinalMs": 664,
+      "finalToDecisionMs": 3681,
+      "paintAckMs": null
+    },
+    {
+      "source": 63,
+      "segmentEndMs": 617000,
+      "firstDraftMs": 611668,
+      "finalMs": 617591,
+      "requestMs": 617592,
+      "decisionMs": 621267,
+      "endToFinalMs": 591,
+      "finalToDecisionMs": 3676,
+      "paintAckMs": null
+    },
+    {
+      "source": 64,
+      "segmentEndMs": 626900,
+      "firstDraftMs": 620974,
+      "finalMs": 627571,
+      "requestMs": 627571,
+      "decisionMs": 630802,
+      "endToFinalMs": 671,
+      "finalToDecisionMs": 3231,
+      "paintAckMs": null
+    },
+    {
+      "source": 65,
+      "segmentEndMs": 639000,
+      "firstDraftMs": 630877,
+      "finalMs": 639733,
+      "requestMs": 639734,
+      "decisionMs": 642658,
+      "endToFinalMs": 733,
+      "finalToDecisionMs": 2925,
+      "paintAckMs": null
+    },
+    {
+      "source": 66,
+      "segmentEndMs": 647500,
+      "firstDraftMs": 642977,
+      "finalMs": 648166,
+      "requestMs": 648166,
+      "decisionMs": 651468,
+      "endToFinalMs": 666,
+      "finalToDecisionMs": 3302,
+      "paintAckMs": null
+    },
+    {
+      "source": 67,
+      "segmentEndMs": 657500,
+      "firstDraftMs": 651477,
+      "finalMs": 658185,
+      "requestMs": 658185,
+      "decisionMs": 661562,
+      "endToFinalMs": 685,
+      "finalToDecisionMs": 3377,
+      "paintAckMs": null
+    },
+    {
+      "source": 68,
+      "segmentEndMs": 666200,
+      "firstDraftMs": 661468,
+      "finalMs": 666857,
+      "requestMs": 666857,
+      "decisionMs": 670231,
+      "endToFinalMs": 657,
+      "finalToDecisionMs": 3374,
+      "paintAckMs": null
+    },
+    {
+      "source": 69,
+      "segmentEndMs": 674700,
+      "firstDraftMs": 670180,
+      "finalMs": 675330,
+      "requestMs": 675330,
+      "decisionMs": 679150,
+      "endToFinalMs": 630,
+      "finalToDecisionMs": 3820,
+      "paintAckMs": null
+    },
+    {
+      "source": 70,
+      "segmentEndMs": 683400,
+      "firstDraftMs": 678676,
+      "finalMs": 684074,
+      "requestMs": 684074,
+      "decisionMs": 687335,
+      "endToFinalMs": 674,
+      "finalToDecisionMs": 3261,
+      "paintAckMs": null
+    },
+    {
+      "source": 71,
+      "segmentEndMs": 693100,
+      "firstDraftMs": 687372,
+      "finalMs": 693790,
+      "requestMs": 693791,
+      "decisionMs": 696980,
+      "endToFinalMs": 690,
+      "finalToDecisionMs": 3190,
+      "paintAckMs": null
+    },
+    {
+      "source": 72,
+      "segmentEndMs": 702500,
+      "firstDraftMs": 697091,
+      "finalMs": 703186,
+      "requestMs": 703186,
+      "decisionMs": 706269,
+      "endToFinalMs": 686,
+      "finalToDecisionMs": 3083,
+      "paintAckMs": null
+    },
+    {
+      "source": 73,
+      "segmentEndMs": 710900,
+      "firstDraftMs": 706453,
+      "finalMs": 711536,
+      "requestMs": 711537,
+      "decisionMs": 714708,
+      "endToFinalMs": 636,
+      "finalToDecisionMs": 3172,
+      "paintAckMs": null
+    },
+    {
+      "source": 74,
+      "segmentEndMs": 721900,
+      "firstDraftMs": 714883,
+      "finalMs": 723084,
+      "requestMs": 723084,
+      "decisionMs": 725924,
+      "endToFinalMs": 1184,
+      "finalToDecisionMs": 2840,
+      "paintAckMs": null
+    },
+    {
+      "source": 75,
+      "segmentEndMs": 732400,
+      "firstDraftMs": 725883,
+      "finalMs": 733125,
+      "requestMs": 733126,
+      "decisionMs": 736552,
+      "endToFinalMs": 725,
+      "finalToDecisionMs": 3427,
+      "paintAckMs": null
+    },
+    {
+      "source": 76,
+      "segmentEndMs": 740800,
+      "firstDraftMs": 736382,
+      "finalMs": 741448,
+      "requestMs": 741448,
+      "decisionMs": 744853,
+      "endToFinalMs": 648,
+      "finalToDecisionMs": 3405,
+      "paintAckMs": null
+    },
+    {
+      "source": 77,
+      "segmentEndMs": 751000,
+      "firstDraftMs": 744778,
+      "finalMs": 751687,
+      "requestMs": 751688,
+      "decisionMs": 754945,
+      "endToFinalMs": 687,
+      "finalToDecisionMs": 3258,
+      "paintAckMs": null
+    },
+    {
+      "source": 78,
+      "segmentEndMs": 761500,
+      "firstDraftMs": 754968,
+      "finalMs": 762175,
+      "requestMs": 762175,
+      "decisionMs": 766085,
+      "endToFinalMs": 675,
+      "finalToDecisionMs": 3910,
+      "paintAckMs": null
+    },
+    {
+      "source": 79,
+      "segmentEndMs": 772300,
+      "firstDraftMs": 765477,
+      "finalMs": 773020,
+      "requestMs": 773021,
+      "decisionMs": 776902,
+      "endToFinalMs": 720,
+      "finalToDecisionMs": 3882,
+      "paintAckMs": null
+    },
+    {
+      "source": 80,
+      "segmentEndMs": 781300,
+      "firstDraftMs": 776269,
+      "finalMs": 781984,
+      "requestMs": 781985,
+      "decisionMs": 785276,
+      "endToFinalMs": 684,
+      "finalToDecisionMs": 3292,
+      "paintAckMs": null
+    },
+    {
+      "source": 81,
+      "segmentEndMs": 789600,
+      "firstDraftMs": 785264,
+      "finalMs": 790246,
+      "requestMs": 790246,
+      "decisionMs": 793968,
+      "endToFinalMs": 646,
+      "finalToDecisionMs": 3722,
+      "paintAckMs": null
+    },
+    {
+      "source": 82,
+      "segmentEndMs": 800200,
+      "firstDraftMs": 793580,
+      "finalMs": 800884,
+      "requestMs": 800884,
+      "decisionMs": 804564,
+      "endToFinalMs": 684,
+      "finalToDecisionMs": 3680,
+      "paintAckMs": null
+    },
+    {
+      "source": 83,
+      "segmentEndMs": 808600,
+      "firstDraftMs": 804165,
+      "finalMs": 809236,
+      "requestMs": 809237,
+      "decisionMs": 812615,
+      "endToFinalMs": 636,
+      "finalToDecisionMs": 3379,
+      "paintAckMs": null
+    },
+    {
+      "source": 84,
+      "segmentEndMs": 820900,
+      "firstDraftMs": 812591,
+      "finalMs": 821643,
+      "requestMs": 821643,
+      "decisionMs": 825684,
+      "endToFinalMs": 743,
+      "finalToDecisionMs": 4041,
+      "paintAckMs": null
+    },
+    {
+      "source": 85,
+      "segmentEndMs": 832800,
+      "firstDraftMs": 824874,
+      "finalMs": 833494,
+      "requestMs": 833495,
+      "decisionMs": 837692,
+      "endToFinalMs": 694,
+      "finalToDecisionMs": 4198,
+      "paintAckMs": null
+    },
+    {
+      "source": 86,
+      "segmentEndMs": 842200,
+      "firstDraftMs": 836772,
+      "finalMs": 842881,
+      "requestMs": 842881,
+      "decisionMs": 846790,
+      "endToFinalMs": 681,
+      "finalToDecisionMs": 3909,
+      "paintAckMs": null
+    },
+    {
+      "source": 87,
+      "segmentEndMs": 852300,
+      "firstDraftMs": 846179,
+      "finalMs": 852991,
+      "requestMs": 852992,
+      "decisionMs": 856697,
+      "endToFinalMs": 691,
+      "finalToDecisionMs": 3706,
+      "paintAckMs": null
+    },
+    {
+      "source": 88,
+      "segmentEndMs": 861300,
+      "firstDraftMs": 856274,
+      "finalMs": 861946,
+      "requestMs": 861946,
+      "decisionMs": 865708,
+      "endToFinalMs": 646,
+      "finalToDecisionMs": 3762,
+      "paintAckMs": null
+    },
+    {
+      "source": 89,
+      "segmentEndMs": 871900,
+      "firstDraftMs": 865278,
+      "finalMs": 872598,
+      "requestMs": 872598,
+      "decisionMs": 876915,
+      "endToFinalMs": 698,
+      "finalToDecisionMs": 4317,
+      "paintAckMs": null
+    },
+    {
+      "source": 90,
+      "segmentEndMs": 881400,
+      "firstDraftMs": 875874,
+      "finalMs": 882079,
+      "requestMs": 882079,
+      "decisionMs": 885609,
+      "endToFinalMs": 679,
+      "finalToDecisionMs": 3530,
+      "paintAckMs": null
+    },
+    {
+      "source": 91,
+      "segmentEndMs": 891900,
+      "firstDraftMs": 885378,
+      "finalMs": 892575,
+      "requestMs": 892575,
+      "decisionMs": 896114,
+      "endToFinalMs": 675,
+      "finalToDecisionMs": 3539,
+      "paintAckMs": null
+    },
+    {
+      "source": 92,
+      "segmentEndMs": 902400,
+      "firstDraftMs": 895862,
+      "finalMs": 903064,
+      "requestMs": 903064,
+      "decisionMs": 907527,
+      "endToFinalMs": 664,
+      "finalToDecisionMs": 4463,
+      "paintAckMs": null
+    },
+    {
+      "source": 93,
+      "segmentEndMs": 912100,
+      "firstDraftMs": 906390,
+      "finalMs": 912788,
+      "requestMs": 912789,
+      "decisionMs": 916677,
+      "endToFinalMs": 688,
+      "finalToDecisionMs": 3889,
+      "paintAckMs": null
+    },
+    {
+      "source": 94,
+      "segmentEndMs": 920500,
+      "firstDraftMs": 916135,
+      "finalMs": 921148,
+      "requestMs": 921148,
+      "decisionMs": 925236,
+      "endToFinalMs": 648,
+      "finalToDecisionMs": 4088,
+      "paintAckMs": null
+    },
+    {
+      "source": 95,
+      "segmentEndMs": 930700,
+      "firstDraftMs": 924452,
+      "finalMs": 931339,
+      "requestMs": 931339,
+      "decisionMs": 935642,
+      "endToFinalMs": 639,
+      "finalToDecisionMs": 4303,
+      "paintAckMs": null
+    },
+    {
+      "source": 96,
+      "segmentEndMs": 939500,
+      "firstDraftMs": 934674,
+      "finalMs": 940132,
+      "requestMs": 940133,
+      "decisionMs": 944549,
+      "endToFinalMs": 632,
+      "finalToDecisionMs": 4417,
+      "paintAckMs": null
+    }
+  ],
+  "hash": "5874196e0561c40c32a4b381b1a0c47ce754e227b542361df439da2ad9889ea0",
+  "source": "recording",
+  "finals": 96,
+  "events": 496,
+  "replies": 96,
+  "paths": [
+    "studio",
+    "record"
+  ],
+  "matching": true,
+  "changes": [
+    {
+      "at": 630802,
+      "trigger": "snapshot",
+      "source": 64,
+      "point": "p64",
+      "action": "hold",
+      "legacy": "注意力成为商品",
+      "proposed": null,
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r64",
+        "revision": 1,
+        "start": 0,
+        "end": 44
+      }
+    },
+    {
+      "at": 642658,
+      "trigger": "snapshot",
+      "source": 65,
+      "point": "p65",
+      "action": "hold",
+      "legacy": "注意力成为商品",
+      "proposed": null,
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r65",
+        "revision": 1,
+        "start": 0,
+        "end": 68
+      }
+    },
+    {
+      "at": 648166,
+      "trigger": "final",
+      "source": 64,
+      "point": "p64",
+      "action": "explain",
+      "legacy": "注意力成为商品",
+      "proposed": "创造力",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    },
+    {
+      "at": 648166,
+      "trigger": "final",
+      "source": 65,
+      "point": "p65",
+      "action": "explain",
+      "legacy": "注意力成为商品",
+      "proposed": "创造力",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    },
+    {
+      "at": 651468,
+      "trigger": "snapshot",
+      "source": 66,
+      "point": "p66",
+      "action": "explain",
+      "legacy": "注意力成为商品",
+      "proposed": "创造力",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    },
+    {
+      "at": 679150,
+      "trigger": "snapshot",
+      "source": 64,
+      "point": "p64",
+      "action": "agree",
+      "legacy": "创造力因人而异",
+      "proposed": "创造力因人而异",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    },
+    {
+      "at": 679150,
+      "trigger": "snapshot",
+      "source": 65,
+      "point": "p65",
+      "action": "agree",
+      "legacy": "创造力因人而异",
+      "proposed": "创造力因人而异",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    },
+    {
+      "at": 679150,
+      "trigger": "snapshot",
+      "source": 66,
+      "point": "p66",
+      "action": "agree",
+      "legacy": "创造力因人而异",
+      "proposed": "创造力因人而异",
+      "topic": "挑战周",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      }
+    }
+  ],
+  "schema": 2,
+  "mode": "shadow",
+  "decisions": [
+    {
+      "sourceId": "r1",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r1",
+        "revision": 1,
+        "start": 0,
+        "end": 34
+      }
+    },
+    {
+      "sourceId": "r2",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r2",
+        "revision": 1,
+        "start": 0,
+        "end": 42
+      }
+    },
+    {
+      "sourceId": "r3",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r3",
+        "revision": 1,
+        "start": 0,
+        "end": 46
+      }
+    },
+    {
+      "sourceId": "r4",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r4",
+        "revision": 1,
+        "start": 0,
+        "end": 39
+      }
+    },
+    {
+      "sourceId": "r5",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r5",
+        "revision": 1,
+        "start": 0,
+        "end": 37
+      }
+    },
+    {
+      "sourceId": "r6",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r6",
+        "revision": 1,
+        "start": 0,
+        "end": 49
+      }
+    },
+    {
+      "sourceId": "r7",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r7",
+        "revision": 1,
+        "start": 0,
+        "end": 41
+      }
+    },
+    {
+      "sourceId": "r8",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r8",
+        "revision": 1,
+        "start": 0,
+        "end": 50
+      }
+    },
+    {
+      "sourceId": "r9",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r9",
+        "revision": 1,
+        "start": 0,
+        "end": 48
+      }
+    },
+    {
+      "sourceId": "r10",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r10",
+        "revision": 1,
+        "start": 0,
+        "end": 52
+      }
+    },
+    {
+      "sourceId": "r11",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r11",
+        "revision": 1,
+        "start": 0,
+        "end": 49
+      }
+    },
+    {
+      "sourceId": "r12",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r12",
+        "revision": 1,
+        "start": 0,
+        "end": 38
+      }
+    },
+    {
+      "sourceId": "r13",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r13",
+        "revision": 1,
+        "start": 0,
+        "end": 36
+      }
+    },
+    {
+      "sourceId": "r14",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r14",
+        "revision": 1,
+        "start": 0,
+        "end": 47
+      }
+    },
+    {
+      "sourceId": "r15",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r15",
+        "revision": 1,
+        "start": 0,
+        "end": 37
+      }
+    },
+    {
+      "sourceId": "r16",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r16",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r17",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r17",
+        "revision": 1,
+        "start": 0,
+        "end": 55
+      }
+    },
+    {
+      "sourceId": "r18",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r18",
+        "revision": 1,
+        "start": 0,
+        "end": 53
+      }
+    },
+    {
+      "sourceId": "r19",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r19",
+        "revision": 1,
+        "start": 0,
+        "end": 34
+      }
+    },
+    {
+      "sourceId": "r20",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r20",
+        "revision": 1,
+        "start": 0,
+        "end": 63
+      }
+    },
+    {
+      "sourceId": "r21",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r21",
+        "revision": 1,
+        "start": 0,
+        "end": 45
+      }
+    },
+    {
+      "sourceId": "r22",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r22",
+        "revision": 1,
+        "start": 0,
+        "end": 41
+      }
+    },
+    {
+      "sourceId": "r23",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r23",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r24",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r24",
+        "revision": 1,
+        "start": 0,
+        "end": 50
+      }
+    },
+    {
+      "sourceId": "r25",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r25",
+        "revision": 1,
+        "start": 0,
+        "end": 53
+      }
+    },
+    {
+      "sourceId": "r26",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r26",
+        "revision": 1,
+        "start": 0,
+        "end": 43
+      }
+    },
+    {
+      "sourceId": "r27",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r27",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r28",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r28",
+        "revision": 1,
+        "start": 0,
+        "end": 45
+      }
+    },
+    {
+      "sourceId": "r29",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r29",
+        "revision": 1,
+        "start": 0,
+        "end": 27
+      }
+    },
+    {
+      "sourceId": "r30",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r30",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r31",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r31",
+        "revision": 1,
+        "start": 0,
+        "end": 53
+      }
+    },
+    {
+      "sourceId": "r32",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r32",
+        "revision": 1,
+        "start": 0,
+        "end": 46
+      }
+    },
+    {
+      "sourceId": "r33",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r33",
+        "revision": 1,
+        "start": 0,
+        "end": 30
+      }
+    },
+    {
+      "sourceId": "r34",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r34",
+        "revision": 1,
+        "start": 0,
+        "end": 42
+      }
+    },
+    {
+      "sourceId": "r35",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r35",
+        "revision": 1,
+        "start": 0,
+        "end": 49
+      }
+    },
+    {
+      "sourceId": "r36",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r36",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r37",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r37",
+        "revision": 1,
+        "start": 0,
+        "end": 33
+      }
+    },
+    {
+      "sourceId": "r38",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r38",
+        "revision": 1,
+        "start": 0,
+        "end": 37
+      }
+    },
+    {
+      "sourceId": "r39",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r39",
+        "revision": 1,
+        "start": 0,
+        "end": 7
+      }
+    },
+    {
+      "sourceId": "r40",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r40",
+        "revision": 1,
+        "start": 0,
+        "end": 46
+      }
+    },
+    {
+      "sourceId": "r41",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r41",
+        "revision": 1,
+        "start": 0,
+        "end": 57
+      }
+    },
+    {
+      "sourceId": "r42",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r42",
+        "revision": 1,
+        "start": 0,
+        "end": 65
+      }
+    },
+    {
+      "sourceId": "r43",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r43",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r44",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r44",
+        "revision": 1,
+        "start": 0,
+        "end": 6
+      }
+    },
+    {
+      "sourceId": "r45",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r45",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r46",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r46",
+        "revision": 1,
+        "start": 0,
+        "end": 44
+      }
+    },
+    {
+      "sourceId": "r47",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r47",
+        "revision": 1,
+        "start": 0,
+        "end": 46
+      }
+    },
+    {
+      "sourceId": "r48",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r48",
+        "revision": 1,
+        "start": 0,
+        "end": 48
+      }
+    },
+    {
+      "sourceId": "r49",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r49",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r50",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r50",
+        "revision": 1,
+        "start": 0,
+        "end": 43
+      }
+    },
+    {
+      "sourceId": "r51",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r51",
+        "revision": 1,
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "sourceId": "r52",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r52",
+        "revision": 1,
+        "start": 0,
+        "end": 23
+      }
+    },
+    {
+      "sourceId": "r53",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r53",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r54",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r54",
+        "revision": 1,
+        "start": 0,
+        "end": 71
+      }
+    },
+    {
+      "sourceId": "r55",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r55",
+        "revision": 1,
+        "start": 0,
+        "end": 79
+      }
+    },
+    {
+      "sourceId": "r56",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r56",
+        "revision": 1,
+        "start": 0,
+        "end": 30
+      }
+    },
+    {
+      "sourceId": "r57",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r57",
+        "revision": 1,
+        "start": 0,
+        "end": 59
+      }
+    },
+    {
+      "sourceId": "r58",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r58",
+        "revision": 1,
+        "start": 0,
+        "end": 51
+      }
+    },
+    {
+      "sourceId": "r59",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r59",
+        "revision": 1,
+        "start": 0,
+        "end": 65
+      }
+    },
+    {
+      "sourceId": "r60",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r60",
+        "revision": 1,
+        "start": 0,
+        "end": 59
+      }
+    },
+    {
+      "sourceId": "r61",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r61",
+        "revision": 1,
+        "start": 0,
+        "end": 50
+      }
+    },
+    {
+      "sourceId": "r62",
+      "revision": 1,
+      "action": "resume",
+      "reason": "explicit_return",
+      "ref": {
+        "sourceId": "r62",
+        "revision": 1,
+        "start": 25,
+        "end": 30
+      },
+      "evidence": [
+        "r43",
+        "r47"
+      ]
+    },
+    {
+      "sourceId": "r63",
+      "revision": 1,
+      "action": "introduce",
+      "reason": "case_intro",
+      "ref": {
+        "sourceId": "r63",
+        "revision": 1,
+        "start": 0,
+        "end": 18
+      },
+      "origin": {
+        "sourceId": "r62",
+        "revision": 1,
+        "start": 25,
+        "end": 30
+      },
+      "evidence": [
+        "r43",
+        "r47"
+      ]
+    },
+    {
+      "sourceId": "r64",
+      "revision": 1,
+      "action": "hold",
+      "reason": "await_conclusion",
+      "ref": {
+        "sourceId": "r64",
+        "revision": 1,
+        "start": 0,
+        "end": 44
+      },
+      "origin": {
+        "sourceId": "r62",
+        "revision": 1,
+        "start": 25,
+        "end": 30
+      },
+      "explainedBy": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      },
+      "evidence": [
+        "r43",
+        "r47"
+      ]
+    },
+    {
+      "sourceId": "r65",
+      "revision": 1,
+      "action": "hold",
+      "reason": "await_conclusion",
+      "ref": {
+        "sourceId": "r65",
+        "revision": 1,
+        "start": 0,
+        "end": 68
+      },
+      "origin": {
+        "sourceId": "r62",
+        "revision": 1,
+        "start": 25,
+        "end": 30
+      },
+      "explainedBy": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      },
+      "evidence": [
+        "r43",
+        "r47"
+      ]
+    },
+    {
+      "sourceId": "r66",
+      "revision": 1,
+      "action": "explain",
+      "reason": "summary_matches_return",
+      "ref": {
+        "sourceId": "r66",
+        "revision": 1,
+        "start": 20,
+        "end": 42
+      },
+      "origin": {
+        "sourceId": "r62",
+        "revision": 1,
+        "start": 25,
+        "end": 30
+      },
+      "evidence": [
+        "r43",
+        "r47"
+      ],
+      "examples": [
+        {
+          "sourceId": "r64",
+          "revision": 1,
+          "start": 0,
+          "end": 44
+        },
+        {
+          "sourceId": "r65",
+          "revision": 1,
+          "start": 0,
+          "end": 68
+        }
+      ]
+    },
+    {
+      "sourceId": "r67",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r67",
+        "revision": 1,
+        "start": 0,
+        "end": 46
+      }
+    },
+    {
+      "sourceId": "r68",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r68",
+        "revision": 1,
+        "start": 0,
+        "end": 36
+      }
+    },
+    {
+      "sourceId": "r69",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r69",
+        "revision": 1,
+        "start": 0,
+        "end": 36
+      }
+    },
+    {
+      "sourceId": "r70",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r70",
+        "revision": 1,
+        "start": 0,
+        "end": 68
+      }
+    },
+    {
+      "sourceId": "r71",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r71",
+        "revision": 1,
+        "start": 0,
+        "end": 47
+      }
+    },
+    {
+      "sourceId": "r72",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r72",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r73",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r73",
+        "revision": 1,
+        "start": 0,
+        "end": 35
+      }
+    },
+    {
+      "sourceId": "r74",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r74",
+        "revision": 1,
+        "start": 0,
+        "end": 55
+      }
+    },
+    {
+      "sourceId": "r75",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r75",
+        "revision": 1,
+        "start": 0,
+        "end": 51
+      }
+    },
+    {
+      "sourceId": "r76",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r76",
+        "revision": 1,
+        "start": 0,
+        "end": 41
+      }
+    },
+    {
+      "sourceId": "r77",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r77",
+        "revision": 1,
+        "start": 0,
+        "end": 47
+      }
+    },
+    {
+      "sourceId": "r78",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r78",
+        "revision": 1,
+        "start": 0,
+        "end": 39
+      }
+    },
+    {
+      "sourceId": "r79",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r79",
+        "revision": 1,
+        "start": 0,
+        "end": 59
+      }
+    },
+    {
+      "sourceId": "r80",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r80",
+        "revision": 1,
+        "start": 0,
+        "end": 49
+      }
+    },
+    {
+      "sourceId": "r81",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r81",
+        "revision": 1,
+        "start": 0,
+        "end": 34
+      }
+    },
+    {
+      "sourceId": "r82",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r82",
+        "revision": 1,
+        "start": 0,
+        "end": 48
+      }
+    },
+    {
+      "sourceId": "r83",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r83",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r84",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r84",
+        "revision": 1,
+        "start": 0,
+        "end": 62
+      }
+    },
+    {
+      "sourceId": "r85",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r85",
+        "revision": 1,
+        "start": 0,
+        "end": 55
+      }
+    },
+    {
+      "sourceId": "r86",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r86",
+        "revision": 1,
+        "start": 0,
+        "end": 37
+      }
+    },
+    {
+      "sourceId": "r87",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r87",
+        "revision": 1,
+        "start": 0,
+        "end": 42
+      }
+    },
+    {
+      "sourceId": "r88",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r88",
+        "revision": 1,
+        "start": 0,
+        "end": 44
+      }
+    },
+    {
+      "sourceId": "r89",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r89",
+        "revision": 1,
+        "start": 0,
+        "end": 51
+      }
+    },
+    {
+      "sourceId": "r90",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r90",
+        "revision": 1,
+        "start": 0,
+        "end": 40
+      }
+    },
+    {
+      "sourceId": "r91",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r91",
+        "revision": 1,
+        "start": 0,
+        "end": 44
+      }
+    },
+    {
+      "sourceId": "r92",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r92",
+        "revision": 1,
+        "start": 0,
+        "end": 41
+      }
+    },
+    {
+      "sourceId": "r93",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r93",
+        "revision": 1,
+        "start": 0,
+        "end": 48
+      }
+    },
+    {
+      "sourceId": "r94",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r94",
+        "revision": 1,
+        "start": 0,
+        "end": 39
+      }
+    },
+    {
+      "sourceId": "r95",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r95",
+        "revision": 1,
+        "start": 0,
+        "end": 41
+      }
+    },
+    {
+      "sourceId": "r96",
+      "revision": 1,
+      "action": "pass",
+      "reason": "no_control",
+      "ref": {
+        "sourceId": "r96",
+        "revision": 1,
+        "start": 0,
+        "end": 18
+      }
+    }
+  ],
+  "trace": [
+    {
+      "seq": 1,
+      "kind": "draft",
+      "atMs": 3734,
+      "refs": [
+        {
+          "id": "r1",
+          "revision": 0
+        }
+      ],
+      "beginMs": 0,
+      "endMs": 3100
+    },
+    {
+      "seq": 2,
+      "kind": "final",
+      "atMs": 6849,
+      "refs": [
+        {
+          "id": "r1",
+          "revision": 1
+        }
+      ],
+      "beginMs": 0,
+      "endMs": 6200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 3,
+      "kind": "request",
+      "atMs": 6849,
+      "refs": [
+        {
+          "id": "r1",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "kind": "decision",
+      "atMs": 8071,
+      "refs": [
+        {
+          "id": "r1",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 5,
+      "kind": "draft",
+      "atMs": 10167,
+      "refs": [
+        {
+          "id": "r2",
+          "revision": 0
+        }
+      ],
+      "beginMs": 6200,
+      "endMs": 9600
+    },
+    {
+      "seq": 6,
+      "kind": "draft",
+      "atMs": 13914,
+      "refs": [
+        {
+          "id": "r2",
+          "revision": 0
+        }
+      ],
+      "beginMs": 6200,
+      "endMs": 13300
+    },
+    {
+      "seq": 7,
+      "kind": "final",
+      "atMs": 16590,
+      "refs": [
+        {
+          "id": "r2",
+          "revision": 1
+        }
+      ],
+      "beginMs": 6200,
+      "endMs": 15800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 8,
+      "kind": "request",
+      "atMs": 16591,
+      "refs": [
+        {
+          "id": "r2",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 9,
+      "kind": "decision",
+      "atMs": 18194,
+      "refs": [
+        {
+          "id": "r2",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 10,
+      "kind": "draft",
+      "atMs": 19770,
+      "refs": [
+        {
+          "id": "r3",
+          "revision": 0
+        }
+      ],
+      "beginMs": 15800,
+      "endMs": 19200
+    },
+    {
+      "seq": 11,
+      "kind": "draft",
+      "atMs": 23519,
+      "refs": [
+        {
+          "id": "r3",
+          "revision": 0
+        }
+      ],
+      "beginMs": 15800,
+      "endMs": 22900
+    },
+    {
+      "seq": 12,
+      "kind": "final",
+      "atMs": 27126,
+      "refs": [
+        {
+          "id": "r3",
+          "revision": 1
+        }
+      ],
+      "beginMs": 15800,
+      "endMs": 26400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 13,
+      "kind": "request",
+      "atMs": 27126,
+      "refs": [
+        {
+          "id": "r3",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 14,
+      "kind": "decision",
+      "atMs": 28459,
+      "refs": [
+        {
+          "id": "r3",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 15,
+      "kind": "draft",
+      "atMs": 30373,
+      "refs": [
+        {
+          "id": "r4",
+          "revision": 0
+        }
+      ],
+      "beginMs": 26400,
+      "endMs": 29800
+    },
+    {
+      "seq": 16,
+      "kind": "draft",
+      "atMs": 34129,
+      "refs": [
+        {
+          "id": "r4",
+          "revision": 0
+        }
+      ],
+      "beginMs": 26400,
+      "endMs": 33500
+    },
+    {
+      "seq": 17,
+      "kind": "final",
+      "atMs": 35373,
+      "refs": [
+        {
+          "id": "r4",
+          "revision": 1
+        }
+      ],
+      "beginMs": 26400,
+      "endMs": 34700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 18,
+      "kind": "request",
+      "atMs": 35374,
+      "refs": [
+        {
+          "id": "r4",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 19,
+      "kind": "decision",
+      "atMs": 37122,
+      "refs": [
+        {
+          "id": "r4",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 20,
+      "kind": "draft",
+      "atMs": 38666,
+      "refs": [
+        {
+          "id": "r5",
+          "revision": 0
+        }
+      ],
+      "beginMs": 34700,
+      "endMs": 38100
+    },
+    {
+      "seq": 21,
+      "kind": "draft",
+      "atMs": 42435,
+      "refs": [
+        {
+          "id": "r5",
+          "revision": 0
+        }
+      ],
+      "beginMs": 34700,
+      "endMs": 41800
+    },
+    {
+      "seq": 22,
+      "kind": "final",
+      "atMs": 43754,
+      "refs": [
+        {
+          "id": "r5",
+          "revision": 1
+        }
+      ],
+      "beginMs": 34700,
+      "endMs": 43100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 23,
+      "kind": "request",
+      "atMs": 43754,
+      "refs": [
+        {
+          "id": "r5",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 24,
+      "kind": "decision",
+      "atMs": 45399,
+      "refs": [
+        {
+          "id": "r5",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 25,
+      "kind": "draft",
+      "atMs": 47110,
+      "refs": [
+        {
+          "id": "r6",
+          "revision": 0
+        }
+      ],
+      "beginMs": 43100,
+      "endMs": 46500
+    },
+    {
+      "seq": 26,
+      "kind": "draft",
+      "atMs": 50842,
+      "refs": [
+        {
+          "id": "r6",
+          "revision": 0
+        }
+      ],
+      "beginMs": 43100,
+      "endMs": 50200
+    },
+    {
+      "seq": 27,
+      "kind": "final",
+      "atMs": 54517,
+      "refs": [
+        {
+          "id": "r6",
+          "revision": 1
+        }
+      ],
+      "beginMs": 43100,
+      "endMs": 53800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 28,
+      "kind": "request",
+      "atMs": 54518,
+      "refs": [
+        {
+          "id": "r6",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 29,
+      "kind": "decision",
+      "atMs": 56098,
+      "refs": [
+        {
+          "id": "r6",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 30,
+      "kind": "draft",
+      "atMs": 57813,
+      "refs": [
+        {
+          "id": "r7",
+          "revision": 0
+        }
+      ],
+      "beginMs": 53800,
+      "endMs": 57200
+    },
+    {
+      "seq": 31,
+      "kind": "draft",
+      "atMs": 61486,
+      "refs": [
+        {
+          "id": "r7",
+          "revision": 0
+        }
+      ],
+      "beginMs": 53800,
+      "endMs": 60900
+    },
+    {
+      "seq": 32,
+      "kind": "final",
+      "atMs": 64574,
+      "refs": [
+        {
+          "id": "r7",
+          "revision": 1
+        }
+      ],
+      "beginMs": 53800,
+      "endMs": 63900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 33,
+      "kind": "request",
+      "atMs": 64575,
+      "refs": [
+        {
+          "id": "r7",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 34,
+      "kind": "decision",
+      "atMs": 66539,
+      "refs": [
+        {
+          "id": "r7",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 35,
+      "kind": "draft",
+      "atMs": 67891,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 0
+        }
+      ],
+      "beginMs": 63900,
+      "endMs": 67300
+    },
+    {
+      "seq": 36,
+      "kind": "draft",
+      "atMs": 71603,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 0
+        }
+      ],
+      "beginMs": 63900,
+      "endMs": 71000
+    },
+    {
+      "seq": 37,
+      "kind": "draft",
+      "atMs": 75346,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 0
+        }
+      ],
+      "beginMs": 63900,
+      "endMs": 74700
+    },
+    {
+      "seq": 38,
+      "kind": "final",
+      "atMs": 76004,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 1
+        }
+      ],
+      "beginMs": 63900,
+      "endMs": 74800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 39,
+      "kind": "request",
+      "atMs": 76005,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 40,
+      "kind": "decision",
+      "atMs": 77917,
+      "refs": [
+        {
+          "id": "r8",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 41,
+      "kind": "draft",
+      "atMs": 78787,
+      "refs": [
+        {
+          "id": "r9",
+          "revision": 0
+        }
+      ],
+      "beginMs": 74800,
+      "endMs": 78200
+    },
+    {
+      "seq": 42,
+      "kind": "draft",
+      "atMs": 82534,
+      "refs": [
+        {
+          "id": "r9",
+          "revision": 0
+        }
+      ],
+      "beginMs": 74800,
+      "endMs": 81900
+    },
+    {
+      "seq": 43,
+      "kind": "final",
+      "atMs": 85190,
+      "refs": [
+        {
+          "id": "r9",
+          "revision": 1
+        }
+      ],
+      "beginMs": 74800,
+      "endMs": 84500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 44,
+      "kind": "request",
+      "atMs": 85191,
+      "refs": [
+        {
+          "id": "r9",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 45,
+      "kind": "decision",
+      "atMs": 86725,
+      "refs": [
+        {
+          "id": "r9",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 46,
+      "kind": "draft",
+      "atMs": 88466,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 0
+        }
+      ],
+      "beginMs": 84500,
+      "endMs": 87900
+    },
+    {
+      "seq": 47,
+      "kind": "draft",
+      "atMs": 92225,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 0
+        }
+      ],
+      "beginMs": 84500,
+      "endMs": 91600
+    },
+    {
+      "seq": 48,
+      "kind": "draft",
+      "atMs": 95963,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 0
+        }
+      ],
+      "beginMs": 84500,
+      "endMs": 95300
+    },
+    {
+      "seq": 49,
+      "kind": "final",
+      "atMs": 96661,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 1
+        }
+      ],
+      "beginMs": 84500,
+      "endMs": 95900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 50,
+      "kind": "request",
+      "atMs": 96662,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 51,
+      "kind": "decision",
+      "atMs": 98556,
+      "refs": [
+        {
+          "id": "r10",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 52,
+      "kind": "draft",
+      "atMs": 99874,
+      "refs": [
+        {
+          "id": "r11",
+          "revision": 0
+        }
+      ],
+      "beginMs": 95900,
+      "endMs": 99300
+    },
+    {
+      "seq": 53,
+      "kind": "draft",
+      "atMs": 103659,
+      "refs": [
+        {
+          "id": "r11",
+          "revision": 0
+        }
+      ],
+      "beginMs": 95900,
+      "endMs": 103000
+    },
+    {
+      "seq": 54,
+      "kind": "final",
+      "atMs": 106320,
+      "refs": [
+        {
+          "id": "r11",
+          "revision": 1
+        }
+      ],
+      "beginMs": 95900,
+      "endMs": 105600,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 55,
+      "kind": "request",
+      "atMs": 106320,
+      "refs": [
+        {
+          "id": "r11",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 56,
+      "kind": "decision",
+      "atMs": 107938,
+      "refs": [
+        {
+          "id": "r11",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 57,
+      "kind": "draft",
+      "atMs": 109580,
+      "refs": [
+        {
+          "id": "r12",
+          "revision": 0
+        }
+      ],
+      "beginMs": 105600,
+      "endMs": 109000
+    },
+    {
+      "seq": 58,
+      "kind": "draft",
+      "atMs": 113367,
+      "refs": [
+        {
+          "id": "r12",
+          "revision": 0
+        }
+      ],
+      "beginMs": 105600,
+      "endMs": 112700
+    },
+    {
+      "seq": 59,
+      "kind": "final",
+      "atMs": 115459,
+      "refs": [
+        {
+          "id": "r12",
+          "revision": 1
+        }
+      ],
+      "beginMs": 105600,
+      "endMs": 114800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 60,
+      "kind": "request",
+      "atMs": 115459,
+      "refs": [
+        {
+          "id": "r12",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 61,
+      "kind": "decision",
+      "atMs": 117121,
+      "refs": [
+        {
+          "id": "r12",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 62,
+      "kind": "draft",
+      "atMs": 118807,
+      "refs": [
+        {
+          "id": "r13",
+          "revision": 0
+        }
+      ],
+      "beginMs": 114800,
+      "endMs": 118200
+    },
+    {
+      "seq": 63,
+      "kind": "draft",
+      "atMs": 122510,
+      "refs": [
+        {
+          "id": "r13",
+          "revision": 0
+        }
+      ],
+      "beginMs": 114800,
+      "endMs": 121900
+    },
+    {
+      "seq": 64,
+      "kind": "final",
+      "atMs": 124066,
+      "refs": [
+        {
+          "id": "r13",
+          "revision": 1
+        }
+      ],
+      "beginMs": 114800,
+      "endMs": 123400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 65,
+      "kind": "request",
+      "atMs": 124066,
+      "refs": [
+        {
+          "id": "r13",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 66,
+      "kind": "decision",
+      "atMs": 126764,
+      "refs": [
+        {
+          "id": "r13",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 67,
+      "kind": "draft",
+      "atMs": 127367,
+      "refs": [
+        {
+          "id": "r14",
+          "revision": 0
+        }
+      ],
+      "beginMs": 123400,
+      "endMs": 126800
+    },
+    {
+      "seq": 68,
+      "kind": "draft",
+      "atMs": 131087,
+      "refs": [
+        {
+          "id": "r14",
+          "revision": 0
+        }
+      ],
+      "beginMs": 123400,
+      "endMs": 130500
+    },
+    {
+      "seq": 69,
+      "kind": "final",
+      "atMs": 133774,
+      "refs": [
+        {
+          "id": "r14",
+          "revision": 1
+        }
+      ],
+      "beginMs": 123400,
+      "endMs": 133100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 70,
+      "kind": "request",
+      "atMs": 133775,
+      "refs": [
+        {
+          "id": "r14",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 71,
+      "kind": "decision",
+      "atMs": 136097,
+      "refs": [
+        {
+          "id": "r14",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 72,
+      "kind": "draft",
+      "atMs": 137067,
+      "refs": [
+        {
+          "id": "r15",
+          "revision": 0
+        }
+      ],
+      "beginMs": 133100,
+      "endMs": 136500
+    },
+    {
+      "seq": 73,
+      "kind": "draft",
+      "atMs": 140818,
+      "refs": [
+        {
+          "id": "r15",
+          "revision": 0
+        }
+      ],
+      "beginMs": 133100,
+      "endMs": 140200
+    },
+    {
+      "seq": 74,
+      "kind": "final",
+      "atMs": 142762,
+      "refs": [
+        {
+          "id": "r15",
+          "revision": 1
+        }
+      ],
+      "beginMs": 133100,
+      "endMs": 142100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 75,
+      "kind": "request",
+      "atMs": 142763,
+      "refs": [
+        {
+          "id": "r15",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 76,
+      "kind": "draft",
+      "atMs": 146076,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 0
+        }
+      ],
+      "beginMs": 142100,
+      "endMs": 145500
+    },
+    {
+      "seq": 77,
+      "kind": "decision",
+      "atMs": 146583,
+      "refs": [
+        {
+          "id": "r15",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 78,
+      "kind": "draft",
+      "atMs": 149852,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 0
+        }
+      ],
+      "beginMs": 142100,
+      "endMs": 149200
+    },
+    {
+      "seq": 79,
+      "kind": "draft",
+      "atMs": 153546,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 0
+        }
+      ],
+      "beginMs": 142100,
+      "endMs": 152900
+    },
+    {
+      "seq": 80,
+      "kind": "final",
+      "atMs": 154217,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 1
+        }
+      ],
+      "beginMs": 142100,
+      "endMs": 153300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 81,
+      "kind": "request",
+      "atMs": 154217,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 82,
+      "kind": "draft",
+      "atMs": 157274,
+      "refs": [
+        {
+          "id": "r17",
+          "revision": 0
+        }
+      ],
+      "beginMs": 153300,
+      "endMs": 156700
+    },
+    {
+      "seq": 83,
+      "kind": "decision",
+      "atMs": 157491,
+      "refs": [
+        {
+          "id": "r16",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 84,
+      "kind": "draft",
+      "atMs": 161030,
+      "refs": [
+        {
+          "id": "r17",
+          "revision": 0
+        }
+      ],
+      "beginMs": 153300,
+      "endMs": 160400
+    },
+    {
+      "seq": 85,
+      "kind": "final",
+      "atMs": 163507,
+      "refs": [
+        {
+          "id": "r17",
+          "revision": 1
+        }
+      ],
+      "beginMs": 153300,
+      "endMs": 162800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 86,
+      "kind": "request",
+      "atMs": 163508,
+      "refs": [
+        {
+          "id": "r17",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 87,
+      "kind": "decision",
+      "atMs": 165457,
+      "refs": [
+        {
+          "id": "r17",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 88,
+      "kind": "draft",
+      "atMs": 166768,
+      "refs": [
+        {
+          "id": "r18",
+          "revision": 0
+        }
+      ],
+      "beginMs": 162800,
+      "endMs": 166200
+    },
+    {
+      "seq": 89,
+      "kind": "draft",
+      "atMs": 170508,
+      "refs": [
+        {
+          "id": "r18",
+          "revision": 0
+        }
+      ],
+      "beginMs": 162800,
+      "endMs": 169900
+    },
+    {
+      "seq": 90,
+      "kind": "final",
+      "atMs": 174191,
+      "refs": [
+        {
+          "id": "r18",
+          "revision": 1
+        }
+      ],
+      "beginMs": 162800,
+      "endMs": 173500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 91,
+      "kind": "request",
+      "atMs": 174192,
+      "refs": [
+        {
+          "id": "r18",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 92,
+      "kind": "decision",
+      "atMs": 176376,
+      "refs": [
+        {
+          "id": "r18",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 93,
+      "kind": "draft",
+      "atMs": 177457,
+      "refs": [
+        {
+          "id": "r19",
+          "revision": 0
+        }
+      ],
+      "beginMs": 173500,
+      "endMs": 176900
+    },
+    {
+      "seq": 94,
+      "kind": "draft",
+      "atMs": 181206,
+      "refs": [
+        {
+          "id": "r19",
+          "revision": 0
+        }
+      ],
+      "beginMs": 173500,
+      "endMs": 180600
+    },
+    {
+      "seq": 95,
+      "kind": "final",
+      "atMs": 182640,
+      "refs": [
+        {
+          "id": "r19",
+          "revision": 1
+        }
+      ],
+      "beginMs": 173500,
+      "endMs": 182000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 96,
+      "kind": "request",
+      "atMs": 182641,
+      "refs": [
+        {
+          "id": "r19",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 97,
+      "kind": "decision",
+      "atMs": 185015,
+      "refs": [
+        {
+          "id": "r19",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 98,
+      "kind": "draft",
+      "atMs": 185971,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 0
+        }
+      ],
+      "beginMs": 182000,
+      "endMs": 185400
+    },
+    {
+      "seq": 99,
+      "kind": "draft",
+      "atMs": 189715,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 0
+        }
+      ],
+      "beginMs": 182000,
+      "endMs": 189100
+    },
+    {
+      "seq": 100,
+      "kind": "draft",
+      "atMs": 193474,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 0
+        }
+      ],
+      "beginMs": 182000,
+      "endMs": 192800
+    },
+    {
+      "seq": 101,
+      "kind": "final",
+      "atMs": 195597,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 1
+        }
+      ],
+      "beginMs": 182000,
+      "endMs": 194800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 102,
+      "kind": "request",
+      "atMs": 195597,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 103,
+      "kind": "decision",
+      "atMs": 198018,
+      "refs": [
+        {
+          "id": "r20",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 104,
+      "kind": "draft",
+      "atMs": 198780,
+      "refs": [
+        {
+          "id": "r21",
+          "revision": 0
+        }
+      ],
+      "beginMs": 194800,
+      "endMs": 198200
+    },
+    {
+      "seq": 105,
+      "kind": "draft",
+      "atMs": 202516,
+      "refs": [
+        {
+          "id": "r21",
+          "revision": 0
+        }
+      ],
+      "beginMs": 194800,
+      "endMs": 201900
+    },
+    {
+      "seq": 106,
+      "kind": "final",
+      "atMs": 204261,
+      "refs": [
+        {
+          "id": "r21",
+          "revision": 1
+        }
+      ],
+      "beginMs": 194800,
+      "endMs": 203600,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 107,
+      "kind": "request",
+      "atMs": 204262,
+      "refs": [
+        {
+          "id": "r21",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 108,
+      "kind": "decision",
+      "atMs": 206351,
+      "refs": [
+        {
+          "id": "r21",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 109,
+      "kind": "draft",
+      "atMs": 207606,
+      "refs": [
+        {
+          "id": "r22",
+          "revision": 0
+        }
+      ],
+      "beginMs": 203600,
+      "endMs": 207000
+    },
+    {
+      "seq": 110,
+      "kind": "draft",
+      "atMs": 211337,
+      "refs": [
+        {
+          "id": "r22",
+          "revision": 0
+        }
+      ],
+      "beginMs": 203600,
+      "endMs": 210700
+    },
+    {
+      "seq": 111,
+      "kind": "final",
+      "atMs": 212877,
+      "refs": [
+        {
+          "id": "r22",
+          "revision": 1
+        }
+      ],
+      "beginMs": 203600,
+      "endMs": 212200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 112,
+      "kind": "request",
+      "atMs": 212877,
+      "refs": [
+        {
+          "id": "r22",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 113,
+      "kind": "decision",
+      "atMs": 215093,
+      "refs": [
+        {
+          "id": "r22",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 114,
+      "kind": "draft",
+      "atMs": 216171,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 0
+        }
+      ],
+      "beginMs": 212200,
+      "endMs": 215600
+    },
+    {
+      "seq": 115,
+      "kind": "draft",
+      "atMs": 219860,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 0
+        }
+      ],
+      "beginMs": 212200,
+      "endMs": 219300
+    },
+    {
+      "seq": 116,
+      "kind": "draft",
+      "atMs": 223576,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 0
+        }
+      ],
+      "beginMs": 212200,
+      "endMs": 223000
+    },
+    {
+      "seq": 117,
+      "kind": "final",
+      "atMs": 224250,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 1
+        }
+      ],
+      "beginMs": 212200,
+      "endMs": 223300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 118,
+      "kind": "request",
+      "atMs": 224250,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 119,
+      "kind": "decision",
+      "atMs": 226797,
+      "refs": [
+        {
+          "id": "r23",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 120,
+      "kind": "draft",
+      "atMs": 227295,
+      "refs": [
+        {
+          "id": "r24",
+          "revision": 0
+        }
+      ],
+      "beginMs": 223300,
+      "endMs": 226700
+    },
+    {
+      "seq": 121,
+      "kind": "draft",
+      "atMs": 231039,
+      "refs": [
+        {
+          "id": "r24",
+          "revision": 0
+        }
+      ],
+      "beginMs": 223300,
+      "endMs": 230400
+    },
+    {
+      "seq": 122,
+      "kind": "final",
+      "atMs": 233995,
+      "refs": [
+        {
+          "id": "r24",
+          "revision": 1
+        }
+      ],
+      "beginMs": 223300,
+      "endMs": 233300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 123,
+      "kind": "request",
+      "atMs": 233995,
+      "refs": [
+        {
+          "id": "r24",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 124,
+      "kind": "decision",
+      "atMs": 236822,
+      "refs": [
+        {
+          "id": "r24",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 125,
+      "kind": "draft",
+      "atMs": 237285,
+      "refs": [
+        {
+          "id": "r25",
+          "revision": 0
+        }
+      ],
+      "beginMs": 233300,
+      "endMs": 236700
+    },
+    {
+      "seq": 126,
+      "kind": "draft",
+      "atMs": 241049,
+      "refs": [
+        {
+          "id": "r25",
+          "revision": 0
+        }
+      ],
+      "beginMs": 233300,
+      "endMs": 240400
+    },
+    {
+      "seq": 127,
+      "kind": "final",
+      "atMs": 244729,
+      "refs": [
+        {
+          "id": "r25",
+          "revision": 1
+        }
+      ],
+      "beginMs": 233300,
+      "endMs": 244000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 128,
+      "kind": "request",
+      "atMs": 244729,
+      "refs": [
+        {
+          "id": "r25",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 129,
+      "kind": "decision",
+      "atMs": 247935,
+      "refs": [
+        {
+          "id": "r25",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 130,
+      "kind": "draft",
+      "atMs": 247972,
+      "refs": [
+        {
+          "id": "r26",
+          "revision": 0
+        }
+      ],
+      "beginMs": 244000,
+      "endMs": 247400
+    },
+    {
+      "seq": 131,
+      "kind": "draft",
+      "atMs": 251754,
+      "refs": [
+        {
+          "id": "r26",
+          "revision": 0
+        }
+      ],
+      "beginMs": 244000,
+      "endMs": 251100
+    },
+    {
+      "seq": 132,
+      "kind": "final",
+      "atMs": 252931,
+      "refs": [
+        {
+          "id": "r26",
+          "revision": 1
+        }
+      ],
+      "beginMs": 244000,
+      "endMs": 252300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 133,
+      "kind": "request",
+      "atMs": 252931,
+      "refs": [
+        {
+          "id": "r26",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 134,
+      "kind": "decision",
+      "atMs": 255334,
+      "refs": [
+        {
+          "id": "r26",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 135,
+      "kind": "draft",
+      "atMs": 256283,
+      "refs": [
+        {
+          "id": "r27",
+          "revision": 0
+        }
+      ],
+      "beginMs": 252300,
+      "endMs": 255700
+    },
+    {
+      "seq": 136,
+      "kind": "draft",
+      "atMs": 260099,
+      "refs": [
+        {
+          "id": "r27",
+          "revision": 0
+        }
+      ],
+      "beginMs": 252300,
+      "endMs": 259400
+    },
+    {
+      "seq": 137,
+      "kind": "final",
+      "atMs": 262823,
+      "refs": [
+        {
+          "id": "r27",
+          "revision": 1
+        }
+      ],
+      "beginMs": 252300,
+      "endMs": 262100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 138,
+      "kind": "request",
+      "atMs": 262824,
+      "refs": [
+        {
+          "id": "r27",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 139,
+      "kind": "decision",
+      "atMs": 266117,
+      "refs": [
+        {
+          "id": "r27",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 140,
+      "kind": "draft",
+      "atMs": 266140,
+      "refs": [
+        {
+          "id": "r28",
+          "revision": 0
+        }
+      ],
+      "beginMs": 262100,
+      "endMs": 265500
+    },
+    {
+      "seq": 141,
+      "kind": "draft",
+      "atMs": 269809,
+      "refs": [
+        {
+          "id": "r28",
+          "revision": 0
+        }
+      ],
+      "beginMs": 262100,
+      "endMs": 269200
+    },
+    {
+      "seq": 142,
+      "kind": "final",
+      "atMs": 271960,
+      "refs": [
+        {
+          "id": "r28",
+          "revision": 1
+        }
+      ],
+      "beginMs": 262100,
+      "endMs": 271300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 143,
+      "kind": "request",
+      "atMs": 271960,
+      "refs": [
+        {
+          "id": "r28",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 144,
+      "kind": "decision",
+      "atMs": 274845,
+      "refs": [
+        {
+          "id": "r28",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 145,
+      "kind": "draft",
+      "atMs": 275286,
+      "refs": [
+        {
+          "id": "r29",
+          "revision": 0
+        }
+      ],
+      "beginMs": 271300,
+      "endMs": 274700
+    },
+    {
+      "seq": 146,
+      "kind": "draft",
+      "atMs": 279036,
+      "refs": [
+        {
+          "id": "r29",
+          "revision": 0
+        }
+      ],
+      "beginMs": 271300,
+      "endMs": 278400
+    },
+    {
+      "seq": 147,
+      "kind": "final",
+      "atMs": 280896,
+      "refs": [
+        {
+          "id": "r29",
+          "revision": 1
+        }
+      ],
+      "beginMs": 271300,
+      "endMs": 280200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 148,
+      "kind": "request",
+      "atMs": 280897,
+      "refs": [
+        {
+          "id": "r29",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 149,
+      "kind": "decision",
+      "atMs": 284074,
+      "refs": [
+        {
+          "id": "r29",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 150,
+      "kind": "draft",
+      "atMs": 284186,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 0
+        }
+      ],
+      "beginMs": 280200,
+      "endMs": 283600
+    },
+    {
+      "seq": 151,
+      "kind": "draft",
+      "atMs": 287885,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 0
+        }
+      ],
+      "beginMs": 280200,
+      "endMs": 287300
+    },
+    {
+      "seq": 152,
+      "kind": "draft",
+      "atMs": 291590,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 0
+        }
+      ],
+      "beginMs": 280200,
+      "endMs": 291000
+    },
+    {
+      "seq": 153,
+      "kind": "final",
+      "atMs": 292258,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 1
+        }
+      ],
+      "beginMs": 280200,
+      "endMs": 291400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 154,
+      "kind": "request",
+      "atMs": 292258,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 155,
+      "kind": "decision",
+      "atMs": 295031,
+      "refs": [
+        {
+          "id": "r30",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 156,
+      "kind": "draft",
+      "atMs": 295374,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 0
+        }
+      ],
+      "beginMs": 291400,
+      "endMs": 294800
+    },
+    {
+      "seq": 157,
+      "kind": "draft",
+      "atMs": 299108,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 0
+        }
+      ],
+      "beginMs": 291400,
+      "endMs": 298500
+    },
+    {
+      "seq": 158,
+      "kind": "draft",
+      "atMs": 302867,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 0
+        }
+      ],
+      "beginMs": 291400,
+      "endMs": 302200
+    },
+    {
+      "seq": 159,
+      "kind": "final",
+      "atMs": 303579,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 1
+        }
+      ],
+      "beginMs": 291400,
+      "endMs": 302900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 160,
+      "kind": "request",
+      "atMs": 303579,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 161,
+      "kind": "decision",
+      "atMs": 306510,
+      "refs": [
+        {
+          "id": "r31",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 162,
+      "kind": "draft",
+      "atMs": 306879,
+      "refs": [
+        {
+          "id": "r32",
+          "revision": 0
+        }
+      ],
+      "beginMs": 302900,
+      "endMs": 306300
+    },
+    {
+      "seq": 163,
+      "kind": "draft",
+      "atMs": 310606,
+      "refs": [
+        {
+          "id": "r32",
+          "revision": 0
+        }
+      ],
+      "beginMs": 302900,
+      "endMs": 310000
+    },
+    {
+      "seq": 164,
+      "kind": "final",
+      "atMs": 312958,
+      "refs": [
+        {
+          "id": "r32",
+          "revision": 1
+        }
+      ],
+      "beginMs": 302900,
+      "endMs": 312300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 165,
+      "kind": "request",
+      "atMs": 312958,
+      "refs": [
+        {
+          "id": "r32",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 166,
+      "kind": "decision",
+      "atMs": 316184,
+      "refs": [
+        {
+          "id": "r32",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 167,
+      "kind": "draft",
+      "atMs": 316266,
+      "refs": [
+        {
+          "id": "r33",
+          "revision": 0
+        }
+      ],
+      "beginMs": 312300,
+      "endMs": 315700
+    },
+    {
+      "seq": 168,
+      "kind": "draft",
+      "atMs": 320003,
+      "refs": [
+        {
+          "id": "r33",
+          "revision": 0
+        }
+      ],
+      "beginMs": 312300,
+      "endMs": 319400
+    },
+    {
+      "seq": 169,
+      "kind": "final",
+      "atMs": 321321,
+      "refs": [
+        {
+          "id": "r33",
+          "revision": 1
+        }
+      ],
+      "beginMs": 312300,
+      "endMs": 320700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 170,
+      "kind": "request",
+      "atMs": 321322,
+      "refs": [
+        {
+          "id": "r33",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 171,
+      "kind": "decision",
+      "atMs": 324500,
+      "refs": [
+        {
+          "id": "r33",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 172,
+      "kind": "draft",
+      "atMs": 324670,
+      "refs": [
+        {
+          "id": "r34",
+          "revision": 0
+        }
+      ],
+      "beginMs": 320700,
+      "endMs": 324100
+    },
+    {
+      "seq": 173,
+      "kind": "draft",
+      "atMs": 328409,
+      "refs": [
+        {
+          "id": "r34",
+          "revision": 0
+        }
+      ],
+      "beginMs": 320700,
+      "endMs": 327800
+    },
+    {
+      "seq": 174,
+      "kind": "final",
+      "atMs": 330153,
+      "refs": [
+        {
+          "id": "r34",
+          "revision": 1
+        }
+      ],
+      "beginMs": 320700,
+      "endMs": 329500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 175,
+      "kind": "request",
+      "atMs": 330153,
+      "refs": [
+        {
+          "id": "r34",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 176,
+      "kind": "draft",
+      "atMs": 333461,
+      "refs": [
+        {
+          "id": "r35",
+          "revision": 0
+        }
+      ],
+      "beginMs": 329500,
+      "endMs": 332900
+    },
+    {
+      "seq": 177,
+      "kind": "decision",
+      "atMs": 334293,
+      "refs": [
+        {
+          "id": "r34",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 178,
+      "kind": "draft",
+      "atMs": 337211,
+      "refs": [
+        {
+          "id": "r35",
+          "revision": 0
+        }
+      ],
+      "beginMs": 329500,
+      "endMs": 336600
+    },
+    {
+      "seq": 179,
+      "kind": "final",
+      "atMs": 340598,
+      "refs": [
+        {
+          "id": "r35",
+          "revision": 1
+        }
+      ],
+      "beginMs": 329500,
+      "endMs": 339900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 180,
+      "kind": "request",
+      "atMs": 340598,
+      "refs": [
+        {
+          "id": "r35",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 181,
+      "kind": "decision",
+      "atMs": 343853,
+      "refs": [
+        {
+          "id": "r35",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 182,
+      "kind": "draft",
+      "atMs": 343877,
+      "refs": [
+        {
+          "id": "r36",
+          "revision": 0
+        }
+      ],
+      "beginMs": 339900,
+      "endMs": 343300
+    },
+    {
+      "seq": 183,
+      "kind": "draft",
+      "atMs": 347613,
+      "refs": [
+        {
+          "id": "r36",
+          "revision": 0
+        }
+      ],
+      "beginMs": 339900,
+      "endMs": 347000
+    },
+    {
+      "seq": 184,
+      "kind": "final",
+      "atMs": 349161,
+      "refs": [
+        {
+          "id": "r36",
+          "revision": 1
+        }
+      ],
+      "beginMs": 339900,
+      "endMs": 348500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 185,
+      "kind": "request",
+      "atMs": 349161,
+      "refs": [
+        {
+          "id": "r36",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 186,
+      "kind": "draft",
+      "atMs": 352453,
+      "refs": [
+        {
+          "id": "r37",
+          "revision": 0
+        }
+      ],
+      "beginMs": 348500,
+      "endMs": 351900
+    },
+    {
+      "seq": 187,
+      "kind": "decision",
+      "atMs": 352968,
+      "refs": [
+        {
+          "id": "r36",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 188,
+      "kind": "draft",
+      "atMs": 356223,
+      "refs": [
+        {
+          "id": "r37",
+          "revision": 0
+        }
+      ],
+      "beginMs": 348500,
+      "endMs": 355600
+    },
+    {
+      "seq": 189,
+      "kind": "final",
+      "atMs": 357448,
+      "refs": [
+        {
+          "id": "r37",
+          "revision": 1
+        }
+      ],
+      "beginMs": 348500,
+      "endMs": 356800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 190,
+      "kind": "request",
+      "atMs": 357449,
+      "refs": [
+        {
+          "id": "r37",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 191,
+      "kind": "decision",
+      "atMs": 360622,
+      "refs": [
+        {
+          "id": "r37",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 192,
+      "kind": "draft",
+      "atMs": 360769,
+      "refs": [
+        {
+          "id": "r38",
+          "revision": 0
+        }
+      ],
+      "beginMs": 356800,
+      "endMs": 360200
+    },
+    {
+      "seq": 193,
+      "kind": "draft",
+      "atMs": 364505,
+      "refs": [
+        {
+          "id": "r38",
+          "revision": 0
+        }
+      ],
+      "beginMs": 356800,
+      "endMs": 363900
+    },
+    {
+      "seq": 194,
+      "kind": "final",
+      "atMs": 366052,
+      "refs": [
+        {
+          "id": "r38",
+          "revision": 1
+        }
+      ],
+      "beginMs": 356800,
+      "endMs": 365400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 195,
+      "kind": "request",
+      "atMs": 366053,
+      "refs": [
+        {
+          "id": "r38",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 196,
+      "kind": "draft",
+      "atMs": 369394,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 0
+        }
+      ],
+      "beginMs": 365400,
+      "endMs": 368800
+    },
+    {
+      "seq": 197,
+      "kind": "decision",
+      "atMs": 369646,
+      "refs": [
+        {
+          "id": "r38",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 198,
+      "kind": "draft",
+      "atMs": 373122,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 0
+        }
+      ],
+      "beginMs": 365400,
+      "endMs": 372500
+    },
+    {
+      "seq": 199,
+      "kind": "draft",
+      "atMs": 376754,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 0
+        }
+      ],
+      "beginMs": 365400,
+      "endMs": 376200
+    },
+    {
+      "seq": 200,
+      "kind": "final",
+      "atMs": 378984,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 1
+        }
+      ],
+      "beginMs": 365400,
+      "endMs": 378400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 201,
+      "kind": "request",
+      "atMs": 378985,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 202,
+      "kind": "draft",
+      "atMs": 382365,
+      "refs": [
+        {
+          "id": "r40",
+          "revision": 0
+        }
+      ],
+      "beginMs": 378400,
+      "endMs": 381800
+    },
+    {
+      "seq": 203,
+      "kind": "decision",
+      "atMs": 382412,
+      "refs": [
+        {
+          "id": "r39",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 204,
+      "kind": "draft",
+      "atMs": 386067,
+      "refs": [
+        {
+          "id": "r40",
+          "revision": 0
+        }
+      ],
+      "beginMs": 378400,
+      "endMs": 385500
+    },
+    {
+      "seq": 205,
+      "kind": "final",
+      "atMs": 389764,
+      "refs": [
+        {
+          "id": "r40",
+          "revision": 1
+        }
+      ],
+      "beginMs": 378400,
+      "endMs": 389100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 206,
+      "kind": "request",
+      "atMs": 389764,
+      "refs": [
+        {
+          "id": "r40",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 207,
+      "kind": "decision",
+      "atMs": 392791,
+      "refs": [
+        {
+          "id": "r40",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 208,
+      "kind": "draft",
+      "atMs": 393072,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 0
+        }
+      ],
+      "beginMs": 389100,
+      "endMs": 392500
+    },
+    {
+      "seq": 209,
+      "kind": "draft",
+      "atMs": 396810,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 0
+        }
+      ],
+      "beginMs": 389100,
+      "endMs": 396200
+    },
+    {
+      "seq": 210,
+      "kind": "draft",
+      "atMs": 400550,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 0
+        }
+      ],
+      "beginMs": 389100,
+      "endMs": 399900
+    },
+    {
+      "seq": 211,
+      "kind": "final",
+      "atMs": 401216,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 1
+        }
+      ],
+      "beginMs": 389100,
+      "endMs": 400200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 212,
+      "kind": "request",
+      "atMs": 401217,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 213,
+      "kind": "decision",
+      "atMs": 404169,
+      "refs": [
+        {
+          "id": "r41",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 214,
+      "kind": "draft",
+      "atMs": 404176,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 0
+        }
+      ],
+      "beginMs": 400200,
+      "endMs": 403600
+    },
+    {
+      "seq": 215,
+      "kind": "draft",
+      "atMs": 407912,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 0
+        }
+      ],
+      "beginMs": 400200,
+      "endMs": 407300
+    },
+    {
+      "seq": 216,
+      "kind": "draft",
+      "atMs": 411664,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 0
+        }
+      ],
+      "beginMs": 400200,
+      "endMs": 411000
+    },
+    {
+      "seq": 217,
+      "kind": "final",
+      "atMs": 413112,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 1
+        }
+      ],
+      "beginMs": 400200,
+      "endMs": 412400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 218,
+      "kind": "request",
+      "atMs": 413112,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 219,
+      "kind": "draft",
+      "atMs": 416365,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 0
+        }
+      ],
+      "beginMs": 412400,
+      "endMs": 415800
+    },
+    {
+      "seq": 220,
+      "kind": "decision",
+      "atMs": 416378,
+      "refs": [
+        {
+          "id": "r42",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 221,
+      "kind": "draft",
+      "atMs": 420100,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 0
+        }
+      ],
+      "beginMs": 412400,
+      "endMs": 419500
+    },
+    {
+      "seq": 222,
+      "kind": "draft",
+      "atMs": 423845,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 0
+        }
+      ],
+      "beginMs": 412400,
+      "endMs": 423200
+    },
+    {
+      "seq": 223,
+      "kind": "final",
+      "atMs": 425096,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 1
+        }
+      ],
+      "beginMs": 412400,
+      "endMs": 424400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 224,
+      "kind": "request",
+      "atMs": 425096,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 225,
+      "kind": "decision",
+      "atMs": 427802,
+      "refs": [
+        {
+          "id": "r43",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 226,
+      "kind": "draft",
+      "atMs": 428389,
+      "refs": [
+        {
+          "id": "r44",
+          "revision": 0
+        }
+      ],
+      "beginMs": 424400,
+      "endMs": 427800
+    },
+    {
+      "seq": 227,
+      "kind": "draft",
+      "atMs": 432323,
+      "refs": [
+        {
+          "id": "r44",
+          "revision": 0
+        }
+      ],
+      "beginMs": 424400,
+      "endMs": 431500
+    },
+    {
+      "seq": 228,
+      "kind": "final",
+      "atMs": 433244,
+      "refs": [
+        {
+          "id": "r44",
+          "revision": 1
+        }
+      ],
+      "beginMs": 424400,
+      "endMs": 432700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 229,
+      "kind": "request",
+      "atMs": 433245,
+      "refs": [
+        {
+          "id": "r44",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 230,
+      "kind": "decision",
+      "atMs": 436176,
+      "refs": [
+        {
+          "id": "r44",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 231,
+      "kind": "draft",
+      "atMs": 436673,
+      "refs": [
+        {
+          "id": "r45",
+          "revision": 0
+        }
+      ],
+      "beginMs": 432700,
+      "endMs": 436100
+    },
+    {
+      "seq": 232,
+      "kind": "draft",
+      "atMs": 440398,
+      "refs": [
+        {
+          "id": "r45",
+          "revision": 0
+        }
+      ],
+      "beginMs": 432700,
+      "endMs": 439800
+    },
+    {
+      "seq": 233,
+      "kind": "final",
+      "atMs": 441650,
+      "refs": [
+        {
+          "id": "r45",
+          "revision": 1
+        }
+      ],
+      "beginMs": 432700,
+      "endMs": 441000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 234,
+      "kind": "request",
+      "atMs": 441650,
+      "refs": [
+        {
+          "id": "r45",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 235,
+      "kind": "decision",
+      "atMs": 444625,
+      "refs": [
+        {
+          "id": "r45",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 236,
+      "kind": "draft",
+      "atMs": 444992,
+      "refs": [
+        {
+          "id": "r46",
+          "revision": 0
+        }
+      ],
+      "beginMs": 441000,
+      "endMs": 444400
+    },
+    {
+      "seq": 237,
+      "kind": "draft",
+      "atMs": 448734,
+      "refs": [
+        {
+          "id": "r46",
+          "revision": 0
+        }
+      ],
+      "beginMs": 441000,
+      "endMs": 448100
+    },
+    {
+      "seq": 238,
+      "kind": "final",
+      "atMs": 450072,
+      "refs": [
+        {
+          "id": "r46",
+          "revision": 1
+        }
+      ],
+      "beginMs": 441000,
+      "endMs": 449400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 239,
+      "kind": "request",
+      "atMs": 450072,
+      "refs": [
+        {
+          "id": "r46",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 240,
+      "kind": "draft",
+      "atMs": 453375,
+      "refs": [
+        {
+          "id": "r47",
+          "revision": 0
+        }
+      ],
+      "beginMs": 449400,
+      "endMs": 452800
+    },
+    {
+      "seq": 241,
+      "kind": "decision",
+      "atMs": 453394,
+      "refs": [
+        {
+          "id": "r46",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 242,
+      "kind": "draft",
+      "atMs": 457065,
+      "refs": [
+        {
+          "id": "r47",
+          "revision": 0
+        }
+      ],
+      "beginMs": 449400,
+      "endMs": 456500
+    },
+    {
+      "seq": 243,
+      "kind": "final",
+      "atMs": 458354,
+      "refs": [
+        {
+          "id": "r47",
+          "revision": 1
+        }
+      ],
+      "beginMs": 449400,
+      "endMs": 457700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 244,
+      "kind": "request",
+      "atMs": 458355,
+      "refs": [
+        {
+          "id": "r47",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 245,
+      "kind": "decision",
+      "atMs": 461308,
+      "refs": [
+        {
+          "id": "r47",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 246,
+      "kind": "draft",
+      "atMs": 461678,
+      "refs": [
+        {
+          "id": "r48",
+          "revision": 0
+        }
+      ],
+      "beginMs": 457700,
+      "endMs": 461100
+    },
+    {
+      "seq": 247,
+      "kind": "draft",
+      "atMs": 465418,
+      "refs": [
+        {
+          "id": "r48",
+          "revision": 0
+        }
+      ],
+      "beginMs": 457700,
+      "endMs": 464800
+    },
+    {
+      "seq": 248,
+      "kind": "final",
+      "atMs": 468372,
+      "refs": [
+        {
+          "id": "r48",
+          "revision": 1
+        }
+      ],
+      "beginMs": 457700,
+      "endMs": 467700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 249,
+      "kind": "request",
+      "atMs": 468373,
+      "refs": [
+        {
+          "id": "r48",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 250,
+      "kind": "decision",
+      "atMs": 471449,
+      "refs": [
+        {
+          "id": "r48",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 251,
+      "kind": "draft",
+      "atMs": 471672,
+      "refs": [
+        {
+          "id": "r49",
+          "revision": 0
+        }
+      ],
+      "beginMs": 467700,
+      "endMs": 471100
+    },
+    {
+      "seq": 252,
+      "kind": "draft",
+      "atMs": 475425,
+      "refs": [
+        {
+          "id": "r49",
+          "revision": 0
+        }
+      ],
+      "beginMs": 467700,
+      "endMs": 474800
+    },
+    {
+      "seq": 253,
+      "kind": "final",
+      "atMs": 476664,
+      "refs": [
+        {
+          "id": "r49",
+          "revision": 1
+        }
+      ],
+      "beginMs": 467700,
+      "endMs": 476000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 254,
+      "kind": "request",
+      "atMs": 476664,
+      "refs": [
+        {
+          "id": "r49",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 255,
+      "kind": "draft",
+      "atMs": 479996,
+      "refs": [
+        {
+          "id": "r50",
+          "revision": 0
+        }
+      ],
+      "beginMs": 476000,
+      "endMs": 479400
+    },
+    {
+      "seq": 256,
+      "kind": "decision",
+      "atMs": 480134,
+      "refs": [
+        {
+          "id": "r49",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 257,
+      "kind": "draft",
+      "atMs": 483702,
+      "refs": [
+        {
+          "id": "r50",
+          "revision": 0
+        }
+      ],
+      "beginMs": 476000,
+      "endMs": 483100
+    },
+    {
+      "seq": 258,
+      "kind": "final",
+      "atMs": 486059,
+      "refs": [
+        {
+          "id": "r50",
+          "revision": 1
+        }
+      ],
+      "beginMs": 476000,
+      "endMs": 485400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 259,
+      "kind": "request",
+      "atMs": 486059,
+      "refs": [
+        {
+          "id": "r50",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 260,
+      "kind": "decision",
+      "atMs": 489026,
+      "refs": [
+        {
+          "id": "r50",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 261,
+      "kind": "draft",
+      "atMs": 489378,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 0
+        }
+      ],
+      "beginMs": 485400,
+      "endMs": 488800
+    },
+    {
+      "seq": 262,
+      "kind": "draft",
+      "atMs": 493119,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 0
+        }
+      ],
+      "beginMs": 485400,
+      "endMs": 492500
+    },
+    {
+      "seq": 263,
+      "kind": "draft",
+      "atMs": 496849,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 0
+        }
+      ],
+      "beginMs": 485400,
+      "endMs": 496200
+    },
+    {
+      "seq": 264,
+      "kind": "final",
+      "atMs": 497771,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 1
+        }
+      ],
+      "beginMs": 485400,
+      "endMs": 497100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 265,
+      "kind": "request",
+      "atMs": 497771,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 266,
+      "kind": "decision",
+      "atMs": 500789,
+      "refs": [
+        {
+          "id": "r51",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 267,
+      "kind": "draft",
+      "atMs": 501063,
+      "refs": [
+        {
+          "id": "r52",
+          "revision": 0
+        }
+      ],
+      "beginMs": 497100,
+      "endMs": 500500
+    },
+    {
+      "seq": 268,
+      "kind": "draft",
+      "atMs": 504813,
+      "refs": [
+        {
+          "id": "r52",
+          "revision": 0
+        }
+      ],
+      "beginMs": 497100,
+      "endMs": 504200
+    },
+    {
+      "seq": 269,
+      "kind": "final",
+      "atMs": 506707,
+      "refs": [
+        {
+          "id": "r52",
+          "revision": 1
+        }
+      ],
+      "beginMs": 497100,
+      "endMs": 506100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 270,
+      "kind": "request",
+      "atMs": 506707,
+      "refs": [
+        {
+          "id": "r52",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 271,
+      "kind": "decision",
+      "atMs": 509574,
+      "refs": [
+        {
+          "id": "r52",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 272,
+      "kind": "draft",
+      "atMs": 510070,
+      "refs": [
+        {
+          "id": "r53",
+          "revision": 0
+        }
+      ],
+      "beginMs": 506100,
+      "endMs": 509500
+    },
+    {
+      "seq": 273,
+      "kind": "draft",
+      "atMs": 513814,
+      "refs": [
+        {
+          "id": "r53",
+          "revision": 0
+        }
+      ],
+      "beginMs": 506100,
+      "endMs": 513200
+    },
+    {
+      "seq": 274,
+      "kind": "final",
+      "atMs": 515671,
+      "refs": [
+        {
+          "id": "r53",
+          "revision": 1
+        }
+      ],
+      "beginMs": 506100,
+      "endMs": 515000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 275,
+      "kind": "request",
+      "atMs": 515672,
+      "refs": [
+        {
+          "id": "r53",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 276,
+      "kind": "draft",
+      "atMs": 518985,
+      "refs": [
+        {
+          "id": "r54",
+          "revision": 0
+        }
+      ],
+      "beginMs": 515000,
+      "endMs": 518400
+    },
+    {
+      "seq": 277,
+      "kind": "decision",
+      "atMs": 519097,
+      "refs": [
+        {
+          "id": "r53",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 278,
+      "kind": "draft",
+      "atMs": 522717,
+      "refs": [
+        {
+          "id": "r54",
+          "revision": 0
+        }
+      ],
+      "beginMs": 515000,
+      "endMs": 522100
+    },
+    {
+      "seq": 279,
+      "kind": "final",
+      "atMs": 524714,
+      "refs": [
+        {
+          "id": "r54",
+          "revision": 1
+        }
+      ],
+      "beginMs": 515000,
+      "endMs": 524000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 280,
+      "kind": "request",
+      "atMs": 524714,
+      "refs": [
+        {
+          "id": "r54",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 281,
+      "kind": "draft",
+      "atMs": 527990,
+      "refs": [
+        {
+          "id": "r55",
+          "revision": 0
+        }
+      ],
+      "beginMs": 524000,
+      "endMs": 527400
+    },
+    {
+      "seq": 282,
+      "kind": "decision",
+      "atMs": 528341,
+      "refs": [
+        {
+          "id": "r54",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 283,
+      "kind": "draft",
+      "atMs": 531722,
+      "refs": [
+        {
+          "id": "r55",
+          "revision": 0
+        }
+      ],
+      "beginMs": 524000,
+      "endMs": 531100
+    },
+    {
+      "seq": 284,
+      "kind": "final",
+      "atMs": 535428,
+      "refs": [
+        {
+          "id": "r55",
+          "revision": 1
+        }
+      ],
+      "beginMs": 524000,
+      "endMs": 534700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 285,
+      "kind": "request",
+      "atMs": 535429,
+      "refs": [
+        {
+          "id": "r55",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 286,
+      "kind": "draft",
+      "atMs": 538661,
+      "refs": [
+        {
+          "id": "r56",
+          "revision": 0
+        }
+      ],
+      "beginMs": 534700,
+      "endMs": 538100
+    },
+    {
+      "seq": 287,
+      "kind": "decision",
+      "atMs": 538899,
+      "refs": [
+        {
+          "id": "r55",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 288,
+      "kind": "draft",
+      "atMs": 542402,
+      "refs": [
+        {
+          "id": "r56",
+          "revision": 0
+        }
+      ],
+      "beginMs": 534700,
+      "endMs": 541800
+    },
+    {
+      "seq": 289,
+      "kind": "final",
+      "atMs": 546128,
+      "refs": [
+        {
+          "id": "r56",
+          "revision": 1
+        }
+      ],
+      "beginMs": 534700,
+      "endMs": 545500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 290,
+      "kind": "request",
+      "atMs": 546128,
+      "refs": [
+        {
+          "id": "r56",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 291,
+      "kind": "draft",
+      "atMs": 549472,
+      "refs": [
+        {
+          "id": "r57",
+          "revision": 0
+        }
+      ],
+      "beginMs": 545500,
+      "endMs": 548900
+    },
+    {
+      "seq": 292,
+      "kind": "decision",
+      "atMs": 549997,
+      "refs": [
+        {
+          "id": "r56",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 293,
+      "kind": "draft",
+      "atMs": 553226,
+      "refs": [
+        {
+          "id": "r57",
+          "revision": 0
+        }
+      ],
+      "beginMs": 545500,
+      "endMs": 552600
+    },
+    {
+      "seq": 294,
+      "kind": "final",
+      "atMs": 556108,
+      "refs": [
+        {
+          "id": "r57",
+          "revision": 1
+        }
+      ],
+      "beginMs": 545500,
+      "endMs": 555400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 295,
+      "kind": "request",
+      "atMs": 556109,
+      "refs": [
+        {
+          "id": "r57",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 296,
+      "kind": "draft",
+      "atMs": 559362,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 0
+        }
+      ],
+      "beginMs": 555400,
+      "endMs": 558800
+    },
+    {
+      "seq": 297,
+      "kind": "decision",
+      "atMs": 559725,
+      "refs": [
+        {
+          "id": "r57",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 298,
+      "kind": "draft",
+      "atMs": 563126,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 0
+        }
+      ],
+      "beginMs": 555400,
+      "endMs": 562500
+    },
+    {
+      "seq": 299,
+      "kind": "draft",
+      "atMs": 566858,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 0
+        }
+      ],
+      "beginMs": 555400,
+      "endMs": 566200
+    },
+    {
+      "seq": 300,
+      "kind": "final",
+      "atMs": 571100,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 1
+        }
+      ],
+      "beginMs": 555400,
+      "endMs": 570400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 301,
+      "kind": "request",
+      "atMs": 571100,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 302,
+      "kind": "draft",
+      "atMs": 574375,
+      "refs": [
+        {
+          "id": "r59",
+          "revision": 0
+        }
+      ],
+      "beginMs": 570400,
+      "endMs": 573800
+    },
+    {
+      "seq": 303,
+      "kind": "decision",
+      "atMs": 575223,
+      "refs": [
+        {
+          "id": "r58",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 304,
+      "kind": "draft",
+      "atMs": 578115,
+      "refs": [
+        {
+          "id": "r59",
+          "revision": 0
+        }
+      ],
+      "beginMs": 570400,
+      "endMs": 577500
+    },
+    {
+      "seq": 305,
+      "kind": "final",
+      "atMs": 581291,
+      "refs": [
+        {
+          "id": "r59",
+          "revision": 1
+        }
+      ],
+      "beginMs": 570400,
+      "endMs": 580600,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 306,
+      "kind": "request",
+      "atMs": 581291,
+      "refs": [
+        {
+          "id": "r59",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 307,
+      "kind": "draft",
+      "atMs": 584595,
+      "refs": [
+        {
+          "id": "r60",
+          "revision": 0
+        }
+      ],
+      "beginMs": 580600,
+      "endMs": 584000
+    },
+    {
+      "seq": 308,
+      "kind": "decision",
+      "atMs": 584791,
+      "refs": [
+        {
+          "id": "r59",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 309,
+      "kind": "draft",
+      "atMs": 588337,
+      "refs": [
+        {
+          "id": "r60",
+          "revision": 0
+        }
+      ],
+      "beginMs": 580600,
+      "endMs": 587700
+    },
+    {
+      "seq": 310,
+      "kind": "final",
+      "atMs": 590214,
+      "refs": [
+        {
+          "id": "r60",
+          "revision": 1
+        }
+      ],
+      "beginMs": 580600,
+      "endMs": 589500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 311,
+      "kind": "request",
+      "atMs": 590215,
+      "refs": [
+        {
+          "id": "r60",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 312,
+      "kind": "draft",
+      "atMs": 593482,
+      "refs": [
+        {
+          "id": "r61",
+          "revision": 0
+        }
+      ],
+      "beginMs": 589500,
+      "endMs": 592900
+    },
+    {
+      "seq": 313,
+      "kind": "decision",
+      "atMs": 594322,
+      "refs": [
+        {
+          "id": "r60",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 314,
+      "kind": "draft",
+      "atMs": 597250,
+      "refs": [
+        {
+          "id": "r61",
+          "revision": 0
+        }
+      ],
+      "beginMs": 589500,
+      "endMs": 596600
+    },
+    {
+      "seq": 315,
+      "kind": "final",
+      "atMs": 599093,
+      "refs": [
+        {
+          "id": "r61",
+          "revision": 1
+        }
+      ],
+      "beginMs": 589500,
+      "endMs": 598400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 316,
+      "kind": "request",
+      "atMs": 599093,
+      "refs": [
+        {
+          "id": "r61",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 317,
+      "kind": "draft",
+      "atMs": 602387,
+      "refs": [
+        {
+          "id": "r62",
+          "revision": 0
+        }
+      ],
+      "beginMs": 598400,
+      "endMs": 601800
+    },
+    {
+      "seq": 318,
+      "kind": "decision",
+      "atMs": 602947,
+      "refs": [
+        {
+          "id": "r61",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 319,
+      "kind": "draft",
+      "atMs": 606106,
+      "refs": [
+        {
+          "id": "r62",
+          "revision": 0
+        }
+      ],
+      "beginMs": 598400,
+      "endMs": 605500
+    },
+    {
+      "seq": 320,
+      "kind": "final",
+      "atMs": 608364,
+      "refs": [
+        {
+          "id": "r62",
+          "revision": 1
+        }
+      ],
+      "beginMs": 598400,
+      "endMs": 607700,
+      "action": "resume",
+      "reason": "explicit_return"
+    },
+    {
+      "seq": 321,
+      "kind": "request",
+      "atMs": 608365,
+      "refs": [
+        {
+          "id": "r62",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 322,
+      "kind": "draft",
+      "atMs": 611668,
+      "refs": [
+        {
+          "id": "r63",
+          "revision": 0
+        }
+      ],
+      "beginMs": 607700,
+      "endMs": 611100
+    },
+    {
+      "seq": 323,
+      "kind": "decision",
+      "atMs": 612045,
+      "refs": [
+        {
+          "id": "r62",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 324,
+      "kind": "draft",
+      "atMs": 615370,
+      "refs": [
+        {
+          "id": "r63",
+          "revision": 0
+        }
+      ],
+      "beginMs": 607700,
+      "endMs": 614800
+    },
+    {
+      "seq": 325,
+      "kind": "final",
+      "atMs": 617591,
+      "refs": [
+        {
+          "id": "r63",
+          "revision": 1
+        }
+      ],
+      "beginMs": 607700,
+      "endMs": 617000,
+      "action": "introduce",
+      "reason": "case_intro"
+    },
+    {
+      "seq": 326,
+      "kind": "request",
+      "atMs": 617592,
+      "refs": [
+        {
+          "id": "r63",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 327,
+      "kind": "draft",
+      "atMs": 620974,
+      "refs": [
+        {
+          "id": "r64",
+          "revision": 0
+        }
+      ],
+      "beginMs": 617000,
+      "endMs": 620400
+    },
+    {
+      "seq": 328,
+      "kind": "decision",
+      "atMs": 621267,
+      "refs": [
+        {
+          "id": "r63",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 329,
+      "kind": "draft",
+      "atMs": 624714,
+      "refs": [
+        {
+          "id": "r64",
+          "revision": 0
+        }
+      ],
+      "beginMs": 617000,
+      "endMs": 624100
+    },
+    {
+      "seq": 330,
+      "kind": "final",
+      "atMs": 627571,
+      "refs": [
+        {
+          "id": "r64",
+          "revision": 1
+        }
+      ],
+      "beginMs": 617000,
+      "endMs": 626900,
+      "action": "hold",
+      "reason": "await_conclusion"
+    },
+    {
+      "seq": 331,
+      "kind": "request",
+      "atMs": 627571,
+      "refs": [
+        {
+          "id": "r64",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 332,
+      "kind": "decision",
+      "atMs": 630802,
+      "refs": [
+        {
+          "id": "r64",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 333,
+      "kind": "draft",
+      "atMs": 630877,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 0
+        }
+      ],
+      "beginMs": 626900,
+      "endMs": 630300
+    },
+    {
+      "seq": 334,
+      "kind": "draft",
+      "atMs": 634623,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 0
+        }
+      ],
+      "beginMs": 626900,
+      "endMs": 634000
+    },
+    {
+      "seq": 335,
+      "kind": "draft",
+      "atMs": 638370,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 0
+        }
+      ],
+      "beginMs": 626900,
+      "endMs": 637700
+    },
+    {
+      "seq": 336,
+      "kind": "final",
+      "atMs": 639733,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 1
+        }
+      ],
+      "beginMs": 626900,
+      "endMs": 639000,
+      "action": "hold",
+      "reason": "await_conclusion"
+    },
+    {
+      "seq": 337,
+      "kind": "request",
+      "atMs": 639734,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 338,
+      "kind": "decision",
+      "atMs": 642658,
+      "refs": [
+        {
+          "id": "r65",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 339,
+      "kind": "draft",
+      "atMs": 642977,
+      "refs": [
+        {
+          "id": "r66",
+          "revision": 0
+        }
+      ],
+      "beginMs": 639000,
+      "endMs": 642400
+    },
+    {
+      "seq": 340,
+      "kind": "draft",
+      "atMs": 646675,
+      "refs": [
+        {
+          "id": "r66",
+          "revision": 0
+        }
+      ],
+      "beginMs": 639000,
+      "endMs": 646100
+    },
+    {
+      "seq": 341,
+      "kind": "final",
+      "atMs": 648166,
+      "refs": [
+        {
+          "id": "r66",
+          "revision": 1
+        }
+      ],
+      "beginMs": 639000,
+      "endMs": 647500,
+      "action": "explain",
+      "reason": "summary_matches_return"
+    },
+    {
+      "seq": 342,
+      "kind": "request",
+      "atMs": 648166,
+      "refs": [
+        {
+          "id": "r66",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 343,
+      "kind": "decision",
+      "atMs": 651468,
+      "refs": [
+        {
+          "id": "r66",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 344,
+      "kind": "draft",
+      "atMs": 651477,
+      "refs": [
+        {
+          "id": "r67",
+          "revision": 0
+        }
+      ],
+      "beginMs": 647500,
+      "endMs": 650900
+    },
+    {
+      "seq": 345,
+      "kind": "draft",
+      "atMs": 655228,
+      "refs": [
+        {
+          "id": "r67",
+          "revision": 0
+        }
+      ],
+      "beginMs": 647500,
+      "endMs": 654600
+    },
+    {
+      "seq": 346,
+      "kind": "final",
+      "atMs": 658185,
+      "refs": [
+        {
+          "id": "r67",
+          "revision": 1
+        }
+      ],
+      "beginMs": 647500,
+      "endMs": 657500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 347,
+      "kind": "request",
+      "atMs": 658185,
+      "refs": [
+        {
+          "id": "r67",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 348,
+      "kind": "draft",
+      "atMs": 661468,
+      "refs": [
+        {
+          "id": "r68",
+          "revision": 0
+        }
+      ],
+      "beginMs": 657500,
+      "endMs": 660900
+    },
+    {
+      "seq": 349,
+      "kind": "decision",
+      "atMs": 661562,
+      "refs": [
+        {
+          "id": "r67",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 350,
+      "kind": "draft",
+      "atMs": 665221,
+      "refs": [
+        {
+          "id": "r68",
+          "revision": 0
+        }
+      ],
+      "beginMs": 657500,
+      "endMs": 664600
+    },
+    {
+      "seq": 351,
+      "kind": "final",
+      "atMs": 666857,
+      "refs": [
+        {
+          "id": "r68",
+          "revision": 1
+        }
+      ],
+      "beginMs": 657500,
+      "endMs": 666200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 352,
+      "kind": "request",
+      "atMs": 666857,
+      "refs": [
+        {
+          "id": "r68",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 353,
+      "kind": "draft",
+      "atMs": 670180,
+      "refs": [
+        {
+          "id": "r69",
+          "revision": 0
+        }
+      ],
+      "beginMs": 666200,
+      "endMs": 669600
+    },
+    {
+      "seq": 354,
+      "kind": "decision",
+      "atMs": 670231,
+      "refs": [
+        {
+          "id": "r68",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 355,
+      "kind": "draft",
+      "atMs": 673892,
+      "refs": [
+        {
+          "id": "r69",
+          "revision": 0
+        }
+      ],
+      "beginMs": 666200,
+      "endMs": 673300
+    },
+    {
+      "seq": 356,
+      "kind": "final",
+      "atMs": 675330,
+      "refs": [
+        {
+          "id": "r69",
+          "revision": 1
+        }
+      ],
+      "beginMs": 666200,
+      "endMs": 674700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 357,
+      "kind": "request",
+      "atMs": 675330,
+      "refs": [
+        {
+          "id": "r69",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 358,
+      "kind": "draft",
+      "atMs": 678676,
+      "refs": [
+        {
+          "id": "r70",
+          "revision": 0
+        }
+      ],
+      "beginMs": 674700,
+      "endMs": 678100
+    },
+    {
+      "seq": 359,
+      "kind": "decision",
+      "atMs": 679150,
+      "refs": [
+        {
+          "id": "r69",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 360,
+      "kind": "draft",
+      "atMs": 682431,
+      "refs": [
+        {
+          "id": "r70",
+          "revision": 0
+        }
+      ],
+      "beginMs": 674700,
+      "endMs": 681800
+    },
+    {
+      "seq": 361,
+      "kind": "final",
+      "atMs": 684074,
+      "refs": [
+        {
+          "id": "r70",
+          "revision": 1
+        }
+      ],
+      "beginMs": 674700,
+      "endMs": 683400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 362,
+      "kind": "request",
+      "atMs": 684074,
+      "refs": [
+        {
+          "id": "r70",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 363,
+      "kind": "decision",
+      "atMs": 687335,
+      "refs": [
+        {
+          "id": "r70",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 364,
+      "kind": "draft",
+      "atMs": 687372,
+      "refs": [
+        {
+          "id": "r71",
+          "revision": 0
+        }
+      ],
+      "beginMs": 683400,
+      "endMs": 686800
+    },
+    {
+      "seq": 365,
+      "kind": "draft",
+      "atMs": 691116,
+      "refs": [
+        {
+          "id": "r71",
+          "revision": 0
+        }
+      ],
+      "beginMs": 683400,
+      "endMs": 690500
+    },
+    {
+      "seq": 366,
+      "kind": "final",
+      "atMs": 693790,
+      "refs": [
+        {
+          "id": "r71",
+          "revision": 1
+        }
+      ],
+      "beginMs": 683400,
+      "endMs": 693100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 367,
+      "kind": "request",
+      "atMs": 693791,
+      "refs": [
+        {
+          "id": "r71",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 368,
+      "kind": "decision",
+      "atMs": 696980,
+      "refs": [
+        {
+          "id": "r71",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 369,
+      "kind": "draft",
+      "atMs": 697091,
+      "refs": [
+        {
+          "id": "r72",
+          "revision": 0
+        }
+      ],
+      "beginMs": 693100,
+      "endMs": 696500
+    },
+    {
+      "seq": 370,
+      "kind": "draft",
+      "atMs": 700818,
+      "refs": [
+        {
+          "id": "r72",
+          "revision": 0
+        }
+      ],
+      "beginMs": 693100,
+      "endMs": 700200
+    },
+    {
+      "seq": 371,
+      "kind": "final",
+      "atMs": 703186,
+      "refs": [
+        {
+          "id": "r72",
+          "revision": 1
+        }
+      ],
+      "beginMs": 693100,
+      "endMs": 702500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 372,
+      "kind": "request",
+      "atMs": 703186,
+      "refs": [
+        {
+          "id": "r72",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 373,
+      "kind": "decision",
+      "atMs": 706269,
+      "refs": [
+        {
+          "id": "r72",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 374,
+      "kind": "draft",
+      "atMs": 706453,
+      "refs": [
+        {
+          "id": "r73",
+          "revision": 0
+        }
+      ],
+      "beginMs": 702500,
+      "endMs": 705900
+    },
+    {
+      "seq": 375,
+      "kind": "draft",
+      "atMs": 710166,
+      "refs": [
+        {
+          "id": "r73",
+          "revision": 0
+        }
+      ],
+      "beginMs": 702500,
+      "endMs": 709600
+    },
+    {
+      "seq": 376,
+      "kind": "final",
+      "atMs": 711536,
+      "refs": [
+        {
+          "id": "r73",
+          "revision": 1
+        }
+      ],
+      "beginMs": 702500,
+      "endMs": 710900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 377,
+      "kind": "request",
+      "atMs": 711537,
+      "refs": [
+        {
+          "id": "r73",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 378,
+      "kind": "decision",
+      "atMs": 714708,
+      "refs": [
+        {
+          "id": "r73",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 379,
+      "kind": "draft",
+      "atMs": 714883,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 0
+        }
+      ],
+      "beginMs": 710900,
+      "endMs": 714300
+    },
+    {
+      "seq": 380,
+      "kind": "draft",
+      "atMs": 718641,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 0
+        }
+      ],
+      "beginMs": 710900,
+      "endMs": 718000
+    },
+    {
+      "seq": 381,
+      "kind": "draft",
+      "atMs": 722382,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 0
+        }
+      ],
+      "beginMs": 710900,
+      "endMs": 721700
+    },
+    {
+      "seq": 382,
+      "kind": "final",
+      "atMs": 723084,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 1
+        }
+      ],
+      "beginMs": 710900,
+      "endMs": 721900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 383,
+      "kind": "request",
+      "atMs": 723084,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 384,
+      "kind": "draft",
+      "atMs": 725883,
+      "refs": [
+        {
+          "id": "r75",
+          "revision": 0
+        }
+      ],
+      "beginMs": 721900,
+      "endMs": 725300
+    },
+    {
+      "seq": 385,
+      "kind": "decision",
+      "atMs": 725924,
+      "refs": [
+        {
+          "id": "r74",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 386,
+      "kind": "draft",
+      "atMs": 729644,
+      "refs": [
+        {
+          "id": "r75",
+          "revision": 0
+        }
+      ],
+      "beginMs": 721900,
+      "endMs": 729000
+    },
+    {
+      "seq": 387,
+      "kind": "final",
+      "atMs": 733125,
+      "refs": [
+        {
+          "id": "r75",
+          "revision": 1
+        }
+      ],
+      "beginMs": 721900,
+      "endMs": 732400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 388,
+      "kind": "request",
+      "atMs": 733126,
+      "refs": [
+        {
+          "id": "r75",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 389,
+      "kind": "draft",
+      "atMs": 736382,
+      "refs": [
+        {
+          "id": "r76",
+          "revision": 0
+        }
+      ],
+      "beginMs": 732400,
+      "endMs": 735800
+    },
+    {
+      "seq": 390,
+      "kind": "decision",
+      "atMs": 736552,
+      "refs": [
+        {
+          "id": "r75",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 391,
+      "kind": "draft",
+      "atMs": 740121,
+      "refs": [
+        {
+          "id": "r76",
+          "revision": 0
+        }
+      ],
+      "beginMs": 732400,
+      "endMs": 739500
+    },
+    {
+      "seq": 392,
+      "kind": "final",
+      "atMs": 741448,
+      "refs": [
+        {
+          "id": "r76",
+          "revision": 1
+        }
+      ],
+      "beginMs": 732400,
+      "endMs": 740800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 393,
+      "kind": "request",
+      "atMs": 741448,
+      "refs": [
+        {
+          "id": "r76",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 394,
+      "kind": "draft",
+      "atMs": 744778,
+      "refs": [
+        {
+          "id": "r77",
+          "revision": 0
+        }
+      ],
+      "beginMs": 740800,
+      "endMs": 744200
+    },
+    {
+      "seq": 395,
+      "kind": "decision",
+      "atMs": 744853,
+      "refs": [
+        {
+          "id": "r76",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 396,
+      "kind": "draft",
+      "atMs": 748508,
+      "refs": [
+        {
+          "id": "r77",
+          "revision": 0
+        }
+      ],
+      "beginMs": 740800,
+      "endMs": 747900
+    },
+    {
+      "seq": 397,
+      "kind": "final",
+      "atMs": 751687,
+      "refs": [
+        {
+          "id": "r77",
+          "revision": 1
+        }
+      ],
+      "beginMs": 740800,
+      "endMs": 751000,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 398,
+      "kind": "request",
+      "atMs": 751688,
+      "refs": [
+        {
+          "id": "r77",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 399,
+      "kind": "decision",
+      "atMs": 754945,
+      "refs": [
+        {
+          "id": "r77",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 400,
+      "kind": "draft",
+      "atMs": 754968,
+      "refs": [
+        {
+          "id": "r78",
+          "revision": 0
+        }
+      ],
+      "beginMs": 751000,
+      "endMs": 754400
+    },
+    {
+      "seq": 401,
+      "kind": "draft",
+      "atMs": 758708,
+      "refs": [
+        {
+          "id": "r78",
+          "revision": 0
+        }
+      ],
+      "beginMs": 751000,
+      "endMs": 758100
+    },
+    {
+      "seq": 402,
+      "kind": "final",
+      "atMs": 762175,
+      "refs": [
+        {
+          "id": "r78",
+          "revision": 1
+        }
+      ],
+      "beginMs": 751000,
+      "endMs": 761500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 403,
+      "kind": "request",
+      "atMs": 762175,
+      "refs": [
+        {
+          "id": "r78",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 404,
+      "kind": "draft",
+      "atMs": 765477,
+      "refs": [
+        {
+          "id": "r79",
+          "revision": 0
+        }
+      ],
+      "beginMs": 761500,
+      "endMs": 764900
+    },
+    {
+      "seq": 405,
+      "kind": "decision",
+      "atMs": 766085,
+      "refs": [
+        {
+          "id": "r78",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 406,
+      "kind": "draft",
+      "atMs": 769231,
+      "refs": [
+        {
+          "id": "r79",
+          "revision": 0
+        }
+      ],
+      "beginMs": 761500,
+      "endMs": 768600
+    },
+    {
+      "seq": 407,
+      "kind": "final",
+      "atMs": 773020,
+      "refs": [
+        {
+          "id": "r79",
+          "revision": 1
+        }
+      ],
+      "beginMs": 761500,
+      "endMs": 772300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 408,
+      "kind": "request",
+      "atMs": 773021,
+      "refs": [
+        {
+          "id": "r79",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 409,
+      "kind": "draft",
+      "atMs": 776269,
+      "refs": [
+        {
+          "id": "r80",
+          "revision": 0
+        }
+      ],
+      "beginMs": 772300,
+      "endMs": 775700
+    },
+    {
+      "seq": 410,
+      "kind": "decision",
+      "atMs": 776902,
+      "refs": [
+        {
+          "id": "r79",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 411,
+      "kind": "draft",
+      "atMs": 780042,
+      "refs": [
+        {
+          "id": "r80",
+          "revision": 0
+        }
+      ],
+      "beginMs": 772300,
+      "endMs": 779400
+    },
+    {
+      "seq": 412,
+      "kind": "final",
+      "atMs": 781984,
+      "refs": [
+        {
+          "id": "r80",
+          "revision": 1
+        }
+      ],
+      "beginMs": 772300,
+      "endMs": 781300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 413,
+      "kind": "request",
+      "atMs": 781985,
+      "refs": [
+        {
+          "id": "r80",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 414,
+      "kind": "draft",
+      "atMs": 785264,
+      "refs": [
+        {
+          "id": "r81",
+          "revision": 0
+        }
+      ],
+      "beginMs": 781300,
+      "endMs": 784700
+    },
+    {
+      "seq": 415,
+      "kind": "decision",
+      "atMs": 785276,
+      "refs": [
+        {
+          "id": "r80",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 416,
+      "kind": "draft",
+      "atMs": 789033,
+      "refs": [
+        {
+          "id": "r81",
+          "revision": 0
+        }
+      ],
+      "beginMs": 781300,
+      "endMs": 788400
+    },
+    {
+      "seq": 417,
+      "kind": "final",
+      "atMs": 790246,
+      "refs": [
+        {
+          "id": "r81",
+          "revision": 1
+        }
+      ],
+      "beginMs": 781300,
+      "endMs": 789600,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 418,
+      "kind": "request",
+      "atMs": 790246,
+      "refs": [
+        {
+          "id": "r81",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 419,
+      "kind": "draft",
+      "atMs": 793580,
+      "refs": [
+        {
+          "id": "r82",
+          "revision": 0
+        }
+      ],
+      "beginMs": 789600,
+      "endMs": 793000
+    },
+    {
+      "seq": 420,
+      "kind": "decision",
+      "atMs": 793968,
+      "refs": [
+        {
+          "id": "r81",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 421,
+      "kind": "draft",
+      "atMs": 797308,
+      "refs": [
+        {
+          "id": "r82",
+          "revision": 0
+        }
+      ],
+      "beginMs": 789600,
+      "endMs": 796700
+    },
+    {
+      "seq": 422,
+      "kind": "final",
+      "atMs": 800884,
+      "refs": [
+        {
+          "id": "r82",
+          "revision": 1
+        }
+      ],
+      "beginMs": 789600,
+      "endMs": 800200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 423,
+      "kind": "request",
+      "atMs": 800884,
+      "refs": [
+        {
+          "id": "r82",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 424,
+      "kind": "draft",
+      "atMs": 804165,
+      "refs": [
+        {
+          "id": "r83",
+          "revision": 0
+        }
+      ],
+      "beginMs": 800200,
+      "endMs": 803600
+    },
+    {
+      "seq": 425,
+      "kind": "decision",
+      "atMs": 804564,
+      "refs": [
+        {
+          "id": "r82",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 426,
+      "kind": "draft",
+      "atMs": 807894,
+      "refs": [
+        {
+          "id": "r83",
+          "revision": 0
+        }
+      ],
+      "beginMs": 800200,
+      "endMs": 807300
+    },
+    {
+      "seq": 427,
+      "kind": "final",
+      "atMs": 809236,
+      "refs": [
+        {
+          "id": "r83",
+          "revision": 1
+        }
+      ],
+      "beginMs": 800200,
+      "endMs": 808600,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 428,
+      "kind": "request",
+      "atMs": 809237,
+      "refs": [
+        {
+          "id": "r83",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 429,
+      "kind": "draft",
+      "atMs": 812591,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 0
+        }
+      ],
+      "beginMs": 808600,
+      "endMs": 812000
+    },
+    {
+      "seq": 430,
+      "kind": "decision",
+      "atMs": 812615,
+      "refs": [
+        {
+          "id": "r83",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 431,
+      "kind": "draft",
+      "atMs": 816326,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 0
+        }
+      ],
+      "beginMs": 808600,
+      "endMs": 815700
+    },
+    {
+      "seq": 432,
+      "kind": "draft",
+      "atMs": 820072,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 0
+        }
+      ],
+      "beginMs": 808600,
+      "endMs": 819400
+    },
+    {
+      "seq": 433,
+      "kind": "final",
+      "atMs": 821643,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 1
+        }
+      ],
+      "beginMs": 808600,
+      "endMs": 820900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 434,
+      "kind": "request",
+      "atMs": 821643,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 435,
+      "kind": "draft",
+      "atMs": 824874,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 0
+        }
+      ],
+      "beginMs": 820900,
+      "endMs": 824300
+    },
+    {
+      "seq": 436,
+      "kind": "decision",
+      "atMs": 825684,
+      "refs": [
+        {
+          "id": "r84",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 437,
+      "kind": "draft",
+      "atMs": 828617,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 0
+        }
+      ],
+      "beginMs": 820900,
+      "endMs": 828000
+    },
+    {
+      "seq": 438,
+      "kind": "draft",
+      "atMs": 832355,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 0
+        }
+      ],
+      "beginMs": 820900,
+      "endMs": 831700
+    },
+    {
+      "seq": 439,
+      "kind": "final",
+      "atMs": 833494,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 1
+        }
+      ],
+      "beginMs": 820900,
+      "endMs": 832800,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 440,
+      "kind": "request",
+      "atMs": 833495,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 441,
+      "kind": "draft",
+      "atMs": 836772,
+      "refs": [
+        {
+          "id": "r86",
+          "revision": 0
+        }
+      ],
+      "beginMs": 832800,
+      "endMs": 836200
+    },
+    {
+      "seq": 442,
+      "kind": "decision",
+      "atMs": 837692,
+      "refs": [
+        {
+          "id": "r85",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 443,
+      "kind": "draft",
+      "atMs": 840525,
+      "refs": [
+        {
+          "id": "r86",
+          "revision": 0
+        }
+      ],
+      "beginMs": 832800,
+      "endMs": 839900
+    },
+    {
+      "seq": 444,
+      "kind": "final",
+      "atMs": 842881,
+      "refs": [
+        {
+          "id": "r86",
+          "revision": 1
+        }
+      ],
+      "beginMs": 832800,
+      "endMs": 842200,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 445,
+      "kind": "request",
+      "atMs": 842881,
+      "refs": [
+        {
+          "id": "r86",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 446,
+      "kind": "draft",
+      "atMs": 846179,
+      "refs": [
+        {
+          "id": "r87",
+          "revision": 0
+        }
+      ],
+      "beginMs": 842200,
+      "endMs": 845600
+    },
+    {
+      "seq": 447,
+      "kind": "decision",
+      "atMs": 846790,
+      "refs": [
+        {
+          "id": "r86",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 448,
+      "kind": "draft",
+      "atMs": 849916,
+      "refs": [
+        {
+          "id": "r87",
+          "revision": 0
+        }
+      ],
+      "beginMs": 842200,
+      "endMs": 849300
+    },
+    {
+      "seq": 449,
+      "kind": "final",
+      "atMs": 852991,
+      "refs": [
+        {
+          "id": "r87",
+          "revision": 1
+        }
+      ],
+      "beginMs": 842200,
+      "endMs": 852300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 450,
+      "kind": "request",
+      "atMs": 852992,
+      "refs": [
+        {
+          "id": "r87",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 451,
+      "kind": "draft",
+      "atMs": 856274,
+      "refs": [
+        {
+          "id": "r88",
+          "revision": 0
+        }
+      ],
+      "beginMs": 852300,
+      "endMs": 855700
+    },
+    {
+      "seq": 452,
+      "kind": "decision",
+      "atMs": 856697,
+      "refs": [
+        {
+          "id": "r87",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 453,
+      "kind": "draft",
+      "atMs": 860017,
+      "refs": [
+        {
+          "id": "r88",
+          "revision": 0
+        }
+      ],
+      "beginMs": 852300,
+      "endMs": 859400
+    },
+    {
+      "seq": 454,
+      "kind": "final",
+      "atMs": 861946,
+      "refs": [
+        {
+          "id": "r88",
+          "revision": 1
+        }
+      ],
+      "beginMs": 852300,
+      "endMs": 861300,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 455,
+      "kind": "request",
+      "atMs": 861946,
+      "refs": [
+        {
+          "id": "r88",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 456,
+      "kind": "draft",
+      "atMs": 865278,
+      "refs": [
+        {
+          "id": "r89",
+          "revision": 0
+        }
+      ],
+      "beginMs": 861300,
+      "endMs": 864700
+    },
+    {
+      "seq": 457,
+      "kind": "decision",
+      "atMs": 865708,
+      "refs": [
+        {
+          "id": "r88",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 458,
+      "kind": "draft",
+      "atMs": 869023,
+      "refs": [
+        {
+          "id": "r89",
+          "revision": 0
+        }
+      ],
+      "beginMs": 861300,
+      "endMs": 868400
+    },
+    {
+      "seq": 459,
+      "kind": "final",
+      "atMs": 872598,
+      "refs": [
+        {
+          "id": "r89",
+          "revision": 1
+        }
+      ],
+      "beginMs": 861300,
+      "endMs": 871900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 460,
+      "kind": "request",
+      "atMs": 872598,
+      "refs": [
+        {
+          "id": "r89",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 461,
+      "kind": "draft",
+      "atMs": 875874,
+      "refs": [
+        {
+          "id": "r90",
+          "revision": 0
+        }
+      ],
+      "beginMs": 871900,
+      "endMs": 875300
+    },
+    {
+      "seq": 462,
+      "kind": "decision",
+      "atMs": 876915,
+      "refs": [
+        {
+          "id": "r89",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 463,
+      "kind": "draft",
+      "atMs": 879598,
+      "refs": [
+        {
+          "id": "r90",
+          "revision": 0
+        }
+      ],
+      "beginMs": 871900,
+      "endMs": 879000
+    },
+    {
+      "seq": 464,
+      "kind": "final",
+      "atMs": 882079,
+      "refs": [
+        {
+          "id": "r90",
+          "revision": 1
+        }
+      ],
+      "beginMs": 871900,
+      "endMs": 881400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 465,
+      "kind": "request",
+      "atMs": 882079,
+      "refs": [
+        {
+          "id": "r90",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 466,
+      "kind": "draft",
+      "atMs": 885378,
+      "refs": [
+        {
+          "id": "r91",
+          "revision": 0
+        }
+      ],
+      "beginMs": 881400,
+      "endMs": 884800
+    },
+    {
+      "seq": 467,
+      "kind": "decision",
+      "atMs": 885609,
+      "refs": [
+        {
+          "id": "r90",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 468,
+      "kind": "draft",
+      "atMs": 889111,
+      "refs": [
+        {
+          "id": "r91",
+          "revision": 0
+        }
+      ],
+      "beginMs": 881400,
+      "endMs": 888500
+    },
+    {
+      "seq": 469,
+      "kind": "final",
+      "atMs": 892575,
+      "refs": [
+        {
+          "id": "r91",
+          "revision": 1
+        }
+      ],
+      "beginMs": 881400,
+      "endMs": 891900,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 470,
+      "kind": "request",
+      "atMs": 892575,
+      "refs": [
+        {
+          "id": "r91",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 471,
+      "kind": "draft",
+      "atMs": 895862,
+      "refs": [
+        {
+          "id": "r92",
+          "revision": 0
+        }
+      ],
+      "beginMs": 891900,
+      "endMs": 895300
+    },
+    {
+      "seq": 472,
+      "kind": "decision",
+      "atMs": 896114,
+      "refs": [
+        {
+          "id": "r91",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 473,
+      "kind": "draft",
+      "atMs": 899595,
+      "refs": [
+        {
+          "id": "r92",
+          "revision": 0
+        }
+      ],
+      "beginMs": 891900,
+      "endMs": 899000
+    },
+    {
+      "seq": 474,
+      "kind": "final",
+      "atMs": 903064,
+      "refs": [
+        {
+          "id": "r92",
+          "revision": 1
+        }
+      ],
+      "beginMs": 891900,
+      "endMs": 902400,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 475,
+      "kind": "request",
+      "atMs": 903064,
+      "refs": [
+        {
+          "id": "r92",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 476,
+      "kind": "draft",
+      "atMs": 906390,
+      "refs": [
+        {
+          "id": "r93",
+          "revision": 0
+        }
+      ],
+      "beginMs": 902400,
+      "endMs": 905800
+    },
+    {
+      "seq": 477,
+      "kind": "decision",
+      "atMs": 907527,
+      "refs": [
+        {
+          "id": "r92",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 478,
+      "kind": "draft",
+      "atMs": 910155,
+      "refs": [
+        {
+          "id": "r93",
+          "revision": 0
+        }
+      ],
+      "beginMs": 902400,
+      "endMs": 909500
+    },
+    {
+      "seq": 479,
+      "kind": "final",
+      "atMs": 912788,
+      "refs": [
+        {
+          "id": "r93",
+          "revision": 1
+        }
+      ],
+      "beginMs": 902400,
+      "endMs": 912100,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 480,
+      "kind": "request",
+      "atMs": 912789,
+      "refs": [
+        {
+          "id": "r93",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 481,
+      "kind": "draft",
+      "atMs": 916135,
+      "refs": [
+        {
+          "id": "r94",
+          "revision": 0
+        }
+      ],
+      "beginMs": 912100,
+      "endMs": 915500
+    },
+    {
+      "seq": 482,
+      "kind": "decision",
+      "atMs": 916677,
+      "refs": [
+        {
+          "id": "r93",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 483,
+      "kind": "draft",
+      "atMs": 919812,
+      "refs": [
+        {
+          "id": "r94",
+          "revision": 0
+        }
+      ],
+      "beginMs": 912100,
+      "endMs": 919200
+    },
+    {
+      "seq": 484,
+      "kind": "final",
+      "atMs": 921148,
+      "refs": [
+        {
+          "id": "r94",
+          "revision": 1
+        }
+      ],
+      "beginMs": 912100,
+      "endMs": 920500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 485,
+      "kind": "request",
+      "atMs": 921148,
+      "refs": [
+        {
+          "id": "r94",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 486,
+      "kind": "draft",
+      "atMs": 924452,
+      "refs": [
+        {
+          "id": "r95",
+          "revision": 0
+        }
+      ],
+      "beginMs": 920500,
+      "endMs": 923900
+    },
+    {
+      "seq": 487,
+      "kind": "decision",
+      "atMs": 925236,
+      "refs": [
+        {
+          "id": "r94",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 488,
+      "kind": "draft",
+      "atMs": 928198,
+      "refs": [
+        {
+          "id": "r95",
+          "revision": 0
+        }
+      ],
+      "beginMs": 920500,
+      "endMs": 927600
+    },
+    {
+      "seq": 489,
+      "kind": "final",
+      "atMs": 931339,
+      "refs": [
+        {
+          "id": "r95",
+          "revision": 1
+        }
+      ],
+      "beginMs": 920500,
+      "endMs": 930700,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 490,
+      "kind": "request",
+      "atMs": 931339,
+      "refs": [
+        {
+          "id": "r95",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 491,
+      "kind": "draft",
+      "atMs": 934674,
+      "refs": [
+        {
+          "id": "r96",
+          "revision": 0
+        }
+      ],
+      "beginMs": 930700,
+      "endMs": 934100
+    },
+    {
+      "seq": 492,
+      "kind": "decision",
+      "atMs": 935642,
+      "refs": [
+        {
+          "id": "r95",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 493,
+      "kind": "draft",
+      "atMs": 938385,
+      "refs": [
+        {
+          "id": "r96",
+          "revision": 0
+        }
+      ],
+      "beginMs": 930700,
+      "endMs": 937800
+    },
+    {
+      "seq": 494,
+      "kind": "final",
+      "atMs": 940132,
+      "refs": [
+        {
+          "id": "r96",
+          "revision": 1
+        }
+      ],
+      "beginMs": 930700,
+      "endMs": 939500,
+      "action": "pass",
+      "reason": "no_control"
+    },
+    {
+      "seq": 495,
+      "kind": "request",
+      "atMs": 940133,
+      "refs": [
+        {
+          "id": "r96",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "seq": 496,
+      "kind": "decision",
+      "atMs": 944549,
+      "refs": [
+        {
+          "id": "r96",
+          "revision": 1
+        }
+      ]
+    }
+  ]
+}

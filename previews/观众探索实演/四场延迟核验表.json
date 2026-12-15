@@ -1,0 +1,178 @@
+[
+  {
+    "scene": "演讲",
+    "sourceSha256": "",
+    "fresh": false,
+    "synchronized": false,
+    "annotators": [],
+    "privacyLeaks": null,
+    "clauses": [
+      {
+        "id": "001",
+        "speechEndMs": null,
+        "eligible": null,
+        "reason": "",
+        "旧版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        },
+        "新版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scene": "项目会议",
+    "sourceSha256": "",
+    "fresh": false,
+    "synchronized": false,
+    "annotators": [],
+    "privacyLeaks": null,
+    "clauses": [
+      {
+        "id": "001",
+        "speechEndMs": null,
+        "eligible": null,
+        "reason": "",
+        "旧版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        },
+        "新版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scene": "辩论",
+    "sourceSha256": "",
+    "fresh": false,
+    "synchronized": false,
+    "annotators": [],
+    "privacyLeaks": null,
+    "clauses": [
+      {
+        "id": "001",
+        "speechEndMs": null,
+        "eligible": null,
+        "reason": "",
+        "旧版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        },
+        "新版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scene": "技术演示",
+    "sourceSha256": "",
+    "fresh": false,
+    "synchronized": false,
+    "annotators": [],
+    "privacyLeaks": null,
+    "clauses": [
+      {
+        "id": "001",
+        "speechEndMs": null,
+        "eligible": null,
+        "reason": "",
+        "旧版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        },
+        "新版": {
+          "大屏": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机甲": {
+            "firstMs": null,
+            "corrections": null
+          },
+          "手机乙": {
+            "firstMs": null,
+            "corrections": null
+          }
+        }
+      }
+    ]
+  }
+]

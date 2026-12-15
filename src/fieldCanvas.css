@@ -142,6 +142,14 @@
     serif;
   letter-spacing: 0.015em;
 }
+.field-v2 .field-core.is-priority .field-piece::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: inherit;
+  border: 2px solid color-mix(in srgb, currentColor 67%, transparent);
+  pointer-events: none;
+}
 .field-core .field-words small {
   color: inherit;
   opacity: 0.9;
@@ -335,4 +343,1133 @@
 }
 .field-overview .is-excerpt.field-note {
   opacity: 1;
+}
+
+/* The public diagram and every close-up share this same coordinate space. */
+.field-root {
+  --f-rebut: #b85138;
+}
+.field-root.field-dark {
+  --f-rebut: #ffb59c;
+}
+.field-v2 .field-note .field-piece,
+.field-v2 .field-note:has(.field-play) .field-piece {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 11px;
+  padding: 20px 22px;
+  border-radius: 21px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--f-color) 5%, var(--f-surface)),
+    var(--f-surface) 69%
+  );
+  box-shadow: 0 5px 16px #11372809;
+}
+.field-v2 .field-panel-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.field-v2 .field-note .field-words small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+}
+.field-v2 .field-note .field-words small::before {
+  content: '';
+  display: block;
+  width: 1em;
+  height: 3px;
+  flex: none;
+  background: currentColor;
+}
+.field-v2 .field-note strong {
+  font-weight: 650;
+  line-height: 1.32;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.field-v2 .field-quote {
+  display: block;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--f-divider);
+  padding: 9px 0 0;
+  font-size: 21px;
+  color: var(--f-sub);
+  line-height: 1.42;
+}
+.field-v2 .field-figure {
+  flex: 0 0 132px;
+  display: grid;
+  position: relative;
+  place-items: center;
+}
+.field-v2 .field-figure .field-art {
+  width: 132px;
+  height: 132px;
+  border-radius: 15px;
+}
+.field-v2 .field-figure span {
+  position: absolute;
+  bottom: -4px;
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 16px;
+  background: var(--f-ink);
+  color: var(--f-paper);
+}
+.field-v2 .field-play {
+  right: -9px;
+  top: -9px;
+  box-shadow:
+    0 0 0 3px var(--f-surface),
+    0 2px 9px #11372824;
+}
+.field-v2 .field-node:is(.is-near, .is-speaking) .field-piece {
+  box-shadow:
+    0 0 0 6px var(--f-paper),
+    0 0 0 10px color-mix(in srgb, var(--f-color) 56%, transparent);
+}
+.field-v2 .field-comparison {
+  width: 132px;
+  font-variant-numeric: tabular-nums;
+  color: var(--f-color);
+  gap: 9px;
+}
+.field-v2 .field-panel-main:has(.field-series) {
+  flex-direction: column;
+  align-items: stretch;
+}
+.field-v2 .field-series {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  gap: 5px 14px;
+  font-size: 21px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.field-v2 .field-series > span {
+  display: contents;
+}
+.field-v2 .field-series i {
+  background-color: var(--f-color);
+  height: 12px;
+}
+.field-v2 .field-series b {
+  text-align: right;
+}
+.field-v2 .field-comparison b {
+  font-size: 25px;
+}
+.field-v2 .field-comparison em {
+  margin-left: 4px;
+  font:
+    500 16px/1.1 system-ui,
+    sans-serif;
+}
+.field-v2 .field-comparison .field-delta {
+  margin: 0;
+  letter-spacing: 0;
+  font-weight: 650;
+  font-size: 18px;
+}
+.field-v2 .field-percent {
+  width: 124px;
+  height: 124px;
+  padding: 13px;
+}
+.field-v2 .field-percent b {
+  font-size: 25px;
+}
+.field-v2 .field-node[data-visual='evidence'] .field-quote {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+  font-weight: 550;
+}
+.field-count {
+  display: none;
+}
+.field-v2 .field-direction {
+  position: absolute;
+  inset: auto auto 18px 50%;
+  transform: translateX(-50%);
+  background: var(--f-ink);
+  color: var(--f-paper);
+  border-radius: 20px;
+  padding: 8px 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 88%;
+  overflow: hidden;
+  font-size: clamp(15px, 1.15vw, 23px);
+  pointer-events: none;
+}
+.field-v2 [data-read='discussion']:not(:focus-within) :is(.field-quote, .field-figure, .field-play),
+.field-v2
+  [data-read='discussion']:not(:focus-within)
+  .field-panel-main
+  > :is(.field-comparison, .field-percent, .field-series) {
+  display: none;
+}
+.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece,
+.field-v2 [data-read='pin']:not(:focus-within) .field-piece {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  justify-content: center;
+  align-items: center;
+}
+.field-v2 :is([data-read='mark'], [data-read='pin']):not(:focus-within):not(.is-speaking) .field-piece > *,
+.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-play {
+  display: none;
+}
+.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece::after,
+.field-v2 [data-read='pin']:not(:focus-within) .field-piece::after {
+  content: '';
+  display: block;
+  width: min(62%, 256px);
+  max-height: 50%;
+  height: calc(7px * var(--read-scale));
+  border-radius: 60px;
+  background: var(--f-color);
+  opacity: 0.28;
+}
+.field-v2 [data-read='pin']:not(:focus-within) .field-piece::after {
+  width: min(90%, 160px);
+  height: min(90%, 85px);
+  opacity: 1;
+}
+.field-v2 [data-read='mark'] .field-piece:hover::after {
+  opacity: 0.7;
+}
+.field-v2 [data-read='headline']:not(:focus-within) .field-piece {
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(100%, 114px);
+  border-radius: 18px;
+  color: var(--f-ink);
+  background: color-mix(in srgb, var(--f-color) 4%, var(--f-surface));
+}
+.field-v2 .field-note[data-read='headline']:not(.is-speaking):not(.is-near) {
+  opacity: 1;
+}
+.field-v2 [data-read='headline']:not(:focus-within) :is(.field-quote, .field-play, .field-words small),
+.field-v2 [data-read='headline']:not(:focus-within) .field-panel-main > :not(.field-words) {
+  display: none;
+}
+.field-v2 [data-read='headline']:not(:focus-within) .field-words strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 29px;
+  line-height: 1.3;
+  font-weight: 560;
+}
+.field-v2 [data-read='title'] {
+  z-index: 2;
+}
+.field-v2 .field-group[data-read='title'] .field-piece {
+  color: var(--f-ink);
+  background: color-mix(in srgb, var(--f-color) 12%, var(--f-surface));
+  border: 1px solid var(--f-color);
+}
+.field-v2 [data-reading='overview'] [data-read='headline'] .field-words strong {
+  font-size: clamp(29px, calc(15px * var(--read-scale)), 39px);
+}
+.field-v2 [data-reading='overview'] .field-wire-label {
+  transform: scale(clamp(1, calc(0.71 * var(--read-scale)), 1.86));
+}
+.field-v2 [data-read='title'] .field-piece {
+  position: absolute;
+  top: calc(50% + var(--read-dy));
+  left: calc(50% + var(--read-dx));
+  width: var(--read-w);
+  height: var(--read-h);
+  transform: translate(-50%, -50%) scale(var(--read-scale));
+  padding: 0 calc(0.56 * var(--read-size));
+  gap: calc(0.25 * var(--read-size));
+  border-radius: 2em;
+  box-shadow: 0 0 0 3px var(--f-paper);
+}
+.field-v2 [data-read='title'] strong {
+  font-size: var(--read-size);
+  line-height: 1.42;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  letter-spacing: 0;
+}
+.field-v2 [data-read='title'] small,
+.field-v2 [data-read='title'] .field-art {
+  display: none;
+}
+.field-v2 [data-read='title'] .field-count {
+  display: block;
+  font-size: calc(0.7 * var(--read-size));
+  font-weight: 650;
+  border-left: 1px solid currentColor;
+  padding-left: 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+.field-v2 .is-collection .field-piece {
+  border-radius: 24px;
+  outline: 2px solid var(--f-color);
+  outline-offset: 5px;
+}
+.field-v2
+  [data-dense='true']
+  .field-core:not(.is-collection):not(.is-priority)[data-read='title']
+  .field-piece {
+  background: color-mix(in srgb, var(--f-color) 9%, var(--f-surface));
+  color: var(--f-ink);
+  border: 1px solid color-mix(in srgb, var(--f-color) 42%, var(--f-surface));
+}
+.field-v2 [data-reading='overview'] .field-zone {
+  opacity: 0.6;
+}
+.field-v2 .field-wires [data-clipped] {
+  opacity: 0;
+}
+.field-v2 [data-dense='true'] .field-wires [data-kind='local'] {
+  opacity: 0.18;
+}
+.field-v2 [data-dense='true'] [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece::after {
+  width: 100%;
+  height: min(44%, calc(5px * var(--read-scale)));
+  opacity: 0.18;
+}
+.field-v2 [data-reading='overview'] .field-wires [data-kind] > path {
+  stroke-width: max(1.5px, calc(2px * var(--read-scale)));
+}
+
+.field-v2 .field-node[data-visual='formula']:not([data-read='mark']) .field-piece {
+  gap: 10px;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--f-color) 9%, var(--f-surface)),
+    var(--f-surface) 80%
+  );
+}
+.field-v2 .field-piece .field-formula-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--f-color);
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+.field-v2 .field-formula-label::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--f-divider);
+}
+.field-v2 .field-equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  min-height: 75px;
+  flex: 1;
+}
+.field-v2 .field-equation > span {
+  width: max-content;
+  line-height: 1.3;
+  text-align: center;
+}
+.field-v2 .field-equation .is-plain {
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.field-v2 .field-equation .is-wrapped {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0.44em 0.18em;
+}
+.field-v2 .field-equation mtext {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
+  font-weight: 600;
+}
+.field-v2 .field-equation .is-current {
+  color: var(--f-color);
+  background: color-mix(in srgb, var(--f-color) 17%, transparent);
+}
+.field-v2 :is(.field-result, .field-bindings) {
+  padding-top: 8px;
+  text-align: center;
+  border-top: 1px solid var(--f-divider);
+  color: var(--f-sub);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.field-v2 .field-result b {
+  margin-left: 14px;
+  color: var(--f-color);
+  font-size: 26px;
+}
+.field-v2
+  .field-node[data-visual='formula'][data-read='headline']:not(:focus-within)
+  :is(.field-formula-label, .field-bindings, .field-result) {
+  display: none;
+}
+.field-v2 .field-node[data-visual='formula'][data-read='headline']:not(:focus-within) .field-piece {
+  padding: 12px 22px;
+  height: auto;
+  max-height: 100%;
+}
+.field-node.is-mentioned .field-piece {
+  outline: 5px solid var(--f-color);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--f-color) 14%, transparent);
+}
+.field-mention {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.52em 0.9em;
+  background: #104f46;
+  color: #fffdf4;
+  font: 600 clamp(18px, 1.5vw, 34px)/1.3 system-ui;
+  border-radius: 0.55em;
+  box-shadow: 0 4px 18px #17332c1c;
+  pointer-events: none;
+}
+.field-mention span {
+  color: #f4d595;
+  font-size: 0.72em;
+}
+
+/* A topic's framing and typography belong to the world, including crops.
+   The navigation row below is the only screen-space layer. */
+.field-root.field-v2 {
+  --f-dots: color-mix(in srgb, var(--f-ink) 10%, transparent);
+}
+.field-v2 .field-core.is-opening .field-piece {
+  background: transparent;
+  color: var(--f-ink);
+  box-shadow: none;
+  border-radius: 0;
+}
+.field-v2 .field-core.is-opening strong {
+  text-wrap: balance;
+  line-height: 1.35;
+}
+.field-v2 .field-wait {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--f-sub);
+  font-size: clamp(15px, 1.45vw, 32px);
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.field-v2 .field-wait i {
+  width: 0.48em;
+  height: 0.48em;
+  border-radius: 50%;
+  background: var(--f-wire);
+  box-shadow: 0 0 0 0.22em color-mix(in srgb, var(--f-wire) 18%, transparent);
+}
+.field-v2 .field-title-clause {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+}
+.field-v2 .field-signature {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 23px;
+  margin-bottom: 32px;
+  font:
+    640 25px/1.3 'Songti SC',
+    'Noto Serif CJK SC',
+    serif;
+  color: var(--f-color);
+  letter-spacing: 0.18em;
+}
+.field-v2 .field-signature::before,
+.field-v2 .field-signature::after {
+  content: '';
+  width: 98px;
+  height: 2px;
+  background: color-mix(in srgb, var(--f-color) 50%, transparent);
+}
+.field-v2 [data-read='title'] .field-signature {
+  display: none;
+}
+.field-v2 .field-zone.is-topic {
+  border: 1.6px solid color-mix(in srgb, var(--f-color) 19%, transparent);
+  border-radius: 40px;
+  background-color: color-mix(in srgb, var(--f-color) 4%, var(--f-paper));
+}
+.field-v2 .field-zone.is-topic.is-priority {
+  background-color: color-mix(in srgb, var(--f-color) 8%, var(--f-paper));
+  border-color: color-mix(in srgb, var(--f-color) 40%, var(--f-paper));
+}
+.field-v2 .field-zone.is-section {
+  border-radius: 30px;
+  background-color: color-mix(in srgb, var(--f-color) 6%, var(--f-surface));
+}
+.field-v2 .field-core[data-composition='heading']:not([data-read='title'], [data-read='pin']) .field-piece {
+  border-radius: 16px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--f-color) 70%, var(--f-ink));
+  padding: 12px 25px;
+}
+.field-v2
+  .field-core[data-composition='heading'].is-priority:not([data-read='title'], [data-read='pin'])
+  .field-piece {
+  background: var(--f-color);
+  color: var(--f-surface);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--f-color) 15%, transparent);
+}
+.field-v2
+  .field-core[data-composition='heading']:not(.is-priority, [data-read='title'], [data-read='pin'])::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 38px);
+  width: 76px;
+  bottom: -6px;
+  height: 4px;
+  border-radius: 10px;
+  background: var(--f-color);
+}
+.field-v2 [data-composition='heading'].is-priority[data-read='title'] .field-piece {
+  outline: 3px solid var(--f-color);
+  outline-offset: 4px;
+}
+.field-v2 [data-composition='heading']:not(.is-priority)[data-read='title'] .field-piece {
+  outline: none;
+  background: color-mix(in srgb, var(--f-color) 10%, var(--f-surface));
+  border: 1px solid color-mix(in srgb, var(--f-color) 50%, var(--f-surface));
+  color: var(--f-ink);
+}
+.field-v2 [data-composition='section'].field-group:not([data-read='title']) .field-piece {
+  padding: 8px 16px;
+}
+.field-v2
+  .field-note[data-composition]:is([data-read='detail'], [data-read='discussion'], [data-read='outside'])
+  .field-piece {
+  background: var(--f-surface);
+  border-color: color-mix(in srgb, var(--f-color) 21%, var(--f-paper));
+  border-radius: 21px;
+  padding: 19px 26px;
+  box-shadow: 0 5px 10px #132d2b06;
+}
+.field-v2 .field-note[data-composition].is-near .field-piece {
+  border-color: color-mix(in srgb, var(--f-color) 91%, var(--f-ink));
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--f-color) 91%, var(--f-ink)),
+    0 8px 26px color-mix(in srgb, var(--f-color) 12%, transparent);
+  background: linear-gradient(
+    120deg,
+    var(--f-surface),
+    color-mix(in srgb, var(--f-color) 4%, var(--f-surface))
+  );
+}
+.field-v2 .field-note[data-composition] .field-words small {
+  letter-spacing: 0.04em;
+  gap: 13px;
+  color: color-mix(in srgb, var(--f-color) 83%, var(--f-ink));
+  margin-bottom: 12px;
+}
+.field-v2 .field-note[data-composition] .field-words small::before {
+  display: none;
+}
+.field-v2 .field-note[data-composition] .field-ordinal {
+  letter-spacing: 0.02em;
+  font:
+    600 20px/1.2 Georgia,
+    serif;
+  padding-right: 11px;
+  border-right: 1.5px solid color-mix(in srgb, currentColor 39%, transparent);
+}
+.field-v2 .field-note[data-composition] .field-words strong {
+  text-wrap: pretty;
+  line-height: 1.37;
+  letter-spacing: -0.01em;
+}
+.field-v2 .field-note[data-composition].is-near .field-words strong {
+  font-weight: 700;
+}
+.field-v2 .field-node.is-neighbor,
+.field-v2 .field-zone.is-neighbor {
+  opacity: 0.19;
+}
+.field-v2 .field-node.is-neighbor:is(:hover, :focus-within, .is-mentioned),
+.field-v2 [data-reading='overview'] .field-node.is-neighbor {
+  opacity: 1;
+}
+.field-v2 .field-guide {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  z-index: 3;
+  top: 2.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--f-surface) 96%, transparent);
+  border-radius: 12px;
+  border: 1px solid var(--f-divider);
+  padding: 0 0.75em;
+  box-shadow: 0 4px 16px #132d2b07;
+  white-space: nowrap;
+  color: var(--f-sub);
+  font:
+    540 clamp(14px, min(1.45vw, 2.6vh), 36px)/1.3 'PingFang SC',
+    system-ui,
+    sans-serif;
+  max-width: 90%;
+}
+.field-v2 .field-guide button {
+  flex-shrink: 1;
+  font: inherit;
+  font-weight: 650;
+  color: var(--f-ink);
+  background: transparent;
+  border: 0;
+  padding: 0.44em 0.65em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.field-v2 .field-guide button::before {
+  content: '';
+  display: inline-block;
+  width: 0.44em;
+  height: 0.44em;
+  margin-right: 0.4em;
+  background-color: var(--f-color);
+  border-radius: 50%;
+  vertical-align: 0.12em;
+}
+.field-v2 .field-guide button:is([aria-current='true'], :hover, :focus-visible) {
+  color: color-mix(in srgb, var(--f-color) 74%, var(--f-ink));
+  background: color-mix(in srgb, var(--f-color) 10%, var(--f-surface));
+}
+.field-v2 .field-guide button[data-level='global']::before {
+  outline: 1px solid var(--f-color);
+  outline-offset: 0.09em;
+}
+.field-v2 .field-guide > span {
+  font-size: 0.76em;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  margin-right: 0.85em;
+}
+.field-v2 .field-guide button.field-guide-context {
+  padding-inline-start: 0.2em;
+  padding-inline-end: 1em;
+  margin-inline-end: 0.85em;
+  border-radius: 0;
+  color: var(--f-color);
+  border-right: 1px solid var(--f-divider);
+}
+.field-v2 .field-guide.only-context button.field-guide-context {
+  padding-inline: 0.15em;
+  border: none;
+  margin: 0;
+}
+.field-v2 .field-guide button.field-guide-context::before {
+  display: none;
+}
+.field-v2 [data-context='near'] ~ .field-guide.only-context,
+.field-v2 [data-context='near'] ~ .field-guide .field-guide-context {
+  display: none;
+}
+.field-v2
+  [data-context]
+  .field-node[data-composition][data-read='outside']:not(:focus-within, .is-mentioned) {
+  opacity: 0;
+}
+@media (max-width: 640px) {
+  .field-v2 .field-guide {
+    max-width: 98%;
+    padding: 0 0.25em;
+  }
+  .field-v2 .field-guide button {
+    min-height: 44px;
+    padding: 0.3em;
+  }
+  .field-v2 .field-guide > span {
+    display: none;
+  }
+  .field-v2 .field-guide button.field-guide-context {
+    margin-right: 0.35em;
+    padding-right: 0.5em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-v2 .field-node[data-composition],
+  .field-v2 .field-zone.is-topic {
+    transition: opacity 0.24s ease;
+  }
+}
+
+/* One public heading remains attached to each section. During a local
+   reading, suppress empty neighbour frames, not the underlying coordinates. */
+.field-v2 .field-arc.field-group[data-composition='section']:not([data-read='title']) .field-piece {
+  align-items: center;
+  text-align: center;
+  background: transparent;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--f-color) 73%, var(--f-ink));
+}
+.field-v2 .field-arc.field-group:not([data-read='title']) strong {
+  font:
+    680 var(--f-type)/1.24 'Songti SC',
+    'Noto Serif CJK SC',
+    serif;
+  text-wrap: balance;
+}
+.field-v2 .field-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  font:
+    600 20px/1.05 Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+  color: var(--f-color);
+}
+.field-v2 .field-index::before,
+.field-v2 .field-index::after {
+  content: '';
+  width: 43px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.58;
+}
+.field-v2 [data-section] .field-wires [data-trimmed] {
+  display: none;
+}
+.field-v2 [data-section] .field-zone:not(.is-section),
+.field-v2 [data-section] .field-zone.is-section:not(.is-reading) {
+  opacity: 0.15;
+}
+.field-v2 [data-section] .field-node[data-read='outside']:not(:focus-within, .is-mentioned) {
+  visibility: hidden;
+}
+.field-v2 [data-section] .field-zone.is-section.is-reading {
+  border-color: color-mix(in srgb, var(--f-color) 23%, var(--f-paper));
+  background: color-mix(in srgb, var(--f-color) 5%, var(--f-paper));
+}
+.field-v2 [data-section] .field-node.is-neighbor {
+  opacity: 0.09;
+}
+.field-v2 .field-node[data-read='outside']:not(:focus-within) {
+  pointer-events: none;
+}
+
+/* As at overview scale, each button has a reading position and a world
+   position. These positions are temporary and no second label is created. */
+.field-v2 .field-bridge {
+  display: none;
+}
+.field-v2 [data-bridge] .field-zone,
+.field-v2 [data-bridge] .field-wires {
+  opacity: 0.08;
+}
+.field-v2 [data-bridge] .field-node:not([data-pair]) {
+  visibility: hidden;
+}
+.field-v2 [data-bridge] [data-pair] {
+  position: absolute;
+  left: var(--pair-x) !important;
+  top: var(--pair-y) !important;
+  width: var(--pair-w) !important;
+  height: var(--pair-h) !important;
+  transform-origin: 0 0;
+  transform: scale(var(--read-scale));
+  font-size: var(--pair-font);
+  opacity: 1;
+  z-index: 2;
+}
+.field-v2 [data-bridge] .field-bridge {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+  align-items: center;
+  color: var(--f-ink);
+  font-weight: 640;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.field-v2 [data-bridge] .field-bridge::before,
+.field-v2 [data-bridge] .field-bridge::after {
+  content: '';
+  width: 23%;
+  height: 2px;
+  flex-shrink: 1;
+  background: var(--f-wire);
+}
+.field-v2 [data-bridge] .field-bridge span {
+  flex: none;
+  max-width: 100%;
+  background: var(--f-paper);
+  border: 1px solid var(--f-divider);
+  border-radius: 1.2em;
+  padding: 0.26em 0.86em;
+}
+.field-v2 [data-bridge] .field-node[data-pair] .field-piece {
+  padding: 0 0.52em !important;
+  font-size: inherit;
+  box-shadow: none !important;
+  text-align: center;
+  border-radius: 0.47em !important;
+}
+.field-v2 [data-bridge] .field-node[data-pair] strong {
+  font-size: var(--pair-font);
+  line-height: 1.36;
+  text-wrap: balance;
+}
+.field-v2 [data-bridge] .field-node[data-pair='index'] .field-piece,
+.field-v2 [data-bridge] .field-node[data-pair='statement'] .field-piece {
+  background: var(--f-paper);
+  border: 0;
+}
+.field-v2 [data-bridge] .field-node[data-pair='index'] .field-piece {
+  color: var(--f-ink) !important;
+  background: var(--f-paper) !important;
+}
+.field-v2 [data-bridge] .field-node[data-pair='statement'] strong {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+}
+.field-v2 [data-bridge] .field-node[data-pair='support'] .field-piece {
+  background: color-mix(in srgb, var(--f-color) 5%, var(--f-surface));
+}
+.field-v2
+  [data-bridge]
+  .field-node[data-pair]
+  .field-piece
+  :is(small, .field-quote, .field-figure, .field-count),
+.field-v2 [data-bridge] .field-node[data-pair] .field-piece > :not(.field-panel-main, .field-words),
+.field-v2 [data-bridge] .field-node[data-pair].field-core .field-piece::after,
+.field-v2 [data-bridge] .field-node[data-pair] .field-play {
+  display: none;
+}
+.field-v2 [data-bridge] .field-node[data-pair='heading'] .field-piece {
+  background: var(--f-color) !important;
+  color: var(--f-surface) !important;
+  outline: none;
+}
+.field-v2 [data-bridge] .field-node[data-pair='heading'].field-group .field-piece {
+  background: color-mix(in srgb, var(--f-color) 11%, var(--f-surface)) !important;
+  color: color-mix(in srgb, var(--f-color) 70%, var(--f-ink)) !important;
+}
+.field-v2 [data-bridge] .field-node[data-pair].field-group .field-piece strong {
+  font-size: var(--pair-font);
+}
+.field-v2 [data-bridge] .field-bridge:not([data-pair]) {
+  display: none;
+}
+.field-v2 [data-bridge] .field-node[data-pair='heading']::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-v2 [data-bridge] [data-pair] {
+    animation: read-pair 0.38s cubic-bezier(0.21, 0.68, 0.15, 1);
+  }
+  @keyframes read-pair {
+    from {
+      transform: scale(var(--read-scale)) translateY(0.55em);
+      opacity: 0.3;
+    }
+  }
+}
+
+/* The same note, cue, position and activation target survive all distances.
+   Decorative subject impressions are derived only from public labels. */
+.field-root .field-print,
+.field-root .field-endpoint,
+.field-root .field-atlas-links {
+  display: none;
+}
+.field-v2 :is([data-lens='atlas'], [data-lens='exchange']) .field-atlas-links {
+  display: block;
+  max-width: none;
+  position: absolute;
+  transform-origin: 0 0;
+  transform: scale(var(--read-scale));
+  color: var(--f-wire);
+  pointer-events: none;
+}
+.field-v2 [data-lens] .field-zone,
+.field-v2 [data-lens] .field-wires {
+  visibility: hidden;
+}
+.field-v2 .field-layer[data-lens] .field-node[data-pair] .field-piece {
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  border: none;
+  outline: none;
+  background: transparent !important;
+  color: var(--f-ink) !important;
+  font-size: var(--pair-font);
+}
+.field-v2 [data-lens] .field-node[data-pair] .field-piece > .field-words {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.field-v2 [data-lens] .field-node[data-pair] .field-piece > .field-panel-main {
+  width: 100%;
+  flex: 0 0 auto;
+}
+.field-v2 [data-lens] .field-node[data-pair] .field-piece > .field-print {
+  display: block;
+  position: relative;
+  width: calc(var(--pair-drawing) * 1.6667);
+  height: var(--pair-drawing);
+  color: color-mix(in srgb, var(--f-color) 76%, var(--f-ink));
+  --print-accent: #d8a050;
+  flex: 0 0 auto;
+  pointer-events: none;
+  overflow: hidden;
+}
+.field-v2 .field-print svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.field-v2 .field-print .field-print-symbol {
+  width: 37%;
+  height: 62%;
+  inset: 20% auto auto 31.5%;
+}
+.field-v2 [data-lens='relation'] .field-node[data-pair] .field-piece > .field-endpoint {
+  display: block;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.37;
+  font-weight: 650;
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+}
+.field-v2
+  [data-lens='relation']
+  .field-node[data-pair]
+  .field-endpoint
+  ~ :is(.field-words, .field-panel-main) {
+  display: none;
+}
+.field-v2 [data-lens] .field-node[data-pair] strong {
+  font-size: var(--pair-font) !important;
+  line-height: 1.36 !important;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.field-v2 [data-lens] .field-node[data-pair]::after {
+  display: none;
+}
+.field-v2
+  [data-lens]
+  .field-node:is([data-pair='chapter'], [data-pair='index'], [data-pair='heading'], [data-pair='landmark'])
+  :is(strong, .field-endpoint) {
+  color: color-mix(in srgb, var(--f-color) 68%, var(--f-ink));
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+  font-weight: 700;
+}
+.field-v2 [data-lens] .field-node:is([data-pair='support'], [data-pair='summary']) .field-words strong {
+  color: var(--f-sub);
+  font-weight: 500;
+}
+.field-v2 [data-lens] .field-node:is([data-pair='line'], [data-pair='lead']) .field-words strong {
+  font-weight: 530;
+}
+.field-v2 [data-lens] .field-node[data-pair='line'] .field-piece {
+  text-align: left;
+  padding-inline-start: 1.6em !important;
+  border-top: 1px solid var(--f-divider);
+  border-radius: 0 !important;
+}
+.field-v2 [data-lens='exchange'] [data-pair='argument']:not(.is-near) .field-words strong {
+  font-weight: 480;
+  color: var(--f-sub);
+}
+.field-v2 [data-lens] .field-node[data-pair='line'] .field-piece::before {
+  content: '';
+  position: absolute;
+  left: 0.42em;
+  width: 0.48em;
+  height: 0.48em;
+  background: var(--f-divider);
+  border-radius: 50%;
+}
+.field-v2 [data-lens] .field-node[data-pair='line'].is-near .field-piece::before {
+  background: var(--f-color);
+}
+.field-v2 [data-lens] .field-node[data-pair='lead'] .field-piece::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 2px;
+  width: 2em;
+  background: var(--f-color);
+}
+.field-v2 [data-lens] .field-bridge span {
+  border: none;
+  background: var(--f-ink);
+  color: var(--f-paper);
+  letter-spacing: 0.08em;
+}
+.field-v2 [data-lens] .field-node[data-pair] .field-piece:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--f-color) 7%, var(--f-paper)) !important;
+  outline: 1.5px solid var(--f-color);
+  outline-offset: -2px;
+}
+.field-v2 .field-layer[data-lens='atlas'] .field-node[data-pair] .field-piece {
+  padding-inline: 0.32em !important;
+}
+.field-v2 .field-guide {
+  top: 2%;
+  border: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--f-paper) 94%, transparent);
+}
+.field-v2 .field-guide button[aria-current='true'] {
+  box-shadow: inset 0 -0.11em var(--f-color);
+  border-radius: 0;
+  background: transparent;
+}
+.field-v2 .field-guide button[data-adjacent='true'] {
+  background: color-mix(in srgb, var(--f-color) 10%, var(--f-surface));
+  color: color-mix(in srgb, var(--f-color) 72%, var(--f-ink));
+}
+.field-v2 [data-lens='atlas'] .field-node[data-pair='landmark'].is-priority strong {
+  font-weight: 770;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-pair='landmark']:not(.is-priority) strong {
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-weight: 540;
+}
+/* Primary relationship, evidence, and a quiet route back to other topics.
+   None of the public titles or tap targets is duplicated by this projection. */
+.field-v2 [data-lens='atlas'] .field-node[data-pair='dimension'] strong {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  font-weight: 740;
+  color: var(--f-ink);
+}
+.field-v2 [data-lens='atlas'] .field-node[data-tier='lead'] strong {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  font-weight: 720;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-tier='minor'] .field-words strong {
+  color: var(--f-sub);
+  font-weight: 490;
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-index-count] .field-piece {
+  padding-bottom: 1.16em !important;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-index-count]::before {
+  content: attr(data-index-count);
+  position: absolute;
+  bottom: 0.13em;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+  color: var(--f-sub);
+  font: 470 max(12px, var(--pair-font) * 0.69)/1.44 system-ui;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-tier='evidence'] strong {
+  font-weight: 495;
+  color: var(--f-ink);
+}
+.field-v2 [data-lens] .field-node[data-pair] .field-piece > .field-panorama {
+  width: min(100%, calc(var(--pair-drawing) * 2.62));
+}
+.field-v2 .field-layer[data-lens='atlas'] .field-node[data-tier='lead'] .field-piece {
+  justify-content: flex-start;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-tier='lead'] .field-piece > .field-words {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+.field-v2 [data-lens='atlas'] .field-node[data-speaking] strong {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.15em;
+  text-decoration-color: var(--f-color);
+}
+.field-v2 .field-guide button.field-guide-more {
+  flex: none;
+  padding-inline: 0.4em;
+  color: var(--f-sub);
+}
+.field-v2 .field-guide button.field-guide-more::before {
+  display: none;
+}
+.field-v2 [data-lens='directory'] .field-node[data-route] .field-piece {
+  text-align: start;
+  padding-inline-start: 2.15em !important;
+  box-shadow: inset 0 1px 0 var(--f-divider) !important;
+  border-radius: 0 !important;
+}
+.field-v2 [data-lens='directory'] .field-node[data-route] .field-words strong {
+  font:
+    570 var(--pair-font)/1.36 'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
+.field-v2 [data-lens='directory'] .field-node[data-route]::before {
+  content: attr(data-route);
+  position: absolute;
+  left: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+  font:
+    600 0.85em Georgia,
+    serif;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--f-color);
+}
+.field-v2 [data-lens] .field-bridge[data-directed] span::after {
+  content: ' →';
+  font-weight: 700;
+}
+.field-v2 [data-lens] .field-bridge[data-directed][data-stacked] span::after {
+  content: ' ↓';
 }

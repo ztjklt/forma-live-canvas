@@ -1,4 +1,5 @@
 import { durationLabel, speakers } from './model.js'
+import { group2, groupName, groupServices, hasGroup } from './modelGroup.js'
 export const isDesktop = import.meta.env?.MODE === 'desktop' && globalThis.zhiyu?.desktop === true
 export const serverAvailable =
   (import.meta.env?.MODE === 'railway' && location.protocol === 'https:') ||
@@ -30,6 +31,7 @@ export const routes = {
   writer: {
     label: '实时导图',
     options: {
+      [group2]: groupName,
       deepseek: 'DeepSeek Flash',
       qwen: '本机千问 3',
       excerpt: '原文摘录',
@@ -48,8 +50,10 @@ export const routes = {
   },
 }
 export const providerFor = (id) => (id?.startsWith('deepseek') ? 'deepseek' : id)
-export const isCloud = (id) => Object.hasOwn(vendors, providerFor(id))
+export const isCloud = (id) => id === group2 || Object.hasOwn(vendors, providerFor(id))
+export const serviceName = (id) => (id === group2 ? groupServices : vendors[providerFor(id)])
 export function usable(status, id) {
+  if (id === group2) return hasGroup(status)
   if (id === 'whisper-speakers') return !!(status.whisper && status.speakers)
   return ['local', 'excerpt'].includes(id) || !!status[providerFor(id)]
 }
@@ -68,7 +72,7 @@ export function routeDefaults(status) {
           ? 'gemini'
           : 'deepseek-flash',
     speech: status.whisper ? (status.speakers ? 'whisper-speakers' : 'whisper') : 'local',
-    writer: status.deepseek ? 'deepseek' : status.qwen ? 'qwen' : 'excerpt',
+    writer: hasGroup(status) ? group2 : status.deepseek ? 'deepseek' : status.qwen ? 'qwen' : 'excerpt',
     art: status.openai ? 'openai' : status.deepseek ? 'deepseek' : status.gemini ? 'gemini' : 'local',
   }
   for (const task of Object.keys(routes)) {

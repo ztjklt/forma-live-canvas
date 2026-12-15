@@ -76,11 +76,15 @@ export function appendRecording(before, incoming) {
     ...before,
     ...incoming.map((b) => {
       let label = b.label
+      // "姓名·2" is a private byline in legacy recordings. Never give an
+      // ordinary field topic its shape or recycle its original speaker id.
+      const field = Array.isArray(b.pointSources) && !b.from
+      const width = field || Array.from(b.label).length > 6 ? 12 : 6
       for (let n = 2; seen.has(label); n++) {
-        const suffix = '·' + n
+        const suffix = field ? '（' + n + '）' : '·' + n
         label =
           Array.from(b.label)
-            .slice(0, Math.max(1, 6 - suffix.length))
+            .slice(0, Math.max(1, width - suffix.length))
             .join('') + suffix
       }
       seen.add(label)

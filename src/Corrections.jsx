@@ -146,17 +146,20 @@ function HitText({ text, ranges }) {
   )
 }
 
-export function TranscriptReview({ ref, rows, draft, change, save, blocked, open, related, checks, notes }) {
+export function TranscriptReview({ ref, rows, draft, change, save, blocked, open, related, checks, notes, unpublished, retryRecord }) {
   const [query, search] = useState('')
   const [speaker, choose] = useState(null)
   const [pending, filterPending] = useState(false)
+  const [missed, filterMissed] = useState(false)
+  const missing = useMemo(() => unpublished?.size ? rows.filter((r) => unpublished.has(r)).length : 0, [rows, unpublished])
   const [current, select] = useState(0)
   const names = useMemo(() => [...new Set(rows.map((row) => row.speaker || ''))], [rows])
   const matches = useMemo(
-    () => reviewMatches(rows, { query, speaker, pending }),
-    [rows, query, speaker, pending],
+    () => reviewMatches(rows, { query, speaker, pending })
+      .filter((hit) => !missed || !unpublished || unpublished.has(rows[hit.index])),
+    [rows, query, speaker, pending, missed, unpublished],
   )
-  const filtered = !!query.trim() || speaker !== null || pending
+  const filtered = !!query.trim() || speaker !== null || pending || !!(missed && unpublished)
   const position = Math.max(
     0,
     matches.findIndex((m) => m.index >= current),
@@ -181,6 +184,7 @@ export function TranscriptReview({ ref, rows, draft, change, save, blocked, open
     search('')
     choose(null)
     filterPending(false)
+    filterMissed(false)
     select(0)
   }
   function jump(index, reveal = false) {
@@ -319,6 +323,18 @@ export function TranscriptReview({ ref, rows, draft, change, save, blocked, open
             </button>
           )}
         </div>
+        {unpublished && (missing > 0 || missed) && (
+          <div className="outline-recovery">
+            <button aria-pressed={missed} onClick={() => {
+              filterMissed(!missed)
+              restart()
+            }}>未提炼 {missing}</button>
+            {missed && selected != null && retryRecord && (
+              <button disabled={blocked} title="只重新提交当前段和话题索引，可能产生费用"
+                onClick={() => retryRecord(selected)}>重试第 {selected + 1} 段 · DeepSeek 计费</button>
+            )}
+          </div>
+        )}
         {filtered && (
           <div className="review-nav">
             <span role="status">
@@ -375,6 +391,9 @@ export function TranscriptReview({ ref, rows, draft, change, save, blocked, open
             </span>
             {checks.length > 0 && r.speakerReview && (
               <span className="check-speaker">待核对 · {notes[r.speakerReview]}</span>
+            )}
+            {unpublished?.has(r) && (
+              <span className="check-speaker">{unpublished.get(r).startsWith('部分已整理') ? '' : '未提炼 · '}{unpublished.get(r)}</span>
             )}
             <HitText text={r.text} ranges={ranges} />
           </button>

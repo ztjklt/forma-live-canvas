@@ -1,0 +1,146 @@
+{
+  "schema": "explore-1",
+  "simulation": false,
+  "version": "",
+  "display": "",
+  "volume": 0.8,
+  "frozenAt": "",
+  "scenes": [
+    {
+      "category": "演讲",
+      "authorized": false,
+      "approved": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "audio": "",
+      "startMs": null,
+      "switchMs": 15000,
+      "title": "",
+      "term": "",
+      "termLabel": "",
+      "context": "",
+      "observation": "",
+      "shift": "",
+      "decision": "",
+      "prompt": "",
+      "claim": "",
+      "card": {
+        "name": "",
+        "icon": "term",
+        "fullName": "",
+        "detail": "",
+        "source": "",
+        "href": ""
+      },
+      "key": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": "",
+        "learn": ""
+      }
+    },
+    {
+      "category": "项目会议",
+      "authorized": false,
+      "approved": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "audio": "",
+      "startMs": null,
+      "switchMs": 15000,
+      "title": "",
+      "term": "",
+      "termLabel": "",
+      "context": "",
+      "observation": "",
+      "shift": "",
+      "decision": "",
+      "prompt": "",
+      "claim": "",
+      "card": {
+        "name": "",
+        "icon": "term",
+        "fullName": "",
+        "detail": "",
+        "source": "",
+        "href": ""
+      },
+      "key": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": "",
+        "learn": ""
+      }
+    },
+    {
+      "category": "辩论",
+      "authorized": false,
+      "approved": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "audio": "",
+      "startMs": null,
+      "switchMs": 15000,
+      "title": "",
+      "term": "",
+      "termLabel": "",
+      "context": "",
+      "observation": "",
+      "shift": "",
+      "decision": "",
+      "prompt": "",
+      "claim": "",
+      "card": {
+        "name": "",
+        "icon": "term",
+        "fullName": "",
+        "detail": "",
+        "source": "",
+        "href": ""
+      },
+      "key": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": "",
+        "learn": ""
+      }
+    },
+    {
+      "category": "技术演示",
+      "authorized": false,
+      "approved": false,
+      "unseen": false,
+      "enrolledAt": "",
+      "audio": "",
+      "startMs": null,
+      "switchMs": 15000,
+      "title": "",
+      "term": "",
+      "termLabel": "",
+      "context": "",
+      "observation": "",
+      "shift": "",
+      "decision": "",
+      "prompt": "",
+      "claim": "",
+      "card": {
+        "name": "",
+        "icon": "term",
+        "fullName": "",
+        "detail": "",
+        "source": "",
+        "href": ""
+      },
+      "key": {
+        "topic": "",
+        "evidence": "",
+        "main": "",
+        "correction": "",
+        "learn": ""
+      }
+    }
+  ]
+}

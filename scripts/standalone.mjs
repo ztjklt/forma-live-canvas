@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const read = (file) => readFileSync(new URL('../dist/' + file, import.meta.url))
 // Web and desktop fetch the handwriting font only when the sketch theme
 // is used. Keep the offline page completely self-contained.
@@ -36,10 +36,33 @@ html = html.replace(
 )
 if (!html.includes('data:font/woff2;base64,') || /url\(['"]?\/assets\//.test(html))
   throw Error('Standalone font or style asset missing')
-const notices = ['../src/fonts/OFL.txt', '../node_modules/lucide-react/LICENSE']
+const notices = [
+  '../src/fonts/OFL.txt',
+  '../node_modules/lucide-react/LICENSE',
+  '../node_modules/katex/LICENSE',
+  '../node_modules/decimal.js/LICENCE.md',
+]
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8').trim())
   .join('\n\n')
 html += '\n<!--\n' + notices.replaceAll('--', '—').replace(/[ \t]+\n/g, '\n') + '\n-->\n'
+if (process.argv.includes('--explore-only')) {
+  const folder = new URL('../previews/观众探索实演/', import.meta.url)
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(
+    new URL('实时画布·离线试演.html', folder),
+    html.replace('<html ', '<html data-start="explore" data-field="trial" '),
+  )
+  process.exit(0)
+}
+if (process.argv.includes('--field-only')) {
+  const folder = new URL('../previews/多核心试演/', import.meta.url)
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(
+    new URL('八项安排·可交互画布.html', folder),
+    html.replace('<html ', '<html data-start="engine" data-field="trial" '),
+  )
+  process.exit(0)
+}
 writeFileSync(new URL('../Forma.html', import.meta.url), html)
 writeFileSync(
   new URL('../previews/织语视觉引擎试演.html', import.meta.url),
