@@ -3,6 +3,8 @@ import { mapSetting, topicTiming } from './stageMotion.js'
 import { InkStage } from './InkStage.jsx'
 import { nativeTheme } from './visualIdentity.js'
 import { audition } from './launch.js'
+import { captionChannel } from './fieldVoice.js'
+import { VoiceDemo, bookFair } from './VoiceDemo.jsx'
 import { ConversationDemo } from './ConversationDemo.jsx'
 import {
   topicRehearsal,
@@ -15,19 +17,7 @@ import {
 } from './topicRehearsal.js'
 import { styleTokens } from './visualSystem.js'
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react'
-import {
-  ArrowLeft,
-  Play,
-  Pause,
-  ChevronLeft,
-  ChevronRight,
-  Scan,
-  Focus,
-  Minus,
-  Plus,
-  X,
-  Trash2,
-} from 'lucide-react'
+import { Captions, ArrowLeft, Play, Scan, Focus, Minus, Plus, Trash2 } from 'lucide-react'
 import { AiSettings, Minutes } from './AiPanel'
 import { reportSource, serverAvailable, isDesktop } from './ai'
 import { savePoster } from './Poster'
@@ -45,7 +35,9 @@ import { Board, Spotlight } from './Board'
 import { visualSettings, visualKey } from './visuals'
 import { visualExample } from './editorial'
 import { VisualMenu } from './VisualMenu'
-import { Header, Transcript, Dialog, StageTopics } from './Controls'
+import { Header, Transcript, Dialog } from './Controls'
+import { StageControls, TranscriptWindow } from './PresenterTools'
+import { useCanvasTour } from './useCanvasTour.js'
 import { RepetitionDemo, emphasisExample, sampleExcerpt } from './FrequencyDemo'
 import { roundtable } from './roundtable.js'
 import { Director } from './Director.jsx'
@@ -98,6 +90,15 @@ const relay =
     ? new BroadcastChannel(channelId)
     : null
 const yes = (e) => e.target.closest('input,select,textarea,[contenteditable=true]')
+// Return pointer clicks on playback controls to the canvas shortcuts.
+// Keyboard and assistive-technology activations keep their button focus.
+function releasePointerFocus(e) {
+  if (!e.detail) return
+  const button = e.target.closest(
+    '.stage-controls button, .infinite-tools button, .voice-demo button, .player button',
+  )
+  if (button && button === document.activeElement) button.blur()
+}
 const full = () => {
   const el = document.documentElement
   if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {})
@@ -124,6 +125,7 @@ export default function App() {
         'engine',
         'explore',
         'rhythm',
+        'voice',
       ].includes(restoring ? null : entryPoint),
   )
   const [visuals, applyVisuals] = useState(visualSettings)
@@ -160,7 +162,9 @@ export default function App() {
               ? 'ai'
               : '',
   )
-  const [aiTab, setAiTab] = useState(entryPoint === 'usage' ? 'budget' : 'keys')
+  const [aiTab, setAiTab] = useState(
+    entryPoint === 'usage' ? 'budget' : entryPoint === 'openai' ? 'keys' : 'routes',
+  )
   const [aiHome, setAiHome] = useState(null)
   const [initialVendor, setInitialVendor] = useState(entryPoint === 'openai' ? 'openai' : 'deepseek')
   const [demoReport, setDemoReport] = useState(null)
@@ -178,7 +182,13 @@ export default function App() {
   const [manual, setManual] = useState(null),
     [instant, setInstant] = useState(false)
   const [size, measure] = useState({ w: window.innerWidth, h: window.innerHeight - 68 })
-  const [busy, setBusy] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [narrating, setNarrating] = useState(false)
+  const narration = useRef(null)
+  const collapse = useCallback(() => {
+    setExpanded(false)
+    setMenu('')
+  }, [])
   const [projected, setProjected] = useState(null)
   const [infinite, setInfinite] = useState(false)
   const [canvasView, setCanvasView] = useState(null)
@@ -216,8 +226,7 @@ export default function App() {
     messageTimeout = useRef(0),
     wheelTimeout = useRef(0)
   const gestures = useRef({ pointers: new Map() }),
-    blockClick = useRef(false),
-    stageTimeout = useRef(null)
+    blockClick = useRef(false)
   const audienceWindow = useRef(null),
     latest = useRef(null),
     camRef = useRef(null)
@@ -226,7 +235,14 @@ export default function App() {
     clearTimeout(messageTimeout.current)
     messageTimeout.current = setTimeout(() => notify(''), 2900)
   }, [])
+  const [voice] = useState(() =>
+    captionChannel((data) => {
+      if (audienceWindow.current && !audienceWindow.current.closed) sendAudience({ type: 'caption', data })
+    }),
+  )
+  const [captionSession, setCaptionSession] = useState(null)
   const studio = useStudio({
+    captionInput: voice,
     fieldArt,
     canvasView,
     fieldDecision,
@@ -244,6 +260,8 @@ export default function App() {
     followPage: !infinite && !manual && focus === 'root',
     say,
     openPanel: toggleSide,
+    panelOpen: sidebar,
+    openMinutes: serverAvailable ? () => openModal('minutes') : undefined,
     resetCamera: () => {
       // Detail slots are reused between pages. Stable overview positions
       // belong to the same topics even after visiting another detail page.
@@ -296,11 +314,53 @@ export default function App() {
     [live, studio.projection, hidden],
   )
   const invalid = revoked(rights.current, permission)
+  const demoVoice = !isAudience && live?.voiceDemo && live.showcase && live.speech === 'local'
+  const captionKey = live && live.id + '/' + studio.mode
+  const canCaption = !!(!isAudience && infinite && live && (demoVoice || live.speech !== 'local'))
+  const captionsOn = !!(canCaption && captionKey && captionSession === captionKey)
+  const suspended = !!(held || blackout || permission?.failed || quote || !canvasGraph)
+  useLayoutEffect(() => {
+    if (isAudience) return
+    voice.configure(captionKey, captionsOn && !suspended, !previewOnly)
+    if (!canCaption || captionSession !== captionKey) setCaptionSession(null)
+  }, [voice, captionKey, captionsOn, captionSession, canCaption, suspended, previewOnly])
+  const captionSwitch = canCaption && (
+    <button
+      type="button"
+      aria-pressed={captionsOn}
+      className="voice-switch"
+      aria-label={previewOnly ? '讲者字幕' : '字幕上屏'}
+      title={
+        previewOnly
+          ? '仅在讲者画布显示临时原话'
+          : '本场向在场观众展示实时原话，包含可能改动的临时识别。请先征得同意。'
+      }
+      onClick={() => {
+        setCaptionSession(captionsOn ? null : captionKey)
+        say(
+          captionsOn
+            ? '已关闭现场字幕'
+            : previewOnly
+              ? '仅讲者画布显示，下一句开始'
+              : '下一句起，画布和大屏将显示临时原话，识别可能有误',
+        )
+      }}
+    >
+      <Captions size={17} />
+      <span>
+        {previewOnly ? '讲者字幕' : '字幕上屏'}
+        {captionsOn ? (suspended ? ' · 暂停' : ' · 开') : ''}
+      </span>
+    </button>
+  )
   useLayoutEffect(() => {
     previousGraph.current = positionedGraph
     legacyGraph.current = legacyCanvas
     rights.current = permission
     if (invalid && !isAudience) {
+      // Revocation is a transition. Retire the current utterance immediately,
+      // without requiring a later render to unlock the next utterance.
+      voice.clear()
       hold(null)
       setQuote(null)
       setFieldArt(null)
@@ -326,6 +386,20 @@ export default function App() {
     const removeName = (line) => (line ? { text: line.text, at: line.at } : null)
     return { answer: removeName(quote.answer), prompt: removeName(quote.prompt) }
   }, [hidden, quote, studio.guide.card, studio.guide.revision, visuals.theme, infinite])
+  const tour = useCanvasTour({
+    apiRef: canvasRef,
+    graph: canvasGraph,
+    view: canvasView,
+    sessionId: live?.id,
+    enabled: !isAudience && !demoVoice && !studio.state && !displayQuote,
+    paused: !!(modal || studio.picture || studio.playingOriginal || blackout),
+  })
+  function toggleTranscript() {
+    setMenu('')
+    if (sidebar) toggleSide(false)
+    else if (live) studio.showText()
+    else toggleSide(true)
+  }
   function backToMap() {
     studio.guide.stop()
     setQuote(null)
@@ -365,6 +439,7 @@ export default function App() {
     if (!isAudience && entryPoint === 'roundtable') startCanvas({ ...roundtable(), openDesk: true })
     if (!isAudience && entryPoint === 'emphasis') studio.enter(emphasisExample())
     if (!isAudience && entryPoint === 'visuals') studio.enter(visualExample())
+    if (!isAudience && entryPoint === 'voice') startVoiceDemo()
     if (!isAudience && entryPoint === 'rhythm') studio.enter(conversationRehearsal())
     if (!isAudience && ['engine', 'explore'].includes(entryPoint)) {
       studio.enter(entryPoint === 'explore' ? explorationRehearsal() : engineRehearsal())
@@ -414,7 +489,13 @@ export default function App() {
   const showRail =
     isDesktop && !stage && !isNarrow && size.h >= 540 && sceneList.length > 1 && !closeup && !selection
   const top = showRail ? 60 : !stage && (manual || focus !== 'root') ? 48 : 0
-  const bottom = stage ? 0 : (isNarrow ? 130 : 92) + (sub ? (isNarrow ? 94 : 71) : 0)
+  const bottom = stage
+    ? isAudience
+      ? 0
+      : isNarrow
+        ? 52
+        : 24
+    : (isNarrow ? 130 : 92) + (sub ? (isNarrow ? 94 : 71) : 0)
   const space = {
     x: size.w / 2,
     y: (size.h + top - bottom) / 2,
@@ -496,6 +577,8 @@ export default function App() {
     if (play) a.play().catch(() => say('请点击播放按钮启用声音'))
   }
   function togglePlayback() {
+    if (demoVoice) return narration.current?.toggle()
+    if (canvasGraph) return tour?.toggle()
     if (live) return
     if (playing) {
       audio.current.pause()
@@ -536,7 +619,7 @@ export default function App() {
   }
   function openModal(type) {
     if (type === 'ai') {
-      setAiTab('keys')
+      setAiTab('routes')
       setAiHome(null)
       setInitialVendor('deepseek')
     }
@@ -612,7 +695,8 @@ export default function App() {
     }
   }
   function moveStep(delta) {
-    if (canvasGraph) return
+    if (demoVoice) return narration.current?.step(delta)
+    if (canvasGraph) return tour?.step(delta)
     const now = sceneList.indexOf(group)
     if (
       live &&
@@ -654,14 +738,9 @@ export default function App() {
       setStage(false)
     } else {
       setStage(true)
-      showTools()
+      setExpanded(true)
       full()
     }
-  }
-  function showTools() {
-    setBusy(true)
-    clearTimeout(stageTimeout.current)
-    stageTimeout.current = setTimeout(() => setBusy(false), 3100)
   }
   function sendAudience(data) {
     // The optional probe is independent of content and the session. Neither
@@ -724,7 +803,11 @@ export default function App() {
   }, [doc, live, say, home])
   useEffect(() => {
     const close = () => {
-      if (!document.fullscreenElement && !isAudience) setStage(false)
+      if (!document.fullscreenElement && !isAudience) {
+        setStage(false)
+        setMenu('')
+        toggleSide(false)
+      }
     }
     const dismiss = (e) => {
       if (!e.target.closest('.menu-wrap')) setMenu('')
@@ -753,8 +836,8 @@ export default function App() {
     const timer = setInterval(update, 100)
     return () => clearInterval(timer)
   }, [playing])
-  // The audience only receives the public frame. The search, drafts and
-  // unselected transcript rows never travel with the quote.
+  // Only public frames reach the map room and snapshot. Opt-in ephemeral
+  // captions have their own sequenced messages to the projection window.
   const room = useMapRoom({
     sessionId:
       !isAudience && serverAvailable && location.protocol === 'http:' && infinite && studio.mode === 'on'
@@ -863,6 +946,7 @@ export default function App() {
       if (!isAudience && type === 'paintAck') studio.shadow.current?.painted(e.data.probe)
       if (type === 'hello' && !isAudience) {
         wire.connect(e.data.challenge)
+        voice.connect(true)
         if (!relay) {
           if (!e.ports?.[0]) return
           directPort.current?.close()
@@ -871,11 +955,16 @@ export default function App() {
         setAudienceConnected(true)
         sendAudience({ type: 'show', data: latest.current })
       }
-      if (type === 'gone' && !isAudience) setAudienceConnected(false)
+      if (type === 'gone' && !isAudience) {
+        voice.connect(false)
+        setAudienceConnected(false)
+      }
+      if (type === 'caption' && isAudience) voice.receive(data)
       if (type === 'canvas-view' && isAudience) setPublishedCanvas((old) => old && { ...old, view: data })
       if (type === 'show' && isAudience) {
         pendingPaint.current =
           data.infinite && e.data.probe ? { graph: data.infinite.graph, probe: e.data.probe } : null
+        if (data.blackout || !data.infinite) voice.receive({ clear: true })
         darken(!!data.blackout)
         if (data.blackout) {
           setQuote(null)
@@ -927,6 +1016,7 @@ export default function App() {
       if (!isAudience) {
         if (audienceWindow.current && !audienceWindow.current.closed) sendAudience({ type: 'pulse' })
       } else if (receiver.expired()) {
+        voice.receive({ clear: true })
         darken(true)
         markReady(false)
         setPublishedCanvas(null)
@@ -1028,7 +1118,6 @@ export default function App() {
     }
   }
   function move(e) {
-    if (stage && !isAudience) showTools()
     if (canvasGraph) return
     const rec = gestures.current
     if (!rec.start || !rec.pointers.has(e.pointerId)) return
@@ -1068,7 +1157,7 @@ export default function App() {
   }
   useEffect(() => {
     function keys(e) {
-      if (modal === 'director' || document.querySelector('dialog.vlab[open]')) return
+      if (e.defaultPrevented || document.querySelector('dialog[open]')) return
       if (isAudience) {
         if (e.key.toLowerCase() === 'f') document.fullscreenElement ? closeFull() : full()
         return
@@ -1094,14 +1183,7 @@ export default function App() {
         if (e.key === 'Escape') studio.hidePicture()
         return
       }
-      if (
-        serverAvailable &&
-        !modal &&
-        !stage &&
-        !yes(e) &&
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === 'k'
-      ) {
+      if (!modal && !yes(e) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         openModal('ai')
         return
@@ -1115,6 +1197,10 @@ export default function App() {
           setMenu('')
           return
         }
+        if (sidebar) {
+          toggleSide(false)
+          return
+        }
         if (canvasGraph && !displayQuote && canvasRef.current?.back()) return
         if (stage) {
           toggleStage()
@@ -1124,25 +1210,22 @@ export default function App() {
           backToMap()
           return
         }
-        if (sidebar) {
-          toggleSide(false)
-          return
-        }
         if (focus !== 'root' || manual) all()
         return
       }
-      if (displayQuote && e.key.toLowerCase() !== 'f') return
+      if (displayQuote && !['f', 't'].includes(e.key.toLowerCase())) return
       if (home || modal || yes(e) || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
       const key = e.key.toLowerCase()
       if (canvasGraph && key === 's') {
         e.preventDefault()
+        tour?.pause()
         canvasRef.current?.select()
         return
       }
       if (stage && !canvasGraph && !displayQuote && /^[1-4]$/.test(key) && sceneList[Number(key)]) {
         e.preventDefault()
         go(sceneList[Number(key)])
-        showTools()
+        setExpanded(true)
         return
       }
       if (key === ' ' && e.target.closest('button') && e.target.matches(':focus-visible')) return
@@ -1157,13 +1240,7 @@ export default function App() {
         '+': () => zoomTo(1.2),
         '=': () => zoomTo(1.2),
         '-': () => zoomTo(1 / 1.2),
-        t: () => {
-          if (!stage) {
-            setMenu('')
-            if (live && studio.listening) studio.showRecords()
-            else toggleSide((s) => !s)
-          }
-        },
+        t: toggleTranscript,
         '?': () => {
           if (!live) openModal('help')
         },
@@ -1171,7 +1248,7 @@ export default function App() {
       if (action) {
         e.preventDefault()
         action()
-        if (stage) showTools()
+        if (stage && !['f', 't'].includes(key)) setExpanded(true)
       }
     }
     window.addEventListener('keydown', keys)
@@ -1181,8 +1258,8 @@ export default function App() {
     nodes,
     focus,
     title: live?.title || doc.name,
-    demo: !live,
-    playing,
+    demo: !live || !!(demoVoice || tour),
+    playing: demoVoice ? narrating : tour ? tour.playing : playing,
     command: ({ command, id }) => {
       if (displayQuote) {
         if (command === 'home') backToMap()
@@ -1212,6 +1289,8 @@ export default function App() {
   }
   function returnHome() {
     if (live && !studio.exit()) return
+    voice.connect(false)
+    setCaptionSession(null)
     studio.clearDesk()
     setInfinite(false)
     setCanvasView(null)
@@ -1232,6 +1311,12 @@ export default function App() {
     audienceWindow.current = null
     applyVisuals((current) => ({ ...current, theme: preferredTheme.current }))
     setHome(true)
+  }
+  function startVoiceDemo() {
+    const id = crypto.randomUUID()
+    startCanvas({ ...bookFair(0), id, startExploring: true })
+    toggleSide(false)
+    setCaptionSession(id + '/on')
   }
   function startCanvas(data) {
     resetPlayback()
@@ -1255,6 +1340,11 @@ export default function App() {
   function runCommand(command) {
     if (isAudience || modal || studio.picture) return
     setMenu('')
+    if (home && command === 'session') {
+      openModal('ai')
+      setAiTab('session')
+      return
+    }
     if (home && !['ai', 'usage', 'studio'].includes(command)) return say('请先打开或新建一张画布')
     if (command === 'studio' && !stage) {
       if (!home) returnHome()
@@ -1263,15 +1353,21 @@ export default function App() {
     }
     if (command === 'present') return toggleStage()
     if (command.startsWith('scene-')) {
-      if (canvasGraph) return
+      if (canvasGraph) {
+        if (command === 'scene-0') return all()
+        const branch = canvasGraph.branches[Number(command.slice(6)) - 1]
+        if (branch) canvasRef.current?.tourTo(branch.id)
+        return
+      }
       const id = sceneList[Number(command.slice(6))]
       if (id) go(id)
       return
     }
-    if (stage) return say('请先退出全屏演示')
+    if (command === 'record') return toggleTranscript()
+    if (stage && !['ai', 'usage', 'minutes'].includes(command)) return say('请先退出全屏演示')
 
     if (command === 'help' && canvasGraph)
-      return say('点选要点或按 S 框选区域，Esc 返回，0 查看全图，F 全屏演示')
+      return say('空格播放或暂停，S 框选，0 查看全图，T 转写，F 全屏演示')
     if (command === 'help' && live) return say('按方向键切换话题，按 F 全屏演示，按 T 查看记录')
     if (command === 'audience') return openAudience()
     if (command === 'materials') return materials()
@@ -1282,16 +1378,30 @@ export default function App() {
       setAiTab('budget')
       return
     }
-    if (command === 'record') return live && studio.listening ? studio.showRecords() : toggleSide(!sidebar)
     if (['ai', 'minutes', 'studio', 'help', 'remote'].includes(command)) openModal(command)
   }
   useEffect(() => {
     if (isDesktop && !isAudience) return window.zhiyu.onCommand(runCommand)
   })
+  const settings = !isAudience &&
+    modal === 'ai' && {
+      activeSession: live,
+      initial: aiHome || initialVendor,
+      initialTab: aiHome ? 'keys' : aiTab,
+      close: closeModal,
+    }
+  const cameraTools = canvasGraph && {
+    graph: canvasGraph,
+    apiRef: canvasRef,
+    view: canvasView,
+    captions: captionSwitch,
+    share: room.trigger,
+  }
   const handleFocus = focus !== 'root' || manual
   return (
     <div
       {...styleTokens(visuals.theme)}
+      onClick={releasePointerFocus}
       className={
         'app is-' +
         visuals.theme +
@@ -1307,6 +1417,8 @@ export default function App() {
         <Home
           enter={startCanvas}
           demo={() => startCanvas()}
+          voiceDemo={startVoiceDemo}
+          settings={settings}
           visuals={visuals}
           setVisuals={setVisuals}
           open={runCommand}
@@ -1368,9 +1480,29 @@ export default function App() {
               reset={() => openModal('reset')}
               openAudience={openAudience}
               poster={poster}
-              sidebar={sidebar && !(live && studio.listening)}
-              changeSidebar={() => (live && studio.listening ? studio.showRecords() : toggleSide(!sidebar))}
+              sidebar={sidebar}
+              changeSidebar={toggleTranscript}
               download={download}
+            />
+          )}
+          {demoVoice && (
+            <VoiceDemo
+              key={live.id}
+              channel={voice}
+              live={live}
+              advance={studio.previewTopics}
+              controller={narration}
+              onPlaying={setNarrating}
+              onDraft={studio.previewPartial}
+              reading={sidebar}
+              camera={canvasRef}
+              stage={stage}
+              paused={!!(modal || quote || studio.previewBlocked)}
+              onBlocked={() => {
+                if (!studio.previewBlocked) return
+                studio.showRecords()
+                say('请先完成编辑或清空草稿，再继续试讲')
+              }}
             />
           )}
           {!stage && !quote && live?.repeatSample && live.showcase && (
@@ -1385,7 +1517,7 @@ export default function App() {
               advance={studio.previewTopics}
             />
           )}
-          {!stage && !quote && live?.topicStep != null && !live.rhythmDemo && live.showcase && (
+          {!stage && !quote && live?.topicStep != null && !live.rhythmDemo && !demoVoice && live.showcase && (
             <div
               className={'topic-rehearsal' + (live.engineDemo ? ' ve-demo' : '')}
               role="group"
@@ -1451,7 +1583,6 @@ export default function App() {
               className={'viewport ' + layout + (instant ? ' manipulating' : '')}
               ref={viewport}
               aria-label="无限画布"
-              onPointerDownCapture={stage && !isAudience && canvasGraph ? showTools : undefined}
               onPointerDown={down}
               onPointerMove={move}
               onPointerUp={up}
@@ -1478,6 +1609,7 @@ export default function App() {
                 <div className="infinite-work">
                   <div className="infinite-space">
                     <InfiniteStage
+                      voiceChannel={voice}
                       graph={canvasGraph}
                       onAudio={rawGraph && !isAudience ? studio.playOriginal : undefined}
                       playing={rawGraph && !isAudience ? studio.playingOriginal : undefined}
@@ -1492,13 +1624,7 @@ export default function App() {
                   {!stage && !isAudience && (
                     <div className="infinite-dock">
                       <div className="dock">
-                        <CanvasTools
-                          share={room.trigger}
-                          graph={canvasGraph}
-                          apiRef={canvasRef}
-                          view={canvasView}
-                          exit={toggleInfinite}
-                        />
+                        <CanvasTools {...cameraTools} exit={toggleInfinite} tour={tour} />
                       </div>
                       {studio.bar}
                     </div>
@@ -1695,86 +1821,69 @@ export default function App() {
                 </>
               )}
               {stage && !isAudience && (
-                <div onMouseEnter={showTools} className={'stage-controls dock' + (busy ? ' awake' : '')}>
-                  {live && studio.state && (
-                    <button className="tool" onClick={studio.toggle} aria-label="停止收音">
-                      <span className="rec-dot">停止收音</span>
-                    </button>
-                  )}
-                  {held && audienceConnected && (
-                    <button
-                      className="stage-title"
-                      onClick={() => {
-                        hold(frame)
-                        say('已单次上屏')
-                      }}
-                    >
-                      投影已锁定 · 单次上屏
-                    </button>
-                  )}
-                  {displayQuote ? (
-                    <button className="stage-title" onClick={backToMap}>
-                      返回导图
-                    </button>
-                  ) : canvasGraph ? (
-                    <CanvasTools
-                      graph={canvasGraph}
-                      apiRef={canvasRef}
-                      view={canvasView}
-                      share={room.trigger}
-                    />
-                  ) : (
-                    <>
-                      {!live && (
-                        <>
-                          <button
-                            className="tool"
-                            aria-label={playing ? '暂停' : '播放'}
-                            onClick={togglePlayback}
-                          >
-                            {playing ? <Pause /> : <Play />}
-                          </button>
-                          <div className="v-rule" />
-                        </>
-                      )}
-                      <button className="tool" aria-label="上一话题" onClick={() => moveStep(-1)}>
-                        <ChevronLeft />
-                      </button>
-                      <StageTopics
-                        items={sceneList}
-                        active={manual ? '' : group}
-                        jump={go}
-                        labelOf={labelOf}
-                      />
-                      <button className="tool" aria-label="下一话题" onClick={() => moveStep(1)}>
-                        <ChevronRight />
-                      </button>
-                    </>
-                  )}
-                  <div className="v-rule" />
-                  <button className="tool" aria-label="退出演示" onClick={toggleStage}>
-                    <X />
-                  </button>
-                </div>
+                <StageControls
+                  expanded={expanded}
+                  expand={() => setExpanded(true)}
+                  collapse={collapse}
+                  more={menu === 'presenter'}
+                  toggleMore={() => {
+                    if (menu !== 'presenter') {
+                      tour?.pause()
+                      toggleSide(false)
+                    }
+                    choose('presenter')
+                  }}
+                  tools={cameraTools}
+                  tour={tour}
+                  play={!live || demoVoice ? togglePlayback : null}
+                  playing={demoVoice ? narrating : playing}
+                  voice={demoVoice}
+                  step={tour || demoVoice || (!canvasGraph && sceneList.length > 1) ? moveStep : null}
+                  topics={
+                    !canvasGraph && !demoVoice && sceneList.length > 1
+                      ? { items: sceneList, active: manual ? '' : group, jump: go, labelOf }
+                      : null
+                  }
+                  recording={studio.state}
+                  toggleMic={live && live.speech !== 'local' ? studio.toggle : null}
+                  micDisabled={studio.recordDisabled}
+                  quote={displayQuote}
+                  back={backToMap}
+                  push={
+                    held && audienceConnected
+                      ? () => {
+                          hold(frame)
+                          say('已单次上屏')
+                        }
+                      : null
+                  }
+                  transcript={sidebar}
+                  toggleTranscript={toggleTranscript}
+                  settings={() => openModal('ai')}
+                  exit={toggleStage}
+                />
               )}
             </section>
-            {!stage &&
-              sidebar &&
-              (live ? (
-                studio.panel(download, group !== 'root' ? topicKey(group) : null)
-              ) : (
-                <Transcript
-                  index={index}
-                  active={!preview}
-                  playing={playing}
-                  close={() => toggleSide(false)}
-                  download={download}
-                  jump={(t) => {
-                    if (window.innerWidth < 800) toggleSide(false)
-                    seek(t, true)
-                  }}
-                />
-              ))}
+            {!isAudience && sidebar && (
+              <TranscriptWindow>
+                {live ? (
+                  studio.panel(download, group !== 'root' ? topicKey(group) : null)
+                ) : (
+                  <Transcript
+                    minutes={() => openModal('minutes')}
+                    index={index}
+                    active={!preview}
+                    playing={playing}
+                    close={() => toggleSide(false)}
+                    download={download}
+                    jump={(t) => {
+                      if (window.innerWidth < 800) toggleSide(false)
+                      seek(t, true)
+                    }}
+                  />
+                )}
+              </TranscriptWindow>
+            )}
           </main>
           {studio.illustration}
         </>
@@ -1782,13 +1891,7 @@ export default function App() {
       {modal === 'studio' && <StudioSetup close={() => setModal('')} enter={startCanvas} />}
       {modal === 'remote' && handset.dialog(() => setModal(''))}
       {room.dialog}
-      {!isAudience && modal === 'ai' && (
-        <AiSettings
-          initial={aiHome || initialVendor}
-          initialTab={aiHome ? 'keys' : aiTab}
-          close={closeModal}
-        />
-      )}
+      {!home && settings && <AiSettings {...settings} />}
       {!isAudience && modal === 'minutes' && minutesSource && (
         <Minutes
           source={minutesSource}

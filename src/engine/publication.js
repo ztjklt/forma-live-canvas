@@ -50,7 +50,10 @@ export function subscriber(challenge, now = () => performance.now()) {
         if (m.version <= version || !m.data) return false
         version = m.version
         allowed = !!m.data.infinite && !m.data.blackout
-      } else if (m.version !== version || !(m.type === 'pulse' || (allowed && m.type === 'canvas-view')))
+      } else if (
+        m.version !== version ||
+        !(m.type === 'pulse' || (allowed && (m.type === 'canvas-view' || m.type === 'caption')))
+      )
         return false
       seq = m.seq
       last = now()

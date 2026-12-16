@@ -93,6 +93,7 @@ test('观众入口只在指定私网监听，与遥控、投稿和应用 API 完
   for (const [path, needle] of [
     ['/', '/mapViewer.js'],
     ['/mapViewer.js', 'connectMap'],
+    ['/fieldWires.js', 'routeConnections'],
   ]) {
     const asset = await fetch(location.origin + path)
     assert.equal(asset.status, 200)

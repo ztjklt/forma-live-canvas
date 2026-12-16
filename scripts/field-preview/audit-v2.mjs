@@ -11,7 +11,7 @@ import { projectStage } from '../../src/engine/project.js'
 import { planField } from '../../src/engine/plan.js'
 import { layoutField, stabilizeField } from '../../src/fieldLayout.js'
 import { insideFrame, resolveFieldView } from '../../src/fieldCamera.js'
-import { readingLevel, readingPlan } from '../../src/fieldReading.js'
+import { readingPlan } from '../../src/fieldReading.js'
 import archive from '../../src/listeningRuns.json' with { type: 'json' }
 
 const times = [],
@@ -39,7 +39,7 @@ for (const sample of archive) {
     }
     const adapter = createShadow(live.id, () => 0)
     const interaction = { sessionId: live.id, preview: true }
-    let graph, cam, output, plan, viewport, level
+    let graph, cam, output, plan, viewport
     const stats = {
       run: id + 1,
       rows: rows.length,
@@ -81,9 +81,8 @@ for (const sample of archive) {
           const b = world.nodes[k]
           if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) stats.overlaps++
         }
-      level = readingLevel(cam.k, width, height, level)
-      const { states } = readingPlan(world, cam, cam.k, width, height, level, focus?.id, new Set())
-      const visibleIds = [...states].filter(([, s]) => s !== 'mark' && s !== 'pin').map(([id]) => id)
+      const { states } = readingPlan(world, cam, cam.k, width, height)
+      const visibleIds = [...states.keys()]
       viewport = {
         width,
         height,

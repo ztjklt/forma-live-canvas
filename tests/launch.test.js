@@ -86,11 +86,12 @@ test('Opening the app discovers saved services without reading credentials. Only
   assert.equal(vault.status().gemini.deferred, true)
   assert.doesNotMatch(JSON.stringify(vault.status()), /placeholder/)
 })
-test('A denied Keychain read does not retry by itself, and later user action can retry', async () => {
+test('A denied Keychain read stays paused for this service until an explicit connection test', async (t) => {
   let attempts = 0
   const vault = keyStore(
     {},
     {
+      gemini: { getPassword: async () => 'placeholder-gemini' },
       openai: {
         getPassword: async () => {
           attempts++
@@ -100,12 +101,20 @@ test('A denied Keychain read does not retry by itself, and later user action can
       },
     },
   )
-  await vault.load(['openai'])
+  await vault.load(['openai', 'gemini'])
   await assert.rejects(vault.unlock('openai'), /钥匙串/)
+  assert.equal(vault.status().openai.locked, true)
+  await Promise.all(Array.from({ length: 5 }, () => assert.rejects(vault.unlock('openai'), /测试连接/)))
+  await vault.unlock('gemini')
+  assert.equal(vault.status().gemini.deferred, false)
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data: [] }))
+  await vault.change({ action: 'test', provider: 'openai', secret: 'placeholder-replacement' })
   assert.equal(attempts, 1)
+  await vault.change({ action: 'test', provider: 'openai' })
   await vault.unlock('openai')
   assert.equal(attempts, 2)
   assert.equal(vault.status().openai.deferred, false)
+  assert.equal(vault.status().openai.locked, false)
 })
 test('Both model examples are offline, preserve the same speech and render separate maps', () => {
   const a = pierExample('deepseek'),

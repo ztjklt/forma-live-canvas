@@ -35,7 +35,8 @@ const usage = {
   ),
 }
 const errors = []
-let clicks = 0,
+let targetChecks = 0,
+  clicks = 0,
   checks = 0
 async function inspect(browser, server, size) {
   const [width, height] = size.split('x').map(Number)
@@ -115,6 +116,23 @@ async function inspect(browser, server, size) {
     await el(selector).waitFor({ state: 'visible' })
     checks++
   }
+  // Trial clicks perform browser visibility, scroll, stability and hit tests
+  // without invoking a command (including save, removal, or a provider test).
+  async function hitTargets(name, selector) {
+    const buttons = p.locator(selector).getByRole('button')
+    for (const button of await buttons.all()) {
+      // Playwright's role locator includes inert slide and archive previews.
+      if (await button.evaluate((b) => !!b.closest('[inert]'))) continue
+      if (!(await button.isVisible()) || !(await button.isEnabled())) continue
+      const label = await button.evaluate((b) => b.ariaLabel || b.title || b.innerText.slice(0, 25))
+      try {
+        await button.click({ trial: true, timeout: 1400 })
+        targetChecks++
+      } catch (e) {
+        report(name + ' blocked ' + label + ' ' + e.message.replace(/\s+/g, ' ').slice(0, 230))
+      }
+    }
+  }
   async function screen(name, selector) {
     await see(selector)
     await p.evaluate(() => document.fonts.ready)
@@ -138,6 +156,7 @@ async function inspect(browser, server, size) {
       }
       return bad
     })
+    if (process.env.UI_HIT) await hitTargets(name, selector)
     if (clipped.length) report(name + ' clipped ' + clipped.join(','))
   }
   async function flow(name, open, run, query = '') {
@@ -181,6 +200,18 @@ async function inspect(browser, server, size) {
     }
     checks++
   }
+  async function chooseLocalModels(voice = false) {
+    await click('本次模型')
+    if (voice) await p.getByLabel('输入方式').selectOption('whisper')
+    await p.getByLabel('观点整理').selectOption('excerpt')
+    await click('关闭')
+  }
+  async function openRecords() {
+    if (!(await el('.transcript.studio').isVisible())) {
+      if (!(await el('.live-text').isVisible())) await click('实时转写')
+      await click('现场记录')
+    }
+  }
   await flow('home', '', async () => {
     await screen('home', '.loom-home')
     await click('更多设置')
@@ -195,7 +226,7 @@ async function inspect(browser, server, size) {
     await screen('file', '.loom-home')
     await click('现场收音')
     await click('粘贴文字')
-    await p.getByLabel('观点整理').selectOption('excerpt')
+    await chooseLocalModels()
     await p
       .getByLabel('发言原文')
       .fill('社区：整理河岸步道。\n出行：步行、骑行和公交。\n文化：开设流动书屋。')
@@ -238,20 +269,21 @@ async function inspect(browser, server, size) {
     await see('.app-header')
   })
   await flow('settings', '', async () => {
+    await click('模型设置')
     await click('用量与费用')
     const total = await el('.budget-total strong').innerText()
     await p.getByLabel('单场时长（分钟）').fill('150')
     await p.getByLabel('估算提炼频率').selectOption('10')
     assert.notEqual(await el('.budget-total strong').innerText(), total)
     await screen('cost', '.ai-window')
-    await click('模型分工')
+    await click('默认模型')
     await screen('routes', '.ai-window')
     await click('API 密钥')
     for (const provider of ['OpenAI', 'Gemini', '阿里百炼', 'DeepSeek']) await click(provider)
     await click('替换密钥')
     await screen('keys', '.ai-window')
     await click('关闭')
-    await click('AI 设置')
+    await click('模型设置')
     await see('.ai-window')
     await click('关闭')
   })
@@ -336,13 +368,13 @@ async function inspect(browser, server, size) {
     await see('.loom-home')
   })
   await flow('examples', '', async () => {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       if (i) await p.goto(origin)
       await click('示例画布')
       const examples = p.locator('.loom-examples button')
-      assert.equal(await examples.count(), 6)
+      assert.equal(await examples.count(), 7)
       await click(examples.nth(i))
-      await see(i === 1 ? '.director' : '.app-header')
+      await see(i === 2 ? '.director' : '.app-header')
     }
   })
   await flow('assets', 'visuals', async () => {
@@ -376,6 +408,7 @@ async function inspect(browser, server, size) {
     await see('.img-preview img')
     assert.match(await el('.img-preview').innerText(), /咖啡/)
     await click('关闭')
+    await click('更多操作')
     await click('AI 纪要')
     await click('配置纪要密钥')
     await see('.ai-window')
@@ -388,13 +421,12 @@ async function inspect(browser, server, size) {
     await screen('report', '.ai-window')
     await download('导出 AI 纪要', '.md')
     await click('关闭')
-    await click('更多操作')
-    await click('AI 设置')
+    await click('模型设置')
     await see('.ai-window')
     await click('关闭')
   })
   await flow('notes', 'visuals', async () => {
-    await click('现场记录')
+    await openRecords()
     assert.equal(await btn(/导出并行核对记录/).count(), 0)
     await click('查看处理流程')
     await screen('notes', '.transcript')
@@ -431,17 +463,16 @@ async function inspect(browser, server, size) {
     '',
     async () => {
       await click('粘贴文字')
-      await p.getByLabel('观点整理').selectOption('excerpt')
+      await chooseLocalModels()
       await p.getByLabel('发言原文').fill('我们先看展馆照明。\n本次活动在周末举办。')
       await click('生成画布')
       await see('.app-header')
-      await click('演示选项')
-      await click('无限画布投影')
+      await click('无限画布')
       await click('演示选项')
       const [view] = await Promise.all([p.waitForEvent('popup'), click('打开独立投影窗口')])
       try {
         await view.locator('.field-root').waitFor({ timeout: 5000 })
-        if (!(await el('.transcript.studio').isVisible())) await click('现场记录')
+        await openRecords()
         await p.getByLabel('补充发言').fill('活动人数还在核实。回到展馆照明，重点是阅读体验。')
         await click('添加摘录')
         await view.locator('.field-node').filter({ hasText: '阅读体验' }).first().waitFor({ timeout: 4000 })
@@ -472,18 +503,17 @@ async function inspect(browser, server, size) {
     '',
     async () => {
       await click('粘贴文字')
-      await p.getByLabel('观点整理').selectOption('excerpt')
+      await chooseLocalModels()
       await p.getByLabel('发言原文').fill('展馆照明需要调整。\n本次活动在周末举办。')
       await click('生成画布')
       await see('.app-header')
-      await click('演示选项')
-      await click('无限画布投影')
+      await click('无限画布')
       await click('演示选项')
       const [view] = await Promise.all([p.waitForEvent('popup'), click('打开独立投影窗口')])
       try {
         await view.setViewportSize({ width: 1920, height: 1080 })
         await view.locator('.field-root').waitFor({ timeout: 5000 })
-        if (!(await el('.transcript.studio').isVisible())) await click('现场记录')
+        await openRecords()
         const change = (value) => p.getByLabel('视觉引擎模式').selectOption(value)
         const add = async (text) => {
           await p.getByLabel('补充发言').fill(text)
@@ -572,6 +602,154 @@ async function inspect(browser, server, size) {
     await click('更多操作')
     await download(/导出全景图/, '.png')
   })
+  await flow('text-tour', '', async () => {
+    await click('粘贴文字')
+    await chooseLocalModels()
+    await p
+      .getByLabel('发言原文')
+      .fill('社区：整理河岸步道。\n出行：步行、骑行和公交。\n文化：开设流动书屋。')
+    await click('无限画布')
+    await click('生成画布')
+    await see('.infinite-stage')
+    await click('播放导览')
+    await see('[data-tour]')
+    await p.keyboard.press('f')
+    await see('.presenting')
+    await click('暂停导览')
+    await p.keyboard.press('f')
+    await el('.presenting').waitFor({ state: 'detached' })
+    await see('.infinite-stage')
+    await click('继续导览')
+    await click('查看全图')
+    await see('button[aria-label="播放导览"]')
+  })
+  await flow('presenter', 'visuals', async () => {
+    await click('无限画布')
+    await see('.infinite-stage')
+    await hitTargets('canvas', '.app-header, .infinite-dock')
+    const box = await el('.infinite-space').boundingBox()
+    await click('实时转写')
+    await see('.live-text')
+    assert.deepEqual(await el('.infinite-space').boundingBox(), box)
+    await click('要点速览')
+    await see('.live-topic')
+    await download('导出要点速览', '.txt')
+    await click('逐句原文')
+    await download('导出逐句原文', '.txt')
+    await click('会议纪要')
+    await see('.ai-window.report')
+    await click('关闭')
+    await click('现场记录')
+    await click('返回实时转写')
+    await hitTargets('reader', '.live-text')
+    if (width >= 812) {
+      const handle = await el('.transcript-title h2').boundingBox()
+      const start = await el('.transcript-window').boundingBox()
+      await p.mouse.move(handle.x + 5, handle.y + 5)
+      await p.mouse.down()
+      await p.mouse.move(5, 5, { steps: 4 })
+      await p.mouse.up()
+      const moved = await el('.transcript-window').boundingBox()
+      assert.ok(moved.x >= 0 && moved.x < start.x - 200)
+      assert.deepEqual(await el('.infinite-space').boundingBox(), box)
+    }
+    await escape()
+    await el('.transcript-window').waitFor({ state: 'hidden' })
+    await click('播放导览')
+    await see('[data-tour]')
+    await click('开始演示')
+    await see('.presenting .stage-controls')
+    await click('下一话题')
+    await p.keyboard.press('Space')
+    await see('.stage-controls [aria-label="继续导览"]')
+    await btn('下一话题').focus()
+    await p.keyboard.press('Space')
+    await see('.stage-controls [aria-label="继续导览"]')
+    await click('上一话题')
+    await click('继续导览')
+    await click('收起演示控件')
+    await see('.stage-controls[data-open=false]')
+    assert.equal(await p.locator('.stage-controls button').count(), 1)
+    await click('展开演示控件')
+    await click('更多演示工具')
+    await screen('full-tools', '.stage-controls')
+    await hitTargets('full', '.stage-controls')
+    await click('模型设置')
+    await see('.current-models')
+    await click('关闭')
+    await click('实时转写')
+    await see('.presenting .live-text')
+    await click('更多演示工具')
+    await el('.transcript-window').waitFor({ state: 'hidden' })
+    await click('模型设置')
+    await click('关闭')
+    await click('实时转写')
+    await click('关闭实时转写')
+    await click('退出演示')
+    await click('框选切片')
+    await click('取消框选')
+    await click('思维导图')
+    await see('.board .node')
+    await p.keyboard.press('t')
+    await see('.live-text')
+    await p.keyboard.press('t')
+    await el('.transcript-window').waitFor({ state: 'hidden' })
+  })
+  await flow('draft-pause', 'voice', async () => {
+    await click('播放试讲')
+    await click('补充发言')
+    const draft = p.getByLabel('补充发言', { exact: true })
+    await draft.fill('待确认的发言')
+    const player = el('.voice-demo audio')
+    await p.waitForFunction(() => document.querySelector('.voice-demo audio').paused)
+    const before = await player.evaluate((a) => a.currentTime)
+    await escape()
+    await click('两馆对比')
+    assert.equal(await draft.inputValue(), '待确认的发言')
+    assert.ok(await player.evaluate((a, t) => a.paused && a.currentTime === t, before))
+    await draft.fill('')
+    await escape()
+    await click('两馆对比')
+    await p.waitForFunction(() => document.querySelector('.voice-demo audio').currentTime >= 12.8)
+    await click('暂停')
+  })
+  await flow('narrated', 'voice', async () => {
+    assert.equal(await p.locator('.transcript').count(), 0)
+    await hitTargets('narration', '.app-header, .voice-demo, .infinite-dock')
+    await click('两馆对比')
+    await p.locator('.voice-caption').first().waitFor()
+    await click('实时转写')
+    await see('.live-draft')
+    if (width >= 900) {
+      await p.waitForFunction(() => {
+        const text = document.querySelector('.voice-caption')?.getBoundingClientRect()
+        const panel = document.querySelector('.transcript-window').getBoundingClientRect()
+        return text && (text.right <= panel.left || text.bottom <= panel.top || text.top >= panel.bottom)
+      })
+    }
+    const player = el('.voice-demo audio')
+    const then = await player.evaluate((audio) => audio.currentTime)
+    await click('开始演示')
+    await see('.presenting')
+    assert.equal(await p.locator('.transcript').count(), 0)
+    await click('暂停')
+    assert.ok(await player.evaluate((audio, then) => audio.paused && audio.currentTime >= then, then))
+    await click('播放')
+    await click('下一话题')
+    await click('上一话题')
+    await click('回到全景')
+    await click('更多演示工具')
+    await click('字幕上屏')
+    assert.equal(await btn('字幕上屏').getAttribute('aria-pressed'), 'false')
+    await click('更多演示工具')
+    await click('退出演示')
+    await click('暂停')
+    await click('全图')
+    await click('重新试讲')
+    await click('暂停')
+    await click('继续试讲')
+    await click('暂停')
+  })
   await flow('stage', 'visuals', async () => {
     await click('开始演示')
     await click('下一话题')
@@ -581,8 +759,7 @@ async function inspect(browser, server, size) {
       for (const topic of ['骑行路线', '到访人数', '出行占比', '现场回声', '全景'])
         await click('切换至' + topic)
     await click('退出演示')
-    await click('演示选项')
-    await click('无限画布投影')
+    await click('无限画布')
     // The follow camera intentionally crops off-topic nodes. Inspect all
     // interactive nodes in the overview, and the dock in every other mode.
     await screen('following', '.infinite-tools')
@@ -614,8 +791,7 @@ async function inspect(browser, server, size) {
     await click('跟随发言')
     assert.equal(await btn('跟随发言').getAttribute('aria-pressed'), 'true')
     await click('退出无限画布投影')
-    await click('演示选项')
-    await click(/全屏演示/)
+    await click('开始演示')
     await click('退出演示')
     await click('演示选项')
     await click('手机遥控')
@@ -721,6 +897,7 @@ async function inspect(browser, server, size) {
     await click('退出工作台')
   })
   await flow('topics', 'visuals', async () => {
+    if (!(await btn('讲者工作台').isVisible())) await click('演示选项')
     await click('讲者工作台')
     await click('画布重点')
     await click('普通 · 骑行路线')
@@ -775,10 +952,10 @@ async function inspect(browser, server, size) {
     await click('快捷键与说明')
     await screen('help', '.dialog')
     await click('关闭')
-    await click('访谈记录')
+    await click('实时转写')
     await screen('transcript', '.transcript')
     await click(el('.lines .line'))
-    if (width >= 800) await click('关闭访谈记录')
+    if (width >= 800) await click('关闭实时转写')
     await click('暂停回放')
     await click('播放访谈')
     await click('切换播放速度')
@@ -848,8 +1025,7 @@ async function inspect(browser, server, size) {
     await el('.image-picker').waitFor({ state: 'hidden' })
   })
   await flow('capture', '', async () => {
-    await p.getByLabel('输入方式').selectOption('whisper')
-    await p.getByLabel('观点整理').selectOption('excerpt')
+    await chooseLocalModels(true)
     await click('开始收音')
     await see('.app-header')
     await p
@@ -918,7 +1094,7 @@ try {
     process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' },
   )
   for (const size of windows) await inspect(browser, server, size)
-  console.log({ windows, clicks, checks, failures: errors.length })
+  console.log({ windows, clicks, checks, targetChecks, failures: errors.length })
   if (errors.length) process.exitCode = 1
 } finally {
   // In headless Chrome the last context can disconnect before close()

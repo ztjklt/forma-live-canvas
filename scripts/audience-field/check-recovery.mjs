@@ -16,10 +16,18 @@ const source =
   '可是中山大学中轴线的那个问题，在2018年的时候已经解决了，所以这个环评在当时也已经通过，就让这件事情就没有人再跟进。'
 const evidence = {
   mode: perform ? '公开节目定稿，第一次回放失败应答，第二次实时请求' : '本机模拟',
-  speech: '录制的百炼定稿',
+  speech: '模拟百炼定稿（固定文字）',
   requests: 0,
 }
-const server = await createServer({ mode: 'test', logLevel: 'error', server: { host: '127.0.0.1', port: 0 } })
+// Do not load the application's Vite plugin, its credentials or its ASR backend.
+const server = await createServer({
+  configFile: false,
+  envFile: false,
+  mode: 'test',
+  logLevel: 'error',
+  optimizeDeps: { entries: ['index.html'] },
+  server: { host: '127.0.0.1', port: 0, hmr: false },
+})
 await server.listen()
 const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
 const browser = await chromium.launch({
@@ -27,7 +35,7 @@ const browser = await chromium.launch({
   args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
   headless: true,
 })
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
 page.setDefaultTimeout(8000)
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
@@ -40,6 +48,15 @@ const save = () => {
 }
 try {
   let feed
+  await page.route('**/*', (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(url) || request.resourceType() === 'media') return route.abort()
+    if (request.url().startsWith(url + 'api/')) {
+      errors.push('未预期的 API 请求 ' + new URL(request.url()).pathname)
+      return route.abort()
+    }
+    return route.continue()
+  })
   await page.routeWebSocket(/\/api\/forma\/listen\?/, async (ws) => {
     feed = ws
     let ready = false
@@ -120,18 +137,24 @@ try {
     return route.fulfill({ json: next })
   })
   await page.goto(url)
+  const infinite = page.getByRole('button', { name: '无限画布', exact: true })
+  if ((await infinite.getAttribute('aria-pressed')) !== 'true') await infinite.click()
+  assert.equal(await infinite.getAttribute('aria-pressed'), 'true')
+  await tap('本次模型')
   await page.getByLabel('输入方式').selectOption('aliyun')
   await page.getByLabel('观点整理').selectOption('deepseek')
+  await tap('关闭')
   await page.getByLabel('画布主题').fill('城市发展')
-  await tap('更多设置')
-  await page.getByLabel('实时画布与知识补充').check()
   await shot('01-设置')
   await tap('开始收音')
-  await page.getByText('正在收音', { exact: true }).first().waitFor()
+  await page.getByRole('button', { name: '停止收音', exact: true }).waitFor()
+  assert.equal(await page.locator('.transcript-window').count(), 0)
   assert.ok(feed)
   feed.send(JSON.stringify({ id: 'ali-51', final: source, at: 604.1, to: 615 }))
   const filter = page.getByRole('button', { name: '未提炼 1', exact: true })
-  if (!(await page.locator('.record-scroll').count())) await tap('现场记录')
+  await tap('实时转写')
+  await page.locator('.live-text article').getByText(source).waitFor()
+  await tap('现场记录')
   await filter.waitFor()
   await filter.click()
   const retry = page.getByRole('button', { name: /重试第 1 段/ })

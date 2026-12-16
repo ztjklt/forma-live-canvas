@@ -125,9 +125,14 @@ function inspect(graph) {
   const nodes = new Map(),
     byId = relations(graph)
   const owners = new Map(),
-    children = new Map()
+    children = new Map(),
+    turns = new Map()
   function register(node, owner) {
     nodes.set(node.id, node)
+    if (graph.sceneMode === 'interview' && node.replyTo) {
+      turns.set(node.replyTo, node.id)
+      turns.set(node.id, node.replyTo)
+    }
     if (owner) {
       owners.set(node.id, owner)
       if (!children.has(owner)) children.set(owner, [])
@@ -139,8 +144,26 @@ function inspect(graph) {
     register(branch)
     const groups = branch.groups.map((group) => {
       const parent = group.label ? register(group, branch.id) : branch
+      // A comparison often quotes the exact same two values on both
+      // cards. Omit a literal restatement only when every word is accounted
+      // for. Never discard a qualification, uncertainty or different unit.
+      const peers = new Map(group.items.map((item) => [item.id, item]))
+      const normalize = (text) => text.replace(/[，,。！!、\s]/gu, '')
+      function repeatsPair(point) {
+        if (!point.detail) return false
+        return byId.get(point.id)?.some((edge) => {
+          const peer = peers.get(edge.id)
+          if (edge.kind !== 'compare' || peer?.detail !== point.detail) return false
+          const restatement = normalize(point.detail).replace(/^对比一下/u, '')
+          return (
+            restatement === normalize(point.text + peer.text) ||
+            restatement === normalize(peer.text + point.text)
+          )
+        })
+      }
       const items = group.items.map((p) => {
         const decorated = decorate(p, parent.label, byId.get(p.id))
+        if (repeatsPair(p)) delete decorated.detail
         if (graph.resources?.[p.id] || graph.resourceSlots?.includes(p.id)) decorated.hasNotes = true
         return register(decorated, parent.id)
       })
@@ -159,7 +182,9 @@ function inspect(graph) {
         (a, b) =>
           Number(nodes.get(b)?.variable?.name === active) - Number(nodes.get(a)?.variable?.name === active),
       )
-    const related = [...new Set([...direct, ...(children.get(id) || []), owners.get(id), ...references])]
+    const related = [
+      ...new Set([turns.get(id), ...direct, ...(children.get(id) || []), owners.get(id), ...references]),
+    ]
     return related.filter((other) => nodes.has(other) && other !== id).slice(0, width < 700 ? 1 : 2)
   }
   return { nodes, branches, companionsFor }

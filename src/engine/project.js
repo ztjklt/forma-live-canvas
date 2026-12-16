@@ -10,6 +10,8 @@ import { commonReferences } from './references.js'
 import { collectSubjects, returnTarget } from './collections.js'
 import { organizeThreads } from './threads.js'
 import { regionLinks } from './connections.js'
+import { sceneBranches, stageMode } from '../stageScenes.js'
+import { isGesture } from '../visuals.js'
 
 export function engineMode(search) {
   const q = new URLSearchParams(search).get('engine')
@@ -127,6 +129,7 @@ export function screenSources(live, rows) {
         photos: {},
         citations: {},
         reactions: {},
+        showReactions: false,
         emphasis: {},
         records: live.records.map((r, i) => (blocked.has(i) ? { text: '' } : r)),
       }
@@ -189,7 +192,18 @@ export function projectStage(live, adapter, options = {}, previous = null) {
     const label = byline ? '片段 ' + (pos + 1) : old.label
     if (!byline && !validText(label, policy.safe)) continue
     const allowed = indices.filter((i) => !metrics.has(i))
-    if (indices.length && !allowed.length) continue
+    const generated = map.photos[old.label]?.generatedBy === 'openai'
+    if (indices.length && !allowed.length) {
+      // A verified chart replaces this topic's text. Keep its illustration
+      // when it belongs to that same, still-current source.
+      const metric = indices.length === 1 && metrics.get(indices[0])
+      const image = old.items.find(
+        (item) => item.image && (!item.text || validText(item.text, policy.safe)),
+      )?.image
+      if (metric && !metric.corrected && image)
+        media.set('number:' + rows[metric.origin].sourceId, { image, generated })
+      continue
+    }
     const points = []
     if (!indices.length && latestSource < 0) activeId = id
     for (const [k, item] of old.items.entries()) {
@@ -220,25 +234,31 @@ export function projectStage(live, adapter, options = {}, previous = null) {
         latestSource = source
         activeId = pid
       }
-      const photo = map.photos[old.label]
-      const image = item.image || (!k && old.items.find((p) => p.image && !p.text)?.image)
+      const image = item.image
       // A public cue is a number. Never forward a person's name, the raw
       // recording or a file path through an evidence link.
       const cue = publicTime.get(refs[0])
       const detail = matches.length === 1 ? rows[matches[0]].text : ''
       media.set(pid, {
+        attributed:
+          !live.summaryReview &&
+          !live.needsReview &&
+          (verified || matches.length === 1 || indices.length === 1),
+        ...(item.mood ? { mood: item.mood } : {}),
         spoken:
           owners.length > 0 &&
           owners.every((i) => {
             const record = live.records[i]
             return record?.recorded || record?.to || record?.begin != null
           }),
-        ...(image ? { image, generated: photo?.generatedBy === 'openai' } : {}),
+        ...(image ? { image, generated } : {}),
         ...(Number.isFinite(cue) ? { cue } : {}),
         ...(detail && detail !== item.text && detail.length <= 56 && !live.needsReview ? { detail } : {}),
       })
     }
     if (!points.length && b.points.length) continue
+    const standalone = old.items.find((item) => item.image && !item.text)
+    if (standalone) media.set(id, { image: standalone.image, generated })
     topics.push({ id, label, refs: allowed.map((i) => rows[i].sourceId), points })
     topicByLabel.set(label, id)
   }
@@ -250,7 +270,12 @@ export function projectStage(live, adapter, options = {}, previous = null) {
     const refs = [row.sourceId]
     topics.push({ id, label: m.label, refs, points: [{ id: pid, text: m.text, refs }] })
     const cue = publicTime.get(row.sourceId)
-    media.set(pid, { mark: m.mark, deltaLabel: m.deltaLabel, ...(Number.isFinite(cue) ? { cue } : {}) })
+    media.set(pid, {
+      ...media.get(pid),
+      mark: m.mark,
+      deltaLabel: m.deltaLabel,
+      ...(Number.isFinite(cue) ? { cue } : {}),
+    })
     if (i >= latestSource) {
       latestSource = i
       activeId = pid
@@ -341,7 +366,7 @@ export function projectKnowledge(
   }
   function items(id) {
     return (children.get(id) || []).map((n) => {
-      const { image, generated, cue, detail, mark, deltaLabel, spoken } = media.get(n.id) || {}
+      const { image, generated, cue, detail, mark, deltaLabel, spoken, mood } = media.get(n.id) || {}
       const time = n.formula || n.variable ? publicTime.get(n.refs[0]?.sourceId) : cue
       // Spoken interpretations of a rule have not been checked against the
       // underlying document. Attribute only the public caption. Never change
@@ -364,6 +389,7 @@ export function projectKnowledge(
         ...(n.formula ? { formula: n.formula } : {}),
         ...(n.variable ? { variable: n.variable } : {}),
         ...(image ? { image, generated: !!generated } : {}),
+        ...(base.reactions !== false && isGesture(mood) && !n.names ? { mood } : {}),
         ...(mark ? { mark, deltaLabel } : {}),
         ...(Number.isFinite(time) ? { cue: time } : {}),
         ...(detail && validText(detail, safe) ? { detail } : {}),
@@ -444,14 +470,42 @@ export function projectKnowledge(
   })
   const revisit = returnTarget(rows.at(-1), evidence, display.branches, visibleNodes)
   if (revisit && !revisit.collection) revisit.revisit = true
+  // Unanchored topic images are siblings of the published text. Add them
+  // after grouping so they cannot count as claims in a structure review.
+  function topicPhoto(id) {
+    const node = visibleNodes.get(id)
+    const photo = node && media.get(node.id)
+    if (photo?.image)
+      return { id: key('photo:' + node.id), text: '', image: photo.image, generated: !!photo.generated }
+  }
+  for (const branch of display.branches) {
+    const photo = topicPhoto(branch.id)
+    if (photo) {
+      const body = branch.groups.find((group) => !group.label)
+      if (body) body.items.push(photo)
+      else branch.groups.unshift({ id: 'body-' + branch.id, label: '', items: [photo] })
+    }
+    for (const group of branch.groups) {
+      const image = group.label && topicPhoto(group.id)
+      if (image) group.items.push(image)
+    }
+  }
+  const sceneMode = stageMode(base.sceneMode)
+  function sourceFor(item) {
+    const node = visibleNodes.get(item.id)
+    if (node?.refs.length !== 1 || node.names || media.get(node.id)?.attributed === false) return
+    return evidence.get(node.refs[0].sourceId)
+  }
   const graph = {
     engineVersion: 2,
     title: validText(base.title, safe) ? base.title : '现场记录',
     theme: base.theme,
+    sceneMode,
+    reactions: base.reactions !== false,
     dark: base.dark,
     colors: base.colors,
     cover: validText(base.title, safe) ? base.cover : undefined,
-    branches: display.branches,
+    branches: sceneBranches(display.branches, sceneMode, sourceFor),
     ...(display.bridge && !revisit ? { bridge: display.bridge } : {}),
     ...(routeBook ? { connections: regionLinks(display.branches, links, display.connections) } : {}),
     ...(display.affinities?.length ? { affinities: display.affinities } : {}),

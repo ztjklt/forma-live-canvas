@@ -120,6 +120,7 @@ export function microphoneLink({
   let retries = 0,
     base = 0,
     offset = 0,
+    replayUntil = 0,
     sent = 0
   const buffer = []
   function close(error, notify = true) {
@@ -139,7 +140,7 @@ export function microphoneLink({
     ws?.close()
     if (!running) return close('语音连接失败，请检查本机服务')
     if (!local || retries >= delays.length) return close('语音连接已中断，已保留定稿，末段可能不完整')
-    report({ warning: '本机听写正在重连，未定稿声音暂存在内存中，最多 60 秒。' })
+    report({ reconnecting: true, warning: '本机听写正在重连，未定稿声音暂存在内存中，最多 60 秒。' })
     timer = setTimeout(open, delays[retries++])
   }
   function pump() {
@@ -183,6 +184,9 @@ export function microphoneLink({
         clearTimeout(timer)
         ready = true
         if (running) {
+          // Buffered audio still belongs in the record. Keep its hypotheses
+          // and any sentence straddling the outage off the live caption feed.
+          replayUntil = base + buffer.length
           report({
             restart: true,
             warning:
@@ -201,6 +205,7 @@ export function microphoneLink({
         pump()
         return
       }
+      if (base < replayUntil && ('partial' in item || 'final' in item)) item.replayed = true
       if (local && Number.isInteger(item.ack)) {
         const next = offset + item.ack
         if (next > base && next <= sent) {

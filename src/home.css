@@ -22,7 +22,7 @@
 .loom-submit,
 .loom-routes,
 .loom-tabs,
-.loom-route,
+.session-choice,
 .loom-drawer header {
   display: flex;
   align-items: center;
@@ -237,7 +237,7 @@
   font-weight: 600;
 }
 .loom-tabs button:hover:not([aria-pressed='true']),
-.loom-route:hover,
+.loom-routes :is(.session-choice, .loom-infinite):hover,
 .loom-more:hover,
 .loom-more[aria-expanded='true'] {
   background: #f2f1e9;
@@ -293,28 +293,6 @@
   gap: 18px;
   margin-top: 13px;
 }
-.loom-explore {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-top: 12px;
-  font-size: 13px;
-  color: #295441;
-}
-.loom-explore input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: #295441;
-}
-.loom-explore small {
-  color: #695a47;
-}
-.loom-explore:focus-within {
-  outline: 2px solid #497c67;
-  outline-offset: 3px;
-}
 .loom-extra input {
   font-size: 13px;
   padding: 9px 11px;
@@ -353,40 +331,33 @@
   font-size: 12.5px;
   min-width: 0;
 }
-.loom-route {
-  position: relative;
-  cursor: pointer;
-  height: 32px;
-  border-radius: 9px;
+.loom-routes :is(.session-choice, .loom-infinite) {
+  height: 36px;
+  padding: 0 10px;
   gap: 6px;
-  padding: 0 9px;
-  white-space: nowrap;
+  border-radius: 10px;
+  font-weight: 530;
 }
-.loom-route b {
-  font-weight: 520;
+.session-choice {
+  min-width: 0;
 }
-.loom-route svg:last-of-type {
-  color: #788273;
+.session-choice span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.loom-route select {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+.loom-infinite[aria-pressed='true'] {
+  background: #e3ede4;
+  color: #1d5841;
 }
-.loom-route:focus-within {
-  outline: 2px solid #bb5030;
-}
-.loom-route + .loom-route:before {
+.loom-infinite::after {
   content: '';
-  position: absolute;
-  left: -2px;
-  width: 1px;
-  height: 12px;
-  background: #e1dfd4;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c6ccbe;
+}
+.loom-infinite[aria-pressed='true']::after {
+  background: #237452;
 }
 .loom-more {
   padding-inline: 9px;
@@ -523,6 +494,13 @@
     padding-inline: 7px;
     font-size: 12px;
   }
+  .loom-examples {
+    position: fixed;
+    top: 50px;
+    right: 12px;
+    max-height: calc(100dvh - 66px);
+    overflow-y: auto;
+  }
   .loom-tools {
     gap: 1px;
   }
@@ -548,12 +526,16 @@
   }
   .loom-routes {
     gap: 0;
-    flex-wrap: wrap;
+    width: 100%;
     font-size: 12px;
   }
-  .loom-route {
+  .loom-routes :is(.session-choice, .loom-infinite) {
     padding-inline: 6px;
     gap: 4px;
+  }
+  .session-choice {
+    flex: 1;
+    justify-content: start;
   }
   .loom-submit .loom-go {
     width: 100%;

@@ -10,7 +10,14 @@ const folder = new URL('../../previews/观众探索盲测包/', dir)
 const read = (path) => readFileSync(new URL(path, dir), 'utf8')
 const save = (name, value) => writeFileSync(new URL(name, folder), value)
 mkdirSync(folder, { recursive: true })
-const student = read('../../server/mapViewer.js')
+const routes = read('../../src/fieldWires.js').replace(/^export /gm, '')
+const student = read('../../server/mapViewer.js').replace(
+  "import { directional, routeConnections } from './fieldWires.js'",
+  () => `const { directional, routeConnections } = (() => {
+${routes}
+return { directional, routeConnections }
+})()`,
+)
 const bridge = `
 ${isFormulaTree.toString()}
 // Offline adapter. The observer receives only task actions and the current

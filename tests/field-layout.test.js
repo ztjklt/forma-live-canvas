@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { enclose, layoutField, placeCores, frameBox, factMark } from '../src/fieldLayout.js'
+import { enclose, layoutField, placeCores, stabilizeField, frameBox, factMark } from '../src/fieldLayout.js'
 import { fieldFocus, insideFrame, resolveFieldView } from '../src/fieldCamera.js'
 import { continuousScale } from '../src/continuousCanvas.js'
 
@@ -75,18 +75,39 @@ test('Late theme can gain importance without moving earlier themes between slots
   assert.ok(next.byId.get('b8').font > next.byId.get('b3').font)
   assert.ok(next.byId.get('b8').w > next.byId.get('b3').w)
 })
-test('Long multi-column topics have enclosures rather than lines through earlier columns', () => {
+function clearBranches(world) {
+  for (const e of world.wires) {
+    for (let i = 1; i < e.points.length; i++) {
+      const a = e.points[i - 1], b = e.points[i]
+      const count = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 10)
+      for (let n = 0; n <= count; n++) {
+        const sample = { x: a.x + (b.x - a.x) * n / count, y: a.y + (b.y - a.y) * n / count, w: 1, h: 1 }
+        const hit = world.nodes.find((p) => p.id !== e.from && p.id !== e.to && overlap(sample, p))
+        assert.ok(!hit, e.from + ' → ' + e.to + ' crosses ' + hit?.id)
+      }
+    }
+  }
+}
+test('Long trees connect every sibling to its own parent without cutting through earlier cards', () => {
   const g = board(3)
   const b = branch(3, 27)
   b.groups.push({ id: 'named', label: '包含的一组', items: branch(4, 6).groups[0].items })
   g.branches.push(b)
-  const w = layoutField(g)
-  check(w)
-  assert.ok(w.zones.some((z) => z.owner === 'b3'))
-  assert.ok(w.zones.some((z) => z.owner === 'named'))
-  assert.equal(w.nodes.filter((n) => n.inside === 'named').length, 7)
-  assert.equal(w.wires.filter((e) => e.from === 'b3').length, 1)
-  assert.ok(w.wires.find((e) => e.from === 'b3').terminus)
+  for (const engineVersion of [1, 2]) {
+    const w = layoutField({ ...g, engineVersion })
+    check(w)
+    clearBranches(w)
+    assert.ok(w.zones.some((z) => z.owner === 'b3'))
+    assert.ok(w.zones.some((z) => z.owner === 'named'))
+    assert.equal(w.nodes.filter((n) => n.inside === 'named').length, 7)
+    assert.equal(w.wires.filter((e) => e.from === 'b3').length, 28)
+    assert.equal(w.wires.filter((e) => e.from === 'named').length, 6)
+    assert.equal(w.wires.length, w.nodes.length - g.branches.length)
+    for (const n of w.nodes.filter((n) => n.kind !== 'core')) {
+      const parent = n.kind === 'note' && n.inside ? n.inside : n.owner
+      assert.ok(w.wires.some((e) => e.from === parent && e.to === n.id && e.kind === 'local'))
+    }
+  }
 })
 test('80 topics with 480 mixed notes fit a two-dimensional world; no truncation or overlapping rectangles', () => {
   const g = board(80)
@@ -187,5 +208,79 @@ test('Unstructured excerpts keep successive voices near one another and focus on
     last = camera
     prev = point
     if (i === 79) check(w)
+  }
+})
+
+test('Eight short roots grow into two rows without moving the first four. A cover belongs to no tree', () => {
+  const make = (n) => ({
+    engineVersion: 2,
+    title: '滨水夜市',
+    cover: 'cover.png',
+    branches: Array.from({ length: n }, (_, i) => branch(i, 1)),
+  })
+  const first = stabilizeField(make(4))
+  const before = layoutField(first)
+  const world = layoutField(stabilizeField(make(8), first))
+  check(world)
+  const roots = world.nodes.filter((n) => n.kind === 'core' && !n.cover)
+  assert.equal(new Set(roots.map((n) => n.y)).size, 2)
+  assert.equal(new Set(roots.map((n) => n.x)).size, 4)
+  for (const n of before.nodes.filter((n) => !n.cover)) {
+    const next = world.byId.get(n.id)
+    assert.deepEqual([next.x, next.y], [n.x, n.y])
+  }
+  const cover = world.byId.get('root')
+  assert.equal(cover.image, 'cover.png')
+  assert.ok(roots.every((n) => n.y - n.h / 2 > cover.y + cover.h / 2))
+  assert.ok(world.wires.every((e) => e.from !== cover.id && e.to !== cover.id))
+  assert.deepEqual(world.extent, enclose([...world.nodes, ...world.wires.flatMap((e) => e.bounds)], 12))
+})
+
+test('Three parallel points stay in source order on one wing, with short labelled connections', () => {
+  const links = [0, 1].map((i) => link('p0-' + i, 'p0-' + (i + 1), 'parallel', '并列'))
+  const w = layoutField({ ...board(1), engineVersion: 2, links })
+  const [root, a, b, c] = w.nodes
+  assert.ok(a.x === b.x && b.x === c.x && a.x > root.x)
+  assert.ok(a.y < b.y && b.y < c.y)
+  assert.equal(w.wires.filter((e) => e.from === root.id && e.kind === 'local').length, 3)
+  for (const e of w.wires.filter((e) => e.kind === 'parallel')) {
+    assert.equal(e.points.length, 2)
+    assert.ok(e.caption)
+    assert.equal(e.points[0].x, e.points[1].x)
+  }
+  clearBranches(w)
+})
+
+test('Scene choice changes direction and grouping without fabricating responses or evidence', () => {
+  const g = { ...board(1), engineVersion: 2 }
+  const [a, b, c] = g.branches[0].groups[0].items
+  a.sceneLabel = '正方'
+  b.sceneLabel = '反方'
+  c.sceneLabel = '正方'
+  const show = (sceneMode) => layoutField({ ...g, sceneMode })
+  const debate = show('debate')
+  assert.ok(debate.byId.get(a.id).x < debate.byId.get('b0').x)
+  assert.ok(debate.byId.get(b.id).x > debate.byId.get('b0').x)
+  assert.equal(debate.byId.get(a.id).x, debate.byId.get(c.id).x)
+  const talk = show('talk')
+  assert.equal(new Set(talk.nodes.slice(1).map((n) => n.x)).size, 1)
+  assert.ok(talk.byId.get(a.id).y < talk.byId.get(b.id).y && talk.byId.get(b.id).y < talk.byId.get(c.id).y)
+  const brainstorm = show('brainstorm')
+  assert.ok(brainstorm.nodes.some((n) => n.x < brainstorm.nodes[0].x))
+  assert.ok(brainstorm.nodes.some((n) => n.x > brainstorm.nodes[0].x))
+  a.sceneLabel = '提问'
+  b.sceneLabel = '回应'
+  assert.ok(show('interview').wires.every((e) => e.from === 'b0'))
+  b.replyTo = a.id
+  const interview = show('interview')
+  assert.ok(interview.wires.some((e) => e.from === a.id && e.to === b.id && e.label === '回应' && e.caption))
+  assert.equal(interview.byId.get(a.id).y, interview.byId.get(b.id).y)
+  g.links = [link(b.id, a.id, 'support', '支持')]
+  const proven = show('interview')
+  assert.equal(proven.wires.filter((e) => e.label).length, 1)
+  assert.equal(proven.wires.find((e) => e.label).kind, 'support')
+  for (const w of [debate, talk, brainstorm, interview, proven]) {
+    check(w)
+    clearBranches(w)
   }
 })

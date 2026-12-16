@@ -38,8 +38,9 @@ export function keyStore(base, entries) {
   const env = { ...base },
     source = {},
     issues = new Set()
-  const deferred = new Set()
+  const deferred = new Map()
   const pending = new Map()
+  const deniedMessage = '未获钥匙串访问权限。请到「AI 设置 → API 密钥」选择该服务，点「测试连接」重试。'
   function stored(p, value) {
     deferred.delete(p)
     issues.delete(p)
@@ -67,7 +68,7 @@ export function keyStore(base, entries) {
         if (discovered) {
           if (discovered.includes(p)) {
             source[p] = 'keychain'
-            deferred.add(p)
+            deferred.set(p, 'saved')
           }
           return
         }
@@ -80,9 +81,11 @@ export function keyStore(base, entries) {
       }),
     )
   }
-  async function unlock(p) {
+  async function unlock(p, { retry = false } = {}) {
     if (!deferred.has(p)) return
     if (!pending.has(p)) {
+      // Live tasks keep arriving after a refusal. Only a deliberate connection test may ask again.
+      if (deferred.get(p) === 'denied' && !retry) throw Error(deniedMessage)
       pending.set(
         p,
         Promise.resolve()
@@ -91,7 +94,8 @@ export function keyStore(base, entries) {
             try {
               value = await entries[p].getPassword()
             } catch {
-              throw Error('未获得钥匙串访问权限，请允许织语使用这项密钥后重试')
+              deferred.set(p, 'denied')
+              throw Error(deniedMessage)
             }
             if (value) stored(p, value)
             else restore(p)
@@ -113,7 +117,7 @@ export function keyStore(base, entries) {
             source: source[p],
             tail: key.length >= 12 ? key.slice(-4) : '',
             canPersist: !!entries && !issues.has(p),
-            locked: issues.has(p),
+            locked: issues.has(p) || deferred.get(p) === 'denied',
           },
         ]
       }),
@@ -145,6 +149,7 @@ export function keyStore(base, entries) {
     }
     const input = typeof secret === 'string' ? secret.trim() : ''
     if (input && !/^[!-~]{12,1024}$/.test(input)) throw Error('密钥格式不正确，请粘贴完整的 API Key')
+    if (action === 'test' && !input) await unlock(p, { retry: true })
     const space = input ? workspace : env.DASHSCOPE_WORKSPACE
     const api = p === 'aliyun' ? 'https://' + dashHost(space) + '/api/v1/models' : endpoints[p]
     if (action === 'test') {

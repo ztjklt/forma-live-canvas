@@ -436,7 +436,7 @@ export const Board = memo(function Board({
                   : undefined
           }
           key={n.id}
-          tabIndex={dim(n) ? -1 : 0}
+          tabIndex={!onNode || dim(n) ? -1 : 0}
           aria-hidden={dim(n)}
           aria-label={
             n.id === 'root'
@@ -473,7 +473,7 @@ export const Board = memo(function Board({
               : undefined
           }
           onBlur={animate ? () => setHover('') : undefined}
-          onClick={(e) => onNode(n, e)}
+          onClick={onNode ? (e) => onNode(n, e) : undefined}
           style={{
             left: n.x - n.w / 2,
             top: n.y - n.h / 2,

@@ -1,3 +1,5 @@
+import { stageMode } from './stageScenes.js'
+
 // Labels in local excerpts used to carry a shortened speaker followed by a
 // middle dot and a serial. A legacy replay may only have the rendered label.
 export function excerptNumber(label) {
@@ -11,6 +13,8 @@ export function publicMap(live, hidden) {
     subtitle,
     cover,
     page,
+    sceneMode: stageMode(live.sceneMode),
+    showReactions: live.showReactions !== false && !live.needsReview,
     outline: [],
     photos: {},
     citations: {},

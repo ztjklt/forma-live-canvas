@@ -192,7 +192,7 @@ export function Illustrate({ session, commit, draw, close, services, setLibrary,
                 {!serverAvailable
                   ? '离线版只使用本地素材。请在桌面端或本机服务中开启 GPT 补图。'
                   : !canDraw
-                    ? '请先在 AI 设置中配置 OpenAI，并确认「按需配图」允许云端服务。'
+                    ? '请先在 模型设置中配置 OpenAI，并确认「按需配图」允许云端服务。'
                     : '仅本次打开有效。向 OpenAI 发送画面短句和当前画风，按量计费。简单指引用本地图标。后文出现更重要的场景时，仍可能补图。'}
               </p>
               {automatic && canDraw && (

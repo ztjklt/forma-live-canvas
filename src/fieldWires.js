@@ -1,3 +1,18 @@
+export const directional = new Set([
+  'application',
+  'input',
+  'defines',
+  'progress',
+  'purpose',
+  'contains',
+  'example',
+  'support',
+  'rebut',
+  'condition',
+  'cause',
+  'sequence',
+])
+
 // A connector owns its path and caption. Its endpoints always refer to real
 // nodes in the world. Captions and alternative routes are allocated in order.
 const p = (x, y) => ({ x, y })
@@ -118,7 +133,9 @@ function freeCaption(points, label, boxes, labels, segmentsBefore = []) {
     .map((pt, i) => [points[i], pt])
     .sort(([s, e], [u, v]) => length(u, v) - length(s, e))
   for (const [s, e] of segments) {
-    for (const t of [0.5, 0.36, 0.64, 0.22, 0.78]) {
+    const fractions = [0.5, 0.36, 0.64, 0.22, 0.78]
+    if (length(s, e) > 400) fractions.push(0.1, 0.9, 0.43, 0.57, 0.29, 0.71, 0.16, 0.84)
+    for (const t of fractions) {
       const slot = { ...lerp(s, e, t), w, h }
       const r = box(slot, 6)
       if (
@@ -177,43 +194,61 @@ function detours(a, b, boxes) {
   }
   return paths
 }
+// Use the clear space between generations for a smooth, shared fan. The
+// points are also used to reserve space for captions, fit and export. The
+// phone receives only boxes and IDs, so it can infer the same direct route
+// or fall back to the obstacle router for staggered and compact excerpts.
+function treeBranch(a, b, boxes) {
+  const axis = b.treeAxis || (Math.abs(a.x - b.x) > (a.w + b.w) / 2 ? 'x' : 'y')
+  const sign = Math.sign(b[axis] - a[axis]) || 1
+  const s = port(a, axis, sign)
+  const e = port(b, axis, -sign)
+  if ((e[axis] - s[axis]) * sign < 10) return
+  if (b.treeBypass) {
+    // Arrive from the empty lane above/below the row, never through its
+    // nearer sibling. The two cards are siblings even with no logical edge.
+    const end = port(b, 'y', b.y < a.y ? -1 : 1)
+    const x = s.x + sign * 58
+    const y = end.y + (b.y < a.y ? -35 : 35)
+    const points = [s, p(x, s.y), p(x, y), p(end.x, y), end]
+    return { d: rounded(points), points }
+  }
+  const mid = (s[axis] + e[axis]) / 2
+  const u = { ...s, [axis]: mid }
+  const v = { ...e, [axis]: mid }
+  if (!b.treeAxis) {
+    const frame = { l: Math.min(s.x,e.x), r: Math.max(s.x,e.x), t: Math.min(s.y,e.y), b: Math.max(s.y,e.y) }
+    if (boxes.some((r) => r.id !== a.id && r.id !== b.id && overlap(frame, r))) return
+  }
+  const points = [s]
+  if (s.x !== e.x && s.y !== e.y) {
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8
+      const left = lerp(s, u, t), center = lerp(u, v, t), right = lerp(v, e, t)
+      points.push(lerp(lerp(left, center, t), lerp(center, right, t), t))
+    }
+  }
+  points.push(e)
+  return { d: 'M' + xy(s) + ' C' + xy(u) + ' ' + xy(v) + ' ' + xy(e), points }
+}
+
 export function routeConnections(links, nodes, byId) {
   const boxes = nodes.map((n) => ({ ...box(n, 8), id: n.id }))
   const labels = []
   const paths = []
-  // Only visible semantic wires reserve lanes. A collapsed local affiliation
-  // or a navigation aid should not deflect an explicit comparison.
+  // Keep captions clear of both structural branches and explicit arrows.
   const reserved = []
   for (const edge of links) {
     const a = byId.get(edge.from),
       b = byId.get(edge.to)
     const local = edge.kind === 'local'
     const semantic = !local && !edge.implicit && edge.kind !== 'reference'
-    const outer = local && b.column === 0 && a.kind === 'core'
+    const tree = local || (edge.kind === 'reference' && b.linkTo === a.id)
+    const branch = tree && treeBranch(a, b, boxes)
     let d, points
-    // Inside an enclosed area the membership is already visible. Keep the
-    // relationship for gestures and remote maps, without routing through text.
-    if (edge.implicit) {
-      points = [port(a, 'y', 1), port(b, 'y', -1)]
-      d = rounded(points)
-    } else if (edge.terminus) {
-      const start = port(a, 'x', b.side)
-      const end = port(edge.terminus, 'x', -b.side)
-      points = [start, end]
-      d = rounded(points)
-    } else if (outer) {
-      const s = port(a, 'x', b.side),
-        e = port(b, 'x', -b.side)
-      d =
-        'M' +
-        xy(s) +
-        ' C' +
-        xy(p(s.x + (e.x - s.x) * 0.5, s.y)) +
-        ' ' +
-        xy(p(e.x + (s.x - e.x) * 0.5, e.y)) +
-        ' ' +
-        xy(e)
-      points = [s, e]
+    if (branch) {
+      d = branch.d
+      points = branch.points
     } else {
       // Adjacent panels may have only 36 units between them. Leave a side
       // lane wide enough to label a progression, objection or condition.
@@ -228,10 +263,11 @@ export function routeConnections(links, nodes, byId) {
       }
       let best = Infinity,
         tried = false,
+        missingLabel = false,
         obstructed = false
       for (let j = 0; j <= candidates.length; j++) {
         if (j === candidates.length) {
-          if ((best < 1e5 && (!obstructed || nodes.length > 100)) || tried) break
+          if ((best < 1e5 && !missingLabel && (!obstructed || nodes.length > 100)) || tried) break
           tried = true
           candidates.push(...detours(a, b, boxes))
           if (j === candidates.length) break
@@ -266,9 +302,11 @@ export function routeConnections(links, nodes, byId) {
           if (cost + conflicts >= best) break
         }
         cost += conflicts
-        if (edge.label && cost < best && !freeCaption(path, edge.label, boxes, labels, reserved)) cost += 1250
+        const unlabelled = edge.label && cost < best && !freeCaption(path, edge.label, boxes, labels, reserved)
+        if (unlabelled) cost += 12000
         if (cost < best) {
           best = cost
+          missingLabel = unlabelled
           obstructed = conflicts > 0
           points = path
         }
@@ -277,7 +315,7 @@ export function routeConnections(links, nodes, byId) {
     }
     const bounds = points.map((q) => ({ ...q, w: 5, h: 5 }))
     const caption = edge.label ? freeCaption(points, edge.label, boxes, labels, reserved) : null
-    if (semantic) for (let i = 1; i < points.length; i++) reserved.push([points[i - 1], points[i]])
+    if (semantic || tree) for (let i = 1; i < points.length; i++) reserved.push([points[i - 1], points[i]])
     if (caption) {
       labels.push(box(caption, 6))
       bounds.push(caption)

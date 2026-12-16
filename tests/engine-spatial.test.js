@@ -266,7 +266,7 @@ test('M3 · local growth, reorder, late importance and three reparented topics l
   assert.equal(after.byId.get('p7-0').owner, 'b8')
 })
 
-test('M3 · three reading distances preserve context and switch details with hysteresis, even on a dense map', () => {
+test('M3 · all three reading distances keep complete notes and captions even on a dense map', () => {
   assert.equal(readingLevel(32 / 30, 1920, 1080, 'discussion'), 'detail')
   assert.equal(readingLevel(29 / 30, 1920, 1080, 'detail'), 'detail')
   assert.equal(readingLevel(29 / 30, 1920, 1080, 'discussion'), 'discussion')
@@ -276,11 +276,12 @@ test('M3 · three reading distances preserve context and switch details with hys
   graph.links.push({ from: 'p0-0', to: 'p79-4', kind: 'progress', label: '递进' })
   const world = layoutField(stabilizeField(graph))
   const fit = resolveFieldView(world, { fit: true }, 1920, 1080)
-  const { states, labels } = readingPlan(world, fit, fit.k, 1920, 1080, 'overview', null, new Set())
-  assert.equal(states.size, 560)
-  assert.ok(labels.size > 10)
-  assert.ok([...labels.values()].every((label) => label.size >= 26))
-  assert.equal(states.get('p0-0'), 'mark')
+  for (const zoom of [1, 0.5, 0.1]) {
+    const { states, captions } = readingPlan(world, fit, fit.k * zoom, 1920, 1080)
+    assert.equal(states.size, 560)
+    assert.ok([...states.values()].every((state) => state === 'detail'))
+    assert.equal(captions.size, world.wires.filter((edge) => edge.caption).length)
+  }
   const chosen = anchorForRegion(world, world.extent, 'p0-0')
   const cam = resolveFieldView(world, { anchor: chosen }, 1920, 1080)
   assert.ok(insideFrame(world.byId.get('p0-0'), cam, 1920, 1080))

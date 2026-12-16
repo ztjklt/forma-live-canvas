@@ -181,3 +181,13 @@ test('Invalid local JSON retries once, then keeps labeled source text', async (t
   ])
   assert.equal(chats, 2)
 })
+
+test('local excerpts never shorten a quantity into a misleading smaller number', () => {
+  const label = (text) => collect([], { text })[0].points[0]
+  assert.equal(label('再说说甲馆、扣掉设备区可用座位只有260个'), '甲馆、扣掉设备区可用座位只有260个')
+  assert.equal(label('这次预算总计1,300元，明日上报。'), '这次预算总计1,300元')
+  for (const value of ['260个', '２６０人', '26.9%', '2,600元']) {
+    const head = '本次书展扣除所有的设备区域后预计共计'.slice(0, 17)
+    assert.equal(label(head + value + '需要另行确认'), head + '…')
+  }
+})

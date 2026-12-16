@@ -358,12 +358,27 @@ export function liveMarkdown(session) {
 export function collect(outline, record) {
   const next = outline.map((b) => ({ ...b, points: [...b.points] }))
   const part = record.text
-    .split(/[，,。！!；;\n]|(?<=[？?])/u)
+    .split(/[。！!；;\n]|(?<!\d)[，,]|[，,](?!\d{3}(?!\d))|(?<=[？?])/u)
     .map((x) => x.trim())
     .filter(Boolean)
     .sort((a, b) => Math.min(20, b.length) - Math.min(20, a.length))[0]
   if (!part) return next
-  const excerpt = Array.from(part).length > 20 ? Array.from(part).slice(0, 19).join('') + '…' : part
+  // A spoken lead-in can push the last digits or unit past the title limit.
+  // Keep the entire claim when removing just that lead-in makes it fit.
+  let excerpt = part
+  if (Array.from(part).length > slideTextLimits.point) {
+    const direct = part.replace(/^(?:再说说|再来看看|我们来看一下|我们再看看|接下来讲讲)/u, '')
+    if (Array.from(direct).length <= slideTextLimits.point) excerpt = direct
+    else {
+      const head = Array.from(part).slice(0, slideTextLimits.point - 1).join('')
+      const rest = part.slice(head.length)
+      const cut = /^\s*[\d０-９,，.．%％万亿千百元人个座席年月日天时分秒米公斤吨件台张]/u.test(rest)
+        ? head.replace(/[+＋−-]?[\d０-９][\d０-９,，.．]*\s*$/u, '').trimEnd()
+        : head
+      if (!cut) return next
+      excerpt = cut + '…'
+    }
+  }
   const name = record.speaker || '记录'
   let last = next.at(-1)
   if (!last || last.from !== name || last.points.length >= 3) {

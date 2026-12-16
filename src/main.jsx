@@ -2,7 +2,6 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './style.css'
-createRoot(document.getElementById('root')).render(<App />)
 import './polish.css'
 import './ai.css'
 import './visuals.css'
@@ -12,3 +11,6 @@ import './systems.css'
 import './ink.css'
 import './inkPanels.css'
 import './inkStage.css'
+import './presenter.css'
+
+createRoot(document.getElementById('root')).render(<App />)

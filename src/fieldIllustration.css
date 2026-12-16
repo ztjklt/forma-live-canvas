@@ -1,0 +1,95 @@
+/* Same 132 world pixels already reserved for media by measurePanel. */
+.field-root .field-layer:not([data-bridge]) .field-panel-main .field-miniature {
+  position: relative;
+  display: block;
+  flex: 0 0 132px;
+  height: 132px;
+  color: var(--f-color);
+  pointer-events: none;
+}
+.field-root .field-layer:not([data-bridge]) .field-quantity {
+  display: block;
+  color: color-mix(in srgb, var(--f-color) 88%, var(--f-ink));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  padding-top: 0.1em;
+  white-space: nowrap;
+}
+.field-root .field-layer:not([data-bridge]) .field-quantity:not([data-wide]) span {
+  font-size: 1.5em;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+.field-root .field-layer:not([data-bridge]) .field-cancelled {
+  white-space: nowrap;
+  color: color-mix(in srgb, #d54523 72%, var(--f-ink));
+  background-image: linear-gradient(to top, #de5a3026 22%, transparent 22%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-root[data-motion='true'] .is-near .field-calendar-sheet {
+    transform-origin: 60px 44px;
+    animation: calendar-unfold 540ms cubic-bezier(0.22, 0.78, 0.27, 1);
+  }
+  .field-root[data-motion='true'] .is-near .field-page-turn {
+    transform-origin: 67px 103px;
+    animation: page-ruffle 720ms ease-out;
+  }
+  .field-root[data-motion='true'] .is-near .field-cancel-stroke {
+    animation: stamp-cross 280ms 180ms ease-out backwards;
+  }
+  .field-root[data-motion='true'] .is-near .field-pennant {
+    transform-origin: 81px 10px;
+    animation: pennant-flutter 820ms ease-in-out;
+  }
+  .field-root[data-motion='true'] .is-near .field-pin {
+    animation: route-pin 480ms ease-out;
+  }
+  .field-root[data-motion='true'] .is-near .field-entry {
+    animation: field-entry 480ms ease-out;
+  }
+}
+@keyframes field-entry {
+  from {
+    transform: translateY(8px);
+  }
+}
+@keyframes calendar-unfold {
+  from {
+    transform: scaleY(0.25) skewX(-5deg);
+  }
+  70% {
+    transform: scaleY(1.04);
+  }
+}
+@keyframes page-ruffle {
+  from {
+    transform: rotate(-29deg) scaleX(0.6);
+  }
+  65% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes stamp-cross {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+  }
+}
+@keyframes pennant-flutter {
+  35% {
+    transform: skewY(-12deg) scaleX(0.85);
+  }
+  72% {
+    transform: skewY(8deg);
+  }
+}
+@keyframes route-pin {
+  from {
+    transform: translateY(-7px);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+}

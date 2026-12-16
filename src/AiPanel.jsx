@@ -19,6 +19,10 @@ import {
   ChevronDown,
   ExternalLink,
   ArrowRight,
+  Gauge,
+  RotateCcw,
+  PanelsTopLeft,
+  WifiOff,
 } from 'lucide-react'
 import {
   api,
@@ -30,9 +34,11 @@ import {
   prefKey,
   reportGroups,
   reportMarkdown,
+  isDesktop,
+  serverAvailable,
 } from './ai'
 import { CostPanel } from './CostPanel'
-import { group2, groupSummary, groupServices } from './modelGroup.js'
+import { group2, groupSummary } from './modelGroup.js'
 import { downloadFile } from './sessions'
 
 const addresses = {
@@ -47,13 +53,14 @@ function Frame({ title, close, children, icon: Icon, kind }) {
   return (
     <ModalLayer label={title} close={close} className="veil ai-veil">
       <section className={'ai-window ' + kind}>
-        {' '}
         <header>
           <span className="ai-icon">
             <Icon size={19} />
           </span>
           <h2>{title}</h2>
-          {kind === 'config' && <kbd>⌘ K</kbd>}
+          {kind === 'config' && serverAvailable && (
+            <kbd>{isDesktop || /mac/i.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+          )}
           <button aria-label="关闭" className="tool" onClick={close}>
             <X />
           </button>
@@ -121,9 +128,15 @@ function Protocol({ status, choose, provider, update }) {
   const editing = !meta.enabled || replacement
   return (
     <>
-      <div className="vendor-list">
+      <div className="vendor-list" role="group" aria-label="服务商">
         {Object.entries(vendors).map(([p, name]) => (
-          <button key={p} disabled={!!busy} aria-pressed={provider === p} onClick={() => choose(p)}>
+          <button
+            key={p}
+            disabled={!!busy}
+            aria-pressed={provider === p}
+            aria-description={status[p] ? '已配置' : '未配置'}
+            onClick={() => choose(p)}
+          >
             <span className={'service-dot' + (status[p] ? ' on' : '')} />
             {name}
           </button>
@@ -214,7 +227,13 @@ function Protocol({ status, choose, provider, update }) {
             <div className="saved-key">
               <KeyRound size={16} />
               <code>•••• •••• •••• {meta.tail}</code>
-              <span>{meta.deferred ? 'Mac 钥匙串 · 已保存' : storeNames[meta.source]}</span>
+              <span>
+                {meta.deferred
+                  ? meta.locked
+                    ? '未授权 · 点「测试连接」重试'
+                    : 'Mac 钥匙串 · 已保存'
+                  : storeNames[meta.source]}
+              </span>
             </div>
             <div className="key-actions">
               {meta.source !== 'env' && (
@@ -267,95 +286,262 @@ function Protocol({ status, choose, provider, update }) {
     </>
   )
 }
-function ModelRoutes({ status, openKeys }) {
-  const [pref, set] = useState(() => routeDefaults(status)),
-    [saved, say] = useState('')
+const modelTasks = ['speech', 'writer', 'minutes', 'art']
+const modelTabs = [
+  ['session', '本次使用', PanelsTopLeft],
+  ['routes', '默认模型', Workflow],
+  ['keys', 'API 密钥', KeyRound],
+  ['budget', '用量与费用', Gauge],
+]
+
+function ModelRow({ task, label = routes[task].label, note, value, options, change, status }) {
+  const Icon = icons[task]
+  return (
+    <div className="route">
+      <span className="route-icon">
+        <Icon size={18} />
+      </span>
+      <div className="route-heading">
+        <strong>{label}</strong>
+        {note}
+      </div>
+      {options?.length ? (
+        <span className="route-picker">
+          <select aria-label={label} value={value} onChange={(e) => change(e.target.value)}>
+            {options.map(([id, name]) => {
+              const ready = !status || usable(status, id)
+              return (
+                <option key={id} value={id} disabled={!ready && task !== 'minutes'}>
+                  {name}
+                  {!ready && ' · 未配置'}
+                </option>
+              )
+            })}
+          </select>
+          <ChevronDown size={15} />
+        </span>
+      ) : (
+        <span className="route-value">{value || '未配置'}</span>
+      )}
+    </div>
+  )
+}
+
+// A one-off choice lives in the creator's form. Only ModelRoutes writes preferences.
+export function SessionModels({
+  speech,
+  writer,
+  speechList,
+  writerList,
+  onSpeech,
+  onWriter,
+  changed,
+  reset,
+  children,
+}) {
+  return (
+    <div className="route-list">
+      <div className="route-scope">
+        <small>仅用于本次创建</small>
+        {changed && reset && (
+          <button type="button" onClick={reset}>
+            <RotateCcw size={14} />
+            恢复默认
+          </button>
+        )}
+      </div>
+      {onSpeech && (
+        <ModelRow task="speech" label="输入方式" value={speech} options={speechList} change={onSpeech} />
+      )}
+      <ModelRow task="writer" label="观点整理" value={writer} options={writerList} change={onWriter} />
+      {children}
+    </div>
+  )
+}
+
+export function ModelReviews({ writer, structure, relations, setStructure, setRelations }) {
+  return (
+    <div className="model-reviews">
+      <label>
+        <input type="checkbox" checked={structure} onChange={(e) => setStructure(e.target.checked)} />
+        {writer === group2 ? 'GPT-6.2 Sol' : 'DeepSeek V4 Pro'} 复核分区
+        <small>约每 50 秒发送公开摘要，另计费</small>
+      </label>
+      <label>
+        <input type="checkbox" checked={relations} onChange={(e) => setRelations(e.target.checked)} />
+        {writer === group2 ? 'Gemini 3.8 Flash' : 'DeepSeek V4 Pro'} 核对关系
+        <small>按需发送公开要点和相关录音定稿，另计费</small>
+      </label>
+    </div>
+  )
+}
+
+function ModelRoutes({ status, openKeys, onChange }) {
+  const [pref, set] = useState(() => routeDefaults(status))
+  const [feedback, report] = useState(null)
   function change(task, id) {
-    const next = { ...pref, [task]: id }
+    // Preserve unrelated preferences even when a service is temporarily unavailable.
+    let previous
     try {
-      localStorage.setItem(prefKey, JSON.stringify(next))
-      set(next)
-      say('已保存默认选择')
+      previous = JSON.parse(localStorage.getItem(prefKey))
+    } catch {}
+    try {
+      localStorage.setItem(prefKey, JSON.stringify({ ...previous, [task]: id }))
     } catch {
-      say('无法在本机保存设置')
+      report({ error: true, text: '无法在本机保存设置' })
+      return
     }
+    set({ ...pref, [task]: id })
+    report({ text: '已保存' + routes[task].label + '的默认选择' })
+    onChange(task)
+  }
+  function providerInfo(task, id) {
+    const provider = providerFor(id)
+    if (provider === group2) return <small>三家服务协作</small>
+    const meta = status.credentials[provider]
+    if (!meta) return <small>本机处理</small>
+    return (
+      <button
+        className="provider-link"
+        onClick={() => openKeys(provider)}
+        aria-label={routes[task].label + ' · 管理 ' + vendors[provider] + ' 密钥'}
+        title={'管理 ' + vendors[provider] + ' 密钥'}
+      >
+        <span className={'service-dot' + (meta.enabled ? ' on' : '')} />
+        {meta.enabled ? vendors[provider] : '配置密钥'}
+        <ChevronRight size={12} />
+      </button>
+    )
   }
   return (
     <div className="route-list">
-      {Object.entries(routes).map(([task, route]) => {
-        const Icon = icons[task],
-          provider = providerFor(pref[task]),
-          meta = status.credentials[provider]
-        return (
-          <div className="route" key={task}>
-            <Icon size={18} />
-            <div>
-              <strong>{route.label}</strong>
-              {provider === group2 ? (
-                <small>{groupServices}</small>
-              ) : meta ? (
-                <button className="provider-link" onClick={() => openKeys(provider)}>
-                  {vendors[provider]} {meta.enabled ? '··' + meta.tail : '待配置'} <ChevronRight size={12} />
-                </button>
-              ) : (
-                <small>本机处理</small>
-              )}
-            </div>
-            <select
-              value={pref[task]}
-              aria-label={route.label}
-              onChange={(e) => change(task, e.target.value)}
-            >
-              {Object.entries(route.options).map(([id, name]) => (
-                <option key={id} value={id} disabled={task !== 'minutes' && !usable(status, id)}>
-                  {name}
-                  {usable(status, id) ? '' : ' · 未配置'}
-                </option>
-              ))}
-            </select>
-          </div>
-        )
-      })}
+      {modelTasks.map((task) => (
+        <ModelRow
+          key={task}
+          task={task}
+          note={providerInfo(task, pref[task])}
+          value={pref[task]}
+          options={Object.entries(routes[task].options)}
+          change={(id) => change(task, id)}
+          status={status}
+        />
+      ))}
       <div className="ai-note">
-        <Check size={16} />
+        <ShieldCheck size={16} />
         <span>
-          {saved && saved + '。'}
           {pref.writer === group2 && groupSummary}
-          转写与实时导图的选择用于新画布。纪要和配图在下一次使用时生效。云端调用可能计费。
+          转写和导图用于新画布，纪要和配图在下次使用时生效。云端调用可能计费。
         </span>
+      </div>
+      <div className={'route-feedback' + (feedback?.error ? ' ai-error' : '')} role="status">
+        {feedback && !feedback.error && <Check size={14} />}
+        {feedback?.text}
       </div>
     </div>
   )
 }
-export function AiSettings({ close, initial = 'deepseek', initialTab = 'keys' }) {
-  const [provider, choose] = useState(initial),
-    [tab, page] = useState(initialTab),
-    [status, set] = useState(),
-    [error, fail] = useState('')
-  useEffect(() => {
-    if (tab === 'budget' || status) return
-    api('status')
-      .then(set)
-      .catch((e) => fail(e.message))
-  }, [tab, status])
+
+function OfflineModels() {
+  const local = { speech: '文字输入', writer: '原文摘录', minutes: '需连接服务', art: '仅本地配图' }
   return (
-    <Frame title="AI 设置" icon={SlidersHorizontal} close={close} kind="config">
-      <div className="ai-tabs" role="group" aria-label="AI 设置分类">
-        {[
-          ['keys', 'API 密钥'],
-          ['routes', '模型分工'],
-          ['budget', '用量与费用'],
-        ].map(([id, label]) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => page(id)}>
-            {label}
-          </button>
-        ))}
+    <div className="route-list">
+      {modelTasks.map((task) => (
+        <ModelRow key={task} task={task} value={local[task]} />
+      ))}
+      <div className="ai-note">
+        <WifiOff size={16} />
+        <span>离线版保留文字和本地配图。请打开织语桌面端或本机网页版配置语音转写、云端模型和 API 密钥。</span>
       </div>
+    </div>
+  )
+}
+
+export function AiSettings({
+  close,
+  initial = 'deepseek',
+  initialTab = 'routes',
+  activeSession,
+  sessionOptions,
+  onStatus,
+  onDefaultsChanged,
+}) {
+  const tabs = modelTabs.filter(([id]) =>
+    id === 'session' ? !!sessionOptions : id === 'routes' || serverAvailable,
+  )
+  const [provider, choose] = useState(initial)
+  const [selected, page] = useState(initialTab)
+  const tab = tabs.some(([id]) => id === selected) ? selected : 'routes'
+  const [status, set] = useState()
+  const [error, fail] = useState('')
+  const [attempt, retry] = useState(0)
+  const needsStatus = serverAvailable && tab !== 'budget' && !status
+  useEffect(() => {
+    if (!needsStatus) return
+    const controller = new AbortController()
+    fail('')
+    api('status', {}, controller.signal)
+      .then(set)
+      .catch((e) => {
+        if (!controller.signal.aborted) fail(e.message)
+      })
+    return () => controller.abort()
+  }, [needsStatus, attempt])
+  useEffect(() => {
+    if (status) onStatus?.(status)
+  }, [status])
+  function openKeys(id) {
+    choose(id)
+    page('keys')
+  }
+  return (
+    <Frame title="模型设置" icon={SlidersHorizontal} close={close} kind="config">
+      {tabs.length > 1 && (
+        <div className="ai-tabs" role="group" aria-label="模型设置分类">
+          {tabs.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              aria-pressed={tab === id}
+              data-initial-focus={tab === id ? '' : undefined}
+              onClick={() => page(id)}
+            >
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="ai-scroll" key={tab}>
+        {tab === 'routes' && activeSession && (
+          <div className="current-models">
+            <strong>本场使用</strong>
+            <span>
+              {activeSession.voiceDemo
+                ? '试讲旁白 · 模拟转写'
+                : [
+                    routes.speech.options[activeSession.speech],
+                    activeSession.writer === 'local'
+                      ? '手写提纲'
+                      : routes.writer.options[activeSession.writer],
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+            </span>
+          </div>
+        )}
         {tab === 'budget' ? (
           <CostPanel />
+        ) : tab === 'session' ? (
+          <div className="session-options">{sessionOptions}</div>
+        ) : !serverAvailable ? (
+          <OfflineModels />
         ) : error ? (
-          <p className="ai-error">{error}</p>
+          <div className="model-error" role="alert">
+            <p>{error}</p>
+            <button className="secondary" onClick={() => retry(attempt + 1)}>
+              <RefreshCw size={15} />
+              重新读取
+            </button>
+          </div>
         ) : !status ? (
           <p className="loading-model">
             <LoaderCircle size={17} className="spin" />
@@ -366,9 +552,10 @@ export function AiSettings({ close, initial = 'deepseek', initialTab = 'keys' })
         ) : (
           <ModelRoutes
             status={status}
-            openKeys={(p) => {
-              choose(p)
-              page('keys')
+            openKeys={openKeys}
+            onChange={(task) => {
+              onDefaultsChanged?.(task)
+              onStatus?.({ ...status })
             }}
           />
         )}
@@ -569,7 +756,7 @@ export function Minutes({ source, report, commit, close, settings, live, recordi
           <button
             className="tool"
             disabled={busy}
-            title="AI 设置"
+            title="模型设置"
             aria-label="配置纪要密钥"
             onClick={() => settings(provider)}
           >

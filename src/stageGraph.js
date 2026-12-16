@@ -2,6 +2,9 @@ import { printFor } from './themeArt.js'
 import { contrast, systemFor } from './visualSystem.js'
 import { publicMap } from './publicMap.js'
 import { projectionPolicy, stageRelations } from './stageRelations.js'
+import { sceneBranches, stageMode } from './stageScenes.js'
+import { isGesture } from './visuals.js'
+import { hiddenSpeech } from './speechRelations.js'
 
 // Only project the image itself. Never attach material metadata, prompt text
 // or a URL supplied by a transcript to the public graph.
@@ -77,11 +80,16 @@ function pointItems(id, points, old, photo, theme) {
 // a retraction or a change in speaker privacy.
 export function contentGraph(map, previous, theme = 'ink') {
   const prior = indexTopics(previous)
+  const sceneMode = stageMode(map.sceneMode)
+  const reactions = map.showReactions !== false
   let changed, regrouped
   const topics = map.outline.map(({ topicId, label, points }, i) => {
     const id = 'topic-' + (topicId || i)
     const old = prior.get(id)
     const items = pointItems(id, points, old?.items || [], map.photos?.[label], theme)
+    const gesture = reactions && map.reactions?.[label]
+    if (Number.isSafeInteger(gesture?.point) && items[gesture.point]?.text && isGesture(gesture.mood))
+      items[gesture.point].mood = gesture.mood
     if (!old || label !== old.label) changed = id
     else {
       if (old.items.some((p) => p.text && !items.some((item) => item.id === p.id))) changed = id
@@ -147,14 +155,62 @@ export function contentGraph(map, previous, theme = 'ink') {
     regrouped ||
     changed ||
     highlighted?.id
-  return { title: map.title, theme, ...palette(theme), cover: artwork(map.cover, theme), branches, activeId }
+  return {
+    title: map.title,
+    theme,
+    sceneMode,
+    reactions,
+    ...palette(theme),
+    cover: artwork(map.cover, theme),
+    branches,
+    activeId,
+  }
 }
 
 export function stageGraph(map, previous = null, theme = 'ink') {
-  return stageRelations(contentGraph(map, previous, theme), map, null, previous)
+  const graph = contentGraph(map, previous, theme)
+  graph.branches = sceneBranches(graph.branches, graph.sceneMode)
+  return stageRelations(graph, map, null, previous)
 }
 
-export function publicStageGraph(live, hidden, previous, theme) {
+// Legacy projections lack the evidence index. Use a speaker only for an
+// explicitly bound point or a unique, verbatim match in its topic.
+function sceneSources(graph, live, policy) {
+  if (live.needsReview || live.summaryReview || ['auto', 'brainstorm'].includes(graph.sceneMode)) return
+  const sources = new Map()
+  const index = indexTopics(graph)
+  for (const [i, b] of live.outline.entries()) {
+    const indices = live.sources?.[b.label]
+    if (!Array.isArray(indices)) continue
+    const topic = index.get('topic-' + (b.topicId || i))
+    for (const [k, point] of topic?.items.entries() || []) {
+      if (!point.text || !policy.safe(point.text)) continue
+      const bound = b.pointSources?.[k]
+      const matches = indices.includes(bound)
+        ? [bound]
+        : indices.filter((n) => live.records?.[n]?.text?.includes(point.text))
+      if (matches.length !== 1) continue
+      const order = matches[0]
+      const row = live.records?.[order]
+      if (
+        !row ||
+        row.private ||
+        row.withdrawn ||
+        row.partial ||
+        row.final === false ||
+        row.draft ||
+        row.speakerReview ||
+        !policy.safe(row.text) ||
+        hiddenSpeech(row.text)
+      )
+        continue
+      sources.set(point.id, { text: row.text, speaker: row.speaker, order })
+    }
+  }
+  return (item) => sources.get(item.id)
+}
+
+export function publicStageGraph(live, hidden, previous, theme = live.theme || 'ink') {
   // Request relationship metadata for the full outline even if the legacy
   // display is currently on a detail page. Leave that view untouched.
   const structure = { groups: [], ...live.structure }
@@ -167,5 +223,7 @@ export function publicStageGraph(live, hidden, previous, theme) {
     if (spotlight && !policy.publicCue(structure.spotlight)) delete map.structure.spotlight
     if (live.needsReview || live.summaryReview) map.structure = { groups: [] }
   }
-  return stageRelations(contentGraph(map, previous, theme), map, live, previous, policy)
+  const graph = contentGraph(map, previous, theme)
+  graph.branches = sceneBranches(graph.branches, graph.sceneMode, sceneSources(graph, live, policy))
+  return stageRelations(graph, map, live, previous, policy)
 }

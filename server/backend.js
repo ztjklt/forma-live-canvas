@@ -248,8 +248,6 @@ export async function createBackend(
         return reply(200, { outline: await qwenOutline(input) })
       }
       await load()
-      if (req.url === '/credentials' && input.action === 'test' && !input.secret)
-        await vault.unlock(input.provider)
       if (['/transcript', '/outline', '/cover', '/minutes', '/prepare'].includes(req.url)) {
         await vault.unlock(input.provider)
         if (req.url === '/prepare')

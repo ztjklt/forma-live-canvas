@@ -81,26 +81,15 @@ export function audienceMap(frame) {
     })
   const ids = new Set(nodes.map((n) => n.id))
   const links = world.wires
-    .filter((e) => ids.has(e.from) && ids.has(e.to) && !(e.terminus && world.byId.get(e.from)?.collection))
+    .filter((e) => ids.has(e.from) && ids.has(e.to))
     .map((e) => ({ from: e.from, to: e.to, kind: text(e.kind, 32), label: text(e.label, 100) }))
   // Retain the evidence path between notes and a direct way to visit the
-  // related region from a collapsed overview. No private witness leaves here.
+  // related region from a collection. No private witness leaves here.
   for (const e of graph.connections || []) {
     if (!e.verified || !ids.has(e.from) || !ids.has(e.to) || e.from === e.to) continue
     if (links.some((l) => l.from === e.from && l.to === e.to && l.kind === e.kind)) continue
     links.push({ from: e.from, to: e.to, kind: text(e.kind, 32), label: text(e.label, 100) })
   }
-  // The display wire stops at a shared frame. The phone needs a route to
-  // every peer within it, including peers in the second column.
-  for (const b of graph.branches)
-    if (b.collection && ids.has(b.id)) {
-      for (const g of b.groups)
-        if (ids.has(g.id)) {
-          links.push({ from: b.id, to: g.id, kind: 'reference', label: '同谈' })
-          for (const p of g.items)
-            if (ids.has(p.id)) links.push({ from: g.id, to: p.id, kind: 'local', label: '' })
-        }
-    }
   const map = { title: text(graph.title, 140), focus: ids.has(current) ? current : null, nodes, links }
   // Never truncate the set of nodes. Elide heavy previews before falling back
   // to a black frame. Author and source still travel with every linked image.

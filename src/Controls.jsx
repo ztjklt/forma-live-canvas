@@ -16,7 +16,7 @@ import {
   Projector,
   RotateCcw,
   ImagePlus,
-  PanelRight,
+  Network,
   Quote,
   ArrowLeft,
   Smartphone,
@@ -80,7 +80,7 @@ function CanvasActions({ menu, choose, live, open, poster, download }) {
         ref={trigger}
         aria-label="更多操作"
         aria-expanded={expanded}
-        title="取句、导出与设置"
+        title="纪要、取句与导出"
         onClick={() => choose('tools')}
       >
         <Ellipsis size={18} />
@@ -88,6 +88,12 @@ function CanvasActions({ menu, choose, live, open, poster, download }) {
       </button>
       {expanded && (
         <div className="popover stage-menu" role="group" aria-label="画布操作">
+          {serverAvailable && (
+            <button onClick={() => open('minutes')} aria-label="AI 纪要">
+              <Sparkles />
+              AI 纪要
+            </button>
+          )}
           <button
             title={live && !live.records.length ? '有定稿后即可选取原话' : '访谈取句'}
             disabled={!!live && !live.records.length}
@@ -105,15 +111,6 @@ function CanvasActions({ menu, choose, live, open, poster, download }) {
             <FileDown />
             导出纪要<kbd>MD</kbd>
           </button>
-          {serverAvailable && (
-            <>
-              <hr />
-              <button onClick={() => open('ai')} aria-label="AI 设置">
-                <SlidersHorizontal />
-                AI 设置<kbd>{isDesktop ? '⌘ K' : 'Ctrl K'}</kbd>
-              </button>
-            </>
-          )}
         </div>
       )}
     </div>
@@ -207,6 +204,28 @@ export function Header({
           </span>
         )}
       </div>
+      {live && (
+        <div className="canvas-mode" role="group" aria-label="画布视图">
+          <button
+            aria-pressed={!infinite}
+            title="思维导图"
+            aria-label="思维导图"
+            onClick={() => infinite && toggleInfinite()}
+          >
+            <Network size={16} />
+            <span>思维导图</span>
+          </button>
+          <button
+            aria-pressed={infinite}
+            title="无限画布"
+            aria-label="无限画布"
+            onClick={() => !infinite && toggleInfinite()}
+          >
+            <InfinityIcon size={18} />
+            <span>无限画布</span>
+          </button>
+        </div>
+      )}
       <div className="right-head">
         {!live ? (
           <button className="action live-open" title="返回首页" aria-label="返回首页" onClick={startLive}>
@@ -233,27 +252,28 @@ export function Header({
           <span>工作台</span>
         </button>
         <button
-          className={'action' + (sidebar ? ' picked' : '')}
-          aria-label={live ? '现场记录' : '访谈记录'}
+          className="action icon-command"
+          aria-label="模型设置"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Meta+K Control+K"
+          title="模型设置"
+          onClick={() => open('ai')}
+        >
+          <SlidersHorizontal size={17} />
+          <span>模型设置</span>
+        </button>
+        <button
+          className={'action icon-command transcript-launch' + (sidebar ? ' picked' : '')}
+          aria-label="实时转写"
           aria-expanded={sidebar}
+          aria-controls={sidebar ? 'transcript-window' : undefined}
           aria-keyshortcuts="T"
-          title={(live ? '现场记录' : '访谈记录') + ' (T)'}
+          title="实时转写 (T)"
           onClick={changeSidebar}
         >
-          <PanelRight size={17} />
-          <span>{live ? '现场记录' : '访谈记录'}</span>
+          <AudioLines size={18} />
+          <span>转写</span>
         </button>
-        {serverAvailable && (
-          <button
-            className="ai-entry ai-report-open"
-            aria-label="AI 纪要"
-            title="AI 纪要"
-            onClick={() => open('minutes')}
-          >
-            <Sparkles size={16} />
-            <span>AI 纪要</span>
-          </button>
-        )}
         {handset.active && (
           <button
             className="top-tool linked"
@@ -272,11 +292,11 @@ export function Header({
               className="primary"
               onClick={present}
               aria-label="开始演示"
-              title="开始演示 (F)"
+              title="全屏演示 (F)"
               aria-keyshortcuts="F"
             >
-              <Play fill="currentColor" size={15} />
-              <span>演示</span>
+              <Fullscreen size={17} />
+              <span>全屏演示</span>
             </button>
             <button
               className="primary-more"
@@ -289,20 +309,9 @@ export function Header({
           </div>
           {menu === 'stage' && (
             <div className="popover stage-menu">
-              {live && (
-                <button aria-pressed={infinite} aria-label="无限画布投影" onClick={toggleInfinite}>
-                  <InfinityIcon />
-                  无限画布投影
-                  {infinite && <kbd>已开</kbd>}
-                </button>
-              )}
               <button onClick={() => open('director')}>
                 <MonitorPlay />
                 讲者工作台
-              </button>
-              <button onClick={present}>
-                <Fullscreen />
-                全屏演示<kbd>F</kbd>
               </button>
               <button onClick={openAudience}>
                 <Projector />
@@ -361,7 +370,7 @@ export function StageTopics({ items, active, jump, labelOf }) {
     </nav>
   )
 }
-export function Transcript({ index, active, playing, jump, close, download }) {
+export function Transcript({ index, active, playing, jump, close, download, minutes }) {
   const chosen = useRef(null)
   useEffect(() => {
     chosen.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -369,8 +378,8 @@ export function Transcript({ index, active, playing, jump, close, download }) {
   return (
     <aside className="transcript" aria-label="访谈逐字稿">
       <div className="side-title">
-        <h2>访谈记录</h2>
-        <button aria-label="关闭访谈记录" className="tool" onClick={close}>
+        <h2>访谈转写</h2>
+        <button aria-label="关闭实时转写" title="收起浮窗" className="tool" onClick={close}>
           <X />
         </button>
       </div>
@@ -400,6 +409,12 @@ export function Transcript({ index, active, playing, jump, close, download }) {
         ))}
       </div>
       <div className="side-bottom">
+        {serverAvailable && (
+          <button className="secondary" onClick={minutes}>
+            <Sparkles size={16} />
+            会议纪要
+          </button>
+        )}
         <button className="secondary" onClick={download}>
           <FileDown size={16} />
           导出访谈纪要
@@ -464,7 +479,7 @@ export function Dialog({ view, close, name, save, group, visuals }) {
                 ['回到全景', '0'],
                 ['进入 / 退出演示', 'F'],
                 ['放大 / 缩小', '+  −'],
-                ['打开访谈记录', 'T'],
+                ['打开实时转写', 'T'],
                 ['返回 / 退出', 'Esc'],
               ].map(([a, b]) => (
                 <div key={a}>

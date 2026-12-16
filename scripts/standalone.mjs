@@ -16,7 +16,7 @@ function offlineStyle(path) {
 let html = read('index.html').toString()
 const media = Array.from(html.matchAll(/src="([^"]+\.js)"/g))[0][1]
 let js = read(media).toString()
-for (const filename of ['muse.png', 'lake.png', 'interview.mp3', 'celebrate.gif']) {
+for (const filename of ['muse.png', 'lake.png', 'interview.mp3', 'book-fair.mp3', 'celebrate.gif']) {
   const type = filename.endsWith('mp3') ? 'audio/mpeg' : filename.endsWith('.gif') ? 'image/gif' : 'image/png'
   const url = '/art/' + filename
   if (!js.includes(url)) throw Error('Missing bundled asset ' + url)
@@ -28,7 +28,7 @@ js = js.replace(
   (url) => 'data:image/webp;base64,' + read(url.slice(1)).toString('base64'),
 )
 html = html
-  .replace(/<script[^>]+src="[^"]+\.js"[^>]*><\/script>/, '')
+  .replace(/^[ \t]*<script[^>]+src="[^"]+\.js"[^>]*><\/script>/m, '')
   .replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g, (m, path) => offlineStyle(path))
 html = html.replace(
   '</body>',
@@ -44,7 +44,16 @@ const notices = [
 ]
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8').trim())
   .join('\n\n')
-html += '\n<!--\n' + notices.replaceAll('--', '—').replace(/[ \t]+\n/g, '\n') + '\n-->\n'
+html += '\n<!--\n' + notices.replaceAll('\r\n', '\n').replaceAll('--', '—').replace(/[ \t]+\n/g, '\n') + '\n-->\n'
+const voiceDemo = () =>
+  writeFileSync(
+    new URL('../previews/书展现场·跟随发言.html', import.meta.url),
+    html.replace('<html ', '<html data-start="voice" '),
+  )
+if (process.argv.includes('--voice-only')) {
+  voiceDemo()
+  process.exit(0)
+}
 if (process.argv.includes('--explore-only')) {
   const folder = new URL('../previews/观众探索实演/', import.meta.url)
   mkdirSync(folder, { recursive: true })
@@ -63,7 +72,9 @@ if (process.argv.includes('--field-only')) {
   )
   process.exit(0)
 }
+voiceDemo()
 writeFileSync(new URL('../Forma.html', import.meta.url), html)
+if (process.argv.includes('--app-only')) process.exit(0)
 writeFileSync(
   new URL('../previews/织语视觉引擎试演.html', import.meta.url),
   html.replace('<html ', '<html data-start="topics" '),

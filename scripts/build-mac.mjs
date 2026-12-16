@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { bundleId, checkUpdate, signApp, signingIdentity } from './mac-app.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +15,8 @@ import {
 } from 'node:fs'
 
 if (process.platform !== 'darwin' || process.arch !== 'arm64') throw Error('请在 Apple 芯片 Mac 上构建')
+const identity = signingIdentity()
+if (!identity) console.warn('未找到 Apple Development 证书，仅使用临时签名。更新后可能需要重新授权钥匙串。')
 const version = '44.2.0'
 const archive = 'electron-v' + version + '-darwin-arm64.zip'
 const expected = 'f906dff5d054b1b92e5711781b13cc206fd7139ce66467503b9d0a3e6fbc9b02'
@@ -55,7 +58,7 @@ try {
     CFBundleDisplayName: '织语',
     CFBundleExecutable: 'Zhiyu',
     CFBundleIconFile: 'Zhiyu.icns',
-    CFBundleIdentifier: 'studio.zhiyu.canvas',
+    CFBundleIdentifier: bundleId,
     CFBundleShortVersionString: appVersion,
     CFBundleVersion: appVersion,
     LSApplicationCategoryType: 'public.app-category.productivity',
@@ -88,6 +91,7 @@ try {
   for (const name of [
     'ai',
     'modelGroup',
+    'fieldWires',
     'artDirection',
     'model',
     'visuals',
@@ -160,18 +164,11 @@ try {
     if (license) cpSync(license, join(root, 'notices', name + '.txt'))
   }
   cpSync('src/fonts/OFL.txt', join(root, 'notices/handwriting-OFL.txt'))
-  run(
-    '/usr/bin/codesign',
-    '--force',
-    '--sign',
-    '-',
-    join(root, 'node_modules/@napi-rs/keyring-darwin-arm64/keyring.darwin-arm64.node'),
-  )
-  run('/usr/bin/codesign', '--force', '--deep', '--sign', '-', bundle)
-  run('/usr/bin/codesign', '--verify', '--deep', '--strict', bundle)
+  signApp(bundle, identity)
+  if (existsSync(target)) checkUpdate(target, bundle)
   rmSync(target, { recursive: true, force: true })
   renameSync(bundle, target)
-  console.log('已构建并验证签名', target)
+  console.log('已构建并验证签名', identity ? 'Apple Development' : '临时签名', target)
 } finally {
   rmSync(staging, { recursive: true, force: true })
 }

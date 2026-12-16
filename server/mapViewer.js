@@ -1,4 +1,5 @@
 import { connectMap, isFormulaTree } from './mapProtocol.js'
+import { directional, routeConnections } from './fieldWires.js'
 
 const get = (id) => document.getElementById(id)
 const pane = get('pane'),
@@ -72,18 +73,27 @@ function paint() {
     'px) scale(' +
     k +
     ')'
-  world.classList.toggle('distant', k < 0.31)
+  world.style.setProperty('--wire-width', clamp(1.2 / k, 3, 14) + 'px')
 }
-function fit(nodes, limit = 1.45) {
+let routeBounds = []
+function fit(nodes, limit = Infinity) {
+  const all = nodes === map.nodes
+  if (all) nodes = [...nodes, ...routeBounds]
   if (!nodes.length || !pane.clientWidth || !pane.clientHeight) return
   const x = Math.min(...nodes.map((n) => n.x - n.w / 2)),
     right = Math.max(...nodes.map((n) => n.x + n.w / 2))
   const y = Math.min(...nodes.map((n) => n.y - n.h / 2)),
     bottom = Math.max(...nodes.map((n) => n.y + n.h / 2))
+  const margin = all ? 1 : 0.82
+  const padding = all ? 26 * 2 : 0
   view = {
     x: (x + right) / 2,
     y: (y + bottom) / 2,
-    k: Math.min(limit, (0.82 * pane.clientWidth) / (right - x), (0.81 * pane.clientHeight) / (bottom - y)),
+    k: Math.min(
+      limit,
+      (margin * pane.clientWidth) / (right - x + padding),
+      (margin * pane.clientHeight) / (bottom - y + padding),
+    ),
   }
 }
 function centre() {
@@ -160,8 +170,8 @@ function notation(el, n, width) {
     const size = Math.floor(parseFloat(getComputedStyle(el).fontSize) * factor)
     if (size < 22) {
       el.classList.remove('typeset')
-      el.textContent = n.label
-    } else el.style.fontSize = size + 'px'
+      el.textContent = n.formula || n.label
+    } else el.style.fontSize = factor + 'em'
   }
 }
 function info(same = false) {
@@ -183,9 +193,7 @@ function info(same = false) {
       const other = items.get(l.from === n.id ? l.to : l.from)
       if (!other) continue
       const arrow = l.kind === 'reference' ? '' : l.from === n.id ? '→ ' : '← '
-      const b = button(arrow + (l.label ? l.label + ' · ' : '') + other.label, () =>
-        pick(other.id),
-      )
+      const b = button(arrow + (l.label ? l.label + ' · ' : '') + other.label, () => pick(other.id))
       b.className = 'near'
       box.append(b)
     }
@@ -210,7 +218,7 @@ function selectMode(next) {
 }
 function zoom(mult, anchor = { x: pane.clientWidth / 2, y: pane.clientHeight / 2 }) {
   if (!map) return
-  const k = clamp(view.k * mult, Math.min(view.k, 0.02), 4)
+  const k = clamp(view.k * mult, Math.min(view.k, 0.02), Math.max(view.k, 4))
   view.x += (anchor.x - pane.clientWidth / 2) * (1 / view.k - 1 / k)
   view.y += (anchor.y - pane.clientHeight / 2) * (1 / view.k - 1 / k)
   view.k = k
@@ -223,27 +231,34 @@ function draw() {
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('aria-hidden', 'true')
+  const marker = document.createElementNS(ns, 'marker')
+  marker.id = 'arrow'
+  marker.setAttribute('viewBox', '0 0 12 10')
+  marker.setAttribute('refX', 10)
+  marker.setAttribute('refY', 5)
+  marker.setAttribute('markerWidth', 10)
+  marker.setAttribute('markerHeight', 9)
+  marker.setAttribute('orient', 'auto')
+  const arrow = document.createElementNS(ns, 'path')
+  arrow.setAttribute('d', 'M2 1L10 5L2 9L4 5Z')
+  arrow.setAttribute('fill', '#aa5736')
+  marker.append(arrow)
+  svg.append(marker)
   world.append(svg)
-  for (const edge of map.links) {
-    const a = items.get(edge.from),
-      b = items.get(edge.to)
-    if (!a || !b) continue
+  // Recompute routes from public geometry only. Never accept SVG markup
+  // or paths from a presenter, and include detours in the overview bounds.
+  const routes = routeConnections(map.links, map.nodes, items)
+  routeBounds = routes.flatMap((route) => route.bounds)
+  for (const edge of routes) {
     const line = document.createElementNS(ns, 'path')
     line.setAttribute('class', 'wire ' + edge.kind)
-    const cx = (a.x + b.x) / 2,
-      cy = (a.y + b.y) / 2
-    line.setAttribute(
-      'd',
-      'M ' + a.x + ' ' + a.y + ' C ' + cx + ' ' + a.y + ' ' + cx + ' ' + b.y + ' ' + b.x + ' ' + b.y,
-    )
+    line.setAttribute('d', edge.d)
+    if (directional.has(edge.kind)) line.setAttribute('marker-end', 'url(#arrow)')
     svg.append(line)
-    if (
-      edge.label &&
-      (Math.abs(a.x - b.x) > (a.w + b.w) / 2 + 60 || Math.abs(a.y - b.y) > (a.h + b.h) / 2 + 45)
-    ) {
+    if (edge.label && edge.caption) {
       const label = document.createElementNS(ns, 'text')
-      label.setAttribute('x', cx)
-      label.setAttribute('y', cy + 5)
+      label.setAttribute('x', edge.caption.x)
+      label.setAttribute('y', edge.caption.y + 6)
       label.textContent = edge.label
       svg.append(label)
     }
@@ -261,7 +276,7 @@ function draw() {
       n.label + (cards.length ? ' · ' + cards.map((c) => c.name).join('、') + '补充资料' : ''),
     )
     const size = clamp(Math.min(n.w * 0.13, n.h * 0.33), 24, 47)
-    const chip = cards.length && n.h >= 108
+    const chip = cards.length > 0
     Object.assign(b.style, {
       left: n.x - n.w / 2 + 'px',
       top: n.y - n.h / 2 + 'px',
@@ -270,10 +285,25 @@ function draw() {
       fontSize: size + 'px',
     })
     if (chip) el(b, 'small', cards.map((c) => c.name).join(' · ') + '   ↗')
-    const label = el(b, 'span', n.label, 'label')
-    label.style.webkitLineClamp = Math.max(1, Math.floor((n.h - 14 - (chip ? 36 : 0)) / (size * 1.32)))
+    const label = el(b, 'span', n.formula || n.label, 'label')
     world.append(b)
     notation(label, n, n.w)
+  }
+  // Only size on publication, never on zoom. Batch measurements to avoid
+  // alternating layout reads/writes for every card on a large phone map.
+  let pending = [...world.querySelectorAll('button')]
+  for (let pass = 0; pass < 8 && pending.length; pass++) {
+    const smaller = []
+    for (const b of pending) {
+      const height = [...b.children].reduce((sum, child) => sum + child.offsetHeight, 0)
+      const space = Math.max(1, b.clientHeight - 20 - (b.childElementCount - 1) * 8)
+      if (height > space)
+        smaller.push([b, parseFloat(b.style.fontSize) * Math.min(0.94, Math.sqrt(space / height))])
+    }
+    pending = smaller.map(([b, size]) => {
+      b.style.fontSize = Math.max(1, size) + 'px'
+      return b
+    })
   }
   controls()
 }
@@ -288,6 +318,7 @@ function receive(next, version, ack) {
     world.replaceChildren()
     contents.replaceChildren()
     detail.hidden = true
+    routeBounds = []
     items.clear()
     points.clear()
     selected = ''

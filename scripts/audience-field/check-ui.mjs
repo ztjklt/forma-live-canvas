@@ -23,7 +23,16 @@ function watch(p) {
 }
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 watch(page)
+await page.route('**/*', (route) => {
+  const request = route.request()
+  if (request.resourceType() === 'media' || (!network && !request.url().startsWith(url))) return route.abort()
+  return route.continue()
+})
 const tap = (p, name) => p.getByRole('button', { name, exact: true }).first().click()
+const openRecords = async () => {
+  await tap(page, '实时转写')
+  await tap(page, '现场记录')
+}
 const sleep = (ms) => page.waitForTimeout(ms)
 const result = { screen: 'Chrome', audienceWindows: [], network, qrDecoded: false, proofs: [] }
 function confirm(label) {
@@ -56,7 +65,7 @@ try {
   await page.locator('.field-reference').first().waitFor()
   assert.equal(calls, 0)
   confirm('本地词表可用，默认没有检索')
-  await tap(page, '现场记录')
+  await openRecords()
   await page.locator('.research-panel summary').first().click()
   await tap(page, '确认本场公开，允许所选检索')
   await page.locator('.research-panel [role=status]').first().waitFor()
@@ -142,11 +151,7 @@ try {
     await phone.locator('#contents img').scrollIntoViewIfNeeded()
     assert.match(await phone.locator('#contents').innerText(), /CC0|CC BY/)
   }
-  await page
-    .locator('.field-piece')
-    .filter({ hasText: '中山大学' })
-    .first()
-    .evaluate((b) => b.click())
+  await page.locator('.field-piece').filter({ hasText: '中山大学' }).first().click()
   await page.locator('.reading-drawer').waitFor()
   await snap('03-照片来源')
   await tap(page, '收起补充')
@@ -171,7 +176,7 @@ try {
   await snap('06-撤回')
   confirm('不公开缺失分母，确认后得到 250 毫秒，撤回后两端均清空')
   await tap(page, '括号有歧义')
-  await tap(page, '现场记录')
+  await openRecords()
   await page.locator('.math-option').first().waitFor()
   assert.doesNotMatch(await phone.locator('#world').innerText(), /n *\+ *1/)
   await snap('07-只问讲者')
@@ -182,7 +187,7 @@ try {
   assert.equal(await phone.locator('#contents math mfrac').count(), 1)
   await snap('08-作用域')
   confirm('候选括号私有，讲者确认后原位显示')
-  await tap(page, '现场记录')
+  await openRecords()
   const settings = page.locator('.research-panel details').first()
   if (!(await settings.evaluate((e) => e.open))) await settings.locator('summary').click()
   await tap(page, '停止外查并移除联网资料')

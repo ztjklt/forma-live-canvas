@@ -21,6 +21,23 @@
 .infinite-stage:active {
   cursor: grabbing;
 }
+.infinite-stage[data-tour] [data-peripheral]:not(:hover, :focus-within) {
+  opacity: 0.14;
+}
+@keyframes tour-clock {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .infinite-stage[data-motion='true'] :is(.field-node, .field-wires > g) {
+    transition: opacity 420ms ease;
+  }
+  .app:not(.motion-off) .canvas-tour .tour-progress {
+    stroke-dasharray: 1;
+    animation: tour-clock linear both;
+  }
+}
 .audience .infinite-stage,
 .dr-monitor .infinite-stage {
   pointer-events: none;

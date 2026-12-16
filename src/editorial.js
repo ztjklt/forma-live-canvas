@@ -171,6 +171,7 @@ export function stageView(s, emphasize = true, rules, showReactions = true) {
       photos,
       citations,
       reactions,
+      showReactions,
       emphasis,
       structure,
       overview,

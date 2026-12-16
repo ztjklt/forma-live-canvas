@@ -78,7 +78,7 @@ export function useAutoArt({ stage: input, current, theme, update, paused, say, 
       if (current.current?.id !== id) return
       if (result === 'accepted') latest.current.say('GPT 已补图 · ' + label)
       else if (result === 'stale') latest.current.say('内容或配图已更新，未采用这张 GPT 插图')
-      else latest.current.say('GPT 补图未完成，已暂停自动生图。请检查网络或 AI 设置')
+      else latest.current.say('GPT 补图未完成，已暂停自动生图。请检查网络或 模型设置')
     }, ART_SETTLE_MS)
     return () => clearTimeout(timer)
   }, [ready, id, next?.key, next?.topicId, next?.pointId, next?.proof, theme, current])

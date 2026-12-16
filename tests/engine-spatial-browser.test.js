@@ -178,8 +178,76 @@ test(
     )
     await click('查看全图')
     const title = page.locator('[data-id="a"] strong')
-    assert.ok((await font(title)) >= 25.8)
+    // Titles scale with their actual cards. A minimum screen font would
+    // displace them over neighbouring notes when the map is dense.
+    const titleScale = await title.evaluate((el) => {
+      const layer = el.closest('.field-layer')
+      return (
+        parseFloat(getComputedStyle(el).fontSize) * new DOMMatrixReadOnly(getComputedStyle(layer).transform).a
+      )
+    })
+    assert.ok(Math.abs((await font(title)) - titleScale) < 0.5)
+    assert.ok(titleScale > 0)
     assert.equal(await page.locator('[data-caption="progress"]').count(), 1)
+    const inspectWholeMap = async (fit) => {
+      const stats = await page.evaluate(() => {
+        const { world } = api.current.current
+        const layer = document.querySelector('.field-layer')
+        const scale = new DOMMatrixReadOnly(getComputedStyle(layer).transform).a
+        const pane = layer.parentElement.getBoundingClientRect()
+        const cards = [...layer.querySelectorAll('.field-node')]
+        const visible = (el) =>
+          el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          el.getBoundingClientRect().height > 0
+        const media = [
+          ...layer.querySelectorAll(
+            'strong, .field-series, .field-comparison, .field-quote, .field-art, [data-caption]',
+          ),
+        ]
+        const invalid = cards.filter((card) => {
+          const r = card.getBoundingClientRect()
+          const n = world.byId.get(card.dataset.id)
+          return (
+            card.dataset.read !== 'detail' ||
+            !visible(card) ||
+            Math.abs(r.width - n.w * scale) > 1 ||
+            Math.abs(r.height - n.h * scale) > 1 ||
+            r.left < pane.left - 1 ||
+            r.top < pane.top - 1 ||
+            r.right > pane.right + 1 ||
+            r.bottom > pane.bottom + 1
+          )
+        })
+        return {
+          count: cards.length,
+          expected: world.nodes.length,
+          invalid: invalid.map((card) => card.dataset.id),
+          hidden: media.filter((el) => !visible(el)).map((el) => el.outerHTML.slice(0, 100)),
+          fill: Math.max((scale * world.extent.w) / pane.width, (scale * world.extent.h) / pane.height),
+          lens: layer.dataset.lens,
+          positions: cards.map((el) => [el.dataset.id, el.style.left, el.style.top]),
+        }
+      })
+      assert.equal(stats.count, stats.expected)
+      assert.equal(stats.count, (await state()).visibleIds.length)
+      assert.deepEqual(stats.invalid, [])
+      assert.deepEqual(stats.hidden, [])
+      assert.equal(stats.lens, undefined)
+      if (fit) assert.ok(Math.abs(stats.fill - 1) < 0.001)
+      else assert.ok(stats.fill < 0.5)
+      return stats.positions
+    }
+    const firstPositions = await inspectWholeMap(true)
+    await page.evaluate(() => api.current.zoom(0.25))
+    await settled()
+    assert.deepEqual(await inspectWholeMap(false), firstPositions)
+    await click('查看全图')
+    await page.setViewportSize({ width: 390, height: 780 })
+    await settled()
+    assert.deepEqual(await inspectWholeMap(true), firstPositions)
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await settled()
+    assert.deepEqual(await inspectWholeMap(true), firstPositions)
     const limits = await page.evaluate(() => {
       const rect = (id) => document.querySelector('[data-id="' + id + '"]').getBoundingClientRect()
       const a = rect('p0'),
@@ -258,6 +326,35 @@ test(
     await click('跟随发言')
     assert.equal((await state()).focusId, 'p5')
     assert.ok(await primary.evaluate((el) => el === window.first))
+    await click('查看全图')
+    const lots = structuredClone(next)
+    lots.revision = 8
+    for (let branch = 0; branch < 5; branch++) {
+      lots.branches.push({
+        id: 'topic' + branch,
+        label: '会场准备' + branch,
+        groups: [
+          {
+            items: Array.from({ length: 6 }, (_, index) => ({
+              id: 'more-' + branch + '-' + index,
+              text: '第' + index + '项安排',
+              detail: '请各组负责人逐项核对入口指引，并将每次变更同步给下一班志愿者。',
+            })),
+          },
+        ],
+      })
+    }
+    await page.evaluate((g) => publish(g), lots)
+    await page.waitForFunction(() => projected.graphRevision === 8)
+    const grown = await inspectWholeMap(true)
+    assert.ok(grown.length > 40)
+    await page.evaluate(() => api.current.zoom(0.2))
+    await settled()
+    assert.deepEqual(await inspectWholeMap(false), grown)
+    await click('查看全图')
+    await page.evaluate((g) => publish(g), { ...next, revision: 9 })
+    await page.waitForFunction(() => projected.graphRevision === 9)
+    assert.equal((await inspectWholeMap(true)).length, firstPositions.length)
     // Delay a decode on the cloned poster while the source is withdrawn.
     // The old poster must never start a download, even after decoding finishes.
     await page.evaluate(() => {
@@ -274,11 +371,11 @@ test(
     await page.waitForFunction(() => window.release != null)
     await page.evaluate((g) => publish(g), {
       ...next,
-      revision: 8,
+      revision: 10,
       branches: next.branches.slice(1),
       activeId: 'p5',
     })
-    await page.waitForFunction(() => projected.graphRevision === 8)
+    await page.waitForFunction(() => projected.graphRevision === 10)
     assert.equal(await page.locator('[inert]').count(), 0)
     assert.ok(
       await page.evaluate(() => {
@@ -389,5 +486,112 @@ test(
     await update()
     assert.equal(await formula.count(), 0)
     assert.equal(await page.locator('[data-kind="input"]').count(), 0)
+  },
+)
+
+test(
+  'Phone overview fits the routed public map and keeps resource titles, formulae and long notes at any zoom',
+  { skip: !existsSync(bin) && 'Set CHROME_BIN to run Chromium interactions', timeout: 30000 },
+  async (t) => {
+    const browser = await chromium.launch({ executablePath: bin })
+    t.after(() => browser.close())
+    const page = await browser.newPage({ viewport: { width: 375, height: 752 } })
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.setDefaultTimeout(5000)
+    // Serve only local product files, substituting an in-memory public feed.
+    await page.route('**/*', (route) => {
+      const path = new URL(route.request().url()).pathname
+      const files = {
+        '/': 'server/mapViewer.html',
+        '/mapViewer.js': 'server/mapViewer.js',
+        '/fieldWires.js': 'src/fieldWires.js',
+        '/mapProtocol.js': 'server/mapProtocol.js',
+      }
+      if (!Object.hasOwn(files, path)) return route.abort()
+      let body = readFileSync(files[path], 'utf8')
+      if (path === '/mapProtocol.js')
+        body = body.replace(
+          'export function connectMap(',
+          'export function connectMap({onMap}){window.publish = onMap}\nfunction offline(',
+        )
+      return route.fulfill({ body, contentType: path === '/' ? 'text/html' : 'text/javascript' })
+    })
+    await page.goto('http://localhost/')
+    const sentence = '现场志愿者确认，北门入口会提前开放，最后一班车发出后才关闭。'.repeat(4)
+    const map = {
+      title: '夜市',
+      focus: 'a',
+      nodes: [
+        { id: 'a', kind: 'core', core: true, label: '安全离场', x: 0, y: 0, w: 388, h: 148 },
+        {
+          id: 'b',
+          kind: 'note',
+          label: sentence,
+          x: 760,
+          y: 0,
+          w: 480,
+          h: 324,
+          resources: [{ name: '志愿者值班安排' }],
+        },
+        {
+          id: 'c',
+          kind: 'note',
+          label: 'x + y',
+          formula: 'x + y',
+          notation: ['mrow', ['mi', 'x'], ['mo', '+'], ['mi', 'y']],
+          x: 0,
+          y: 380,
+          w: 480,
+          h: 214,
+        },
+      ],
+      links: [
+        { from: 'a', to: 'c', kind: 'local', label: '' },
+        { from: 'b', to: 'a', kind: 'purpose', label: '为了' },
+      ],
+    }
+    await page.evaluate((map) => publish(map), map)
+    await page.locator('#overview').click()
+    for (const size of [
+      { width: 375, height: 752 },
+      { width: 800, height: 390 },
+    ]) {
+      await page.setViewportSize(size)
+      await page.locator('#overview').click()
+      assert.equal(await page.locator('#world .wire').count(), 2)
+      assert.equal(await page.locator('#world .wire[marker-end]').count(), 1)
+      assert.equal(await page.locator('#world text').textContent(), '为了')
+      assert.equal(await page.locator('#world [data-id="b"] .label').textContent(), sentence)
+      assert.deepEqual(
+        await page.evaluate(() => {
+          const p = document.querySelector('#pane').getBoundingClientRect()
+          return [
+            ...document.querySelectorAll(
+              '#world button, #world text, #world .wire, #world .label, #world small',
+            ),
+          ]
+            .filter((el) => {
+              const b = el.getBoundingClientRect()
+              const card = el.closest('button')?.getBoundingClientRect() || p
+              return [p, card].some(
+                (r) =>
+                  b.left < r.left - 1 ||
+                  b.right > r.right + 1 ||
+                  b.top < r.top - 1 ||
+                  b.bottom > r.bottom + 1,
+              )
+            })
+            .map((el) => el.outerHTML.slice(0, 80))
+        }),
+        [],
+      )
+      await page.getByRole('button', { name: '缩小' }).click()
+      assert.ok(await page.locator('#world small').isVisible())
+      assert.ok(await page.locator('#world math').isVisible())
+    }
+    await page.evaluate(() => publish(null))
+    assert.equal(await page.locator('#world *').count(), 0)
+    assert.deepEqual(errors, [])
   },
 )

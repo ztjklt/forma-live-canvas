@@ -152,7 +152,7 @@ test('空摘录留在讲者端，旧上下文和节目过场不允许给当前�
   assert.ok(!withholdRecordedOutline([excerpt], [...prior, excerpt], [{ recorded: true }]))
 })
 
-test('讲者明确回访不必等上一条的阅读时间，手动锁定优先，远看保留清晰的标题', async () => {
+test('讲者明确回访不必等上一条的阅读时间，手动锁定优先，远看也保留完整的内容', async () => {
   const { readingPlan } = await import('../src/fieldReading.js')
   const after = projectKnowledge(full())
   const id = coll(after.graph).id
@@ -165,9 +165,9 @@ test('讲者明确回访不必等上一条的阅读时间，手动锁定优先�
   assert.equal(instant.pending, null)
   const world = layoutField(place(graph))
   const view = fieldFocus(world, id, 390, 655, true)
-  const resolution = readingPlan(world, view, 0.2, 390, 655, 'overview', id, new Set())
-  assert.equal(resolution.states.get(id), 'title')
-  assert.ok(resolution.labels.get(id).size >= 16)
+  const resolution = readingPlan(world, view, 0.2, 390, 655)
+  assert.equal(resolution.states.get(id), 'detail')
+  assert.ok([...resolution.states.values()].every((state) => state === 'detail'))
 })
 
 test('已有话题能直接回访，部分标题须两份独立证据且目标唯一', () => {

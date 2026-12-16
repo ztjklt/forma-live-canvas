@@ -20,18 +20,20 @@ import {
   Undo2,
   Network,
   PanelsTopLeft,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { identifyTopics, literalTurn, mergeTopics, topicStructure, writerContext, withholdRecordedOutline } from './topicFlow.js'
 import './topicFlow.css'
 import { judgeTurn, repairPool, liveWait, splitLiveTurn } from './engine/liveTurns.js'
 import { threadRequest, reviewSchedule } from './engine/threads.js'
 import { relationSchedule } from './engine/relationWindows.js'
-import { api as call, routeDefaults, isCloud, vendors, serviceName, serverAvailable, isDesktop } from './ai'
-import { fieldWriter, group2, groupName, hasGroup, liveOptions } from './modelGroup.js'
+import { api as call, routeDefaults, routes, usable, isCloud, vendors, serviceName, serverAvailable, isDesktop } from './ai'
+import { fieldWriter, group2, liveOptions } from './modelGroup.js'
+import { AiSettings, SessionModels, ModelReviews } from './AiPanel'
 import worklet from './pcm.js?raw'
 import { recordingGroups, appendRecording } from './terms.js'
-import { LiveText } from './LiveText'
-import { clockLabel, drafts, speakerSession } from './listen'
+import { LiveText, TranscriptHeading, MinutesButton } from './LiveText'
+import { clockLabel, drafts, microphoneLevel, speakerSession } from './listen'
 import { lakeAsset, soundtrack } from './model'
 import { Illustrate } from './Illustrate'
 import { useVisualGuide } from './VisualGuide.jsx'
@@ -120,23 +122,29 @@ export function StudioSetup({ close, enter }) {
         remember(false)
       })
   }, [])
-  const [speech, chooseSpeech] = useState('local'),
-    [writer, chooseWriter] = useState('local')
+  const [settings, showSettings] = useState(false)
+  const [overrides, select] = useState({})
   const [title, setTitle] = useState(''),
     [subtitle, setSubtitle] = useState(''),
     [hints, setHints] = useState('')
   useEffect(() => {
-    if (serverAvailable)
-      call('status')
-        .then((data) => {
-          setKeys(data)
-          const defaults = routeDefaults(data)
-          chooseSpeech(defaults.speech)
-          chooseWriter(defaults.writer)
-        })
-        .catch(() => {})
-  }, [])
+    if (!serverAvailable || settings) return
+    const controller = new AbortController()
+    call('status', {}, controller.signal).then(setKeys).catch(() => {})
+    return () => controller.abort()
+  }, [settings])
+  const defaults = routeDefaults(keys)
+  const speech = usable(keys, overrides.speech) ? overrides.speech : defaults.speech
+  const writers = { ...(speech === 'local' && { local: '本地提纲' }), ...routes.writer.options }
+  const writer = Object.hasOwn(writers, overrides.writer) && usable(keys, overrides.writer)
+    ? overrides.writer
+    : defaults.writer
   const cloud = [writer, speech].some(isCloud)
+  const modelNote = cloud
+    ? [isCloud(speech) && '音频送至 ' + vendors[speech], isCloud(writer) && '文字送至 ' + serviceName(writer)]
+        .filter(Boolean)
+        .join('，') + ' · 可能计费'
+    : '本机处理 · 无 API 费用'
   const explore = exploreChoice ?? (writer === group2)
   function create(recordNow) {
     enter({
@@ -244,55 +252,20 @@ export function StudioSetup({ close, enter }) {
                 onChange={(e) => setSubtitle(e.target.value)}
               />
             </label>
-            <div className="service-pair">
-              <label>
-                输入方式
-                <select
-                  value={speech}
-                  onChange={(e) => {
-                    const p = e.target.value
-                    chooseSpeech(p)
-                    if (p !== 'local' && writer === 'local') chooseWriter('excerpt')
-                    if (p === 'local' && writer === 'excerpt') chooseWriter('local')
-                  }}
-                >
-                  <option value="local">文字输入</option>
-                  {keys.whisper && keys.speakers && <option value="whisper-speakers">本机听写 · 分人</option>}
-                  {keys.whisper && <option value="whisper">本机听写 · 单人</option>}
-                  <option value="aliyun" disabled={!keys.aliyun}>
-                    百炼 Fun-ASR 实时
-                  </option>
-                  <option value="openai" disabled={!keys.openai}>
-                    OpenAI 实时转写
-                  </option>
-                  <option value="gemini" disabled={!keys.gemini}>
-                    Gemini 分段听写
-                  </option>
-                </select>
-              </label>
-              <label>
-                观点整理
-                <select value={writer} onChange={(e) => chooseWriter(e.target.value)}>
-                  <option value="local" disabled={speech !== 'local'}>
-                    本地提纲
-                  </option>
-                  <option value="excerpt">原文摘录</option>
-                  {keys.qwen && <option value="qwen">本机千问 3</option>}
-                  <option value={group2} disabled={!hasGroup(keys)}>
-                    {groupName}{!hasGroup(keys) && ' · 需配置三家服务'}
-                  </option>
-                  <option value="deepseek" disabled={!keys.deepseek}>
-                    DeepSeek Flash
-                  </option>
-                  <option value="gemini" disabled={!keys.gemini}>
-                    Gemini
-                  </option>
-                  <option value="openai" disabled={!keys.openai}>
-                    GPT-4o mini
-                  </option>
-                </select>
-              </label>
-            </div>
+            <button
+              type="button"
+              className="setup-models"
+              aria-haspopup="dialog"
+              aria-label="模型设置"
+              onClick={() => showSettings(true)}
+            >
+              <SlidersHorizontal size={17} />
+              <span>
+                模型设置
+                <small>{routes.speech.options[speech]} · {writers[writer]}</small>
+              </span>
+              <ChevronRight size={16} />
+            </button>
             {speech !== 'local' && (
               <label>
                 专有名词
@@ -308,33 +281,15 @@ export function StudioSetup({ close, enter }) {
               <input type="checkbox" checked={explore} onChange={(e) => startExploring(e.target.checked)} />
               启用实时画布与知识补充（分享和联网另行开启）
             </label>
-            {explore && fieldWriter(writer) && (
-              <label className="save-toggle">
-                <input type="checkbox" checked={reviewStructure} onChange={(e) => setReviewStructure(e.target.checked)} />
-                {writer === group2 ? 'GPT-6.2 Sol' : 'DeepSeek V4 Pro'} 复核分区（约每 50 秒发送公开摘要，另计费）
-              </label>
-            )}
-            {explore && fieldWriter(writer) && (
-              <label className="save-toggle">
-                <input type="checkbox" checked={reviewRelations} onChange={(e) => setReviewRelations(e.target.checked)} />
-                {writer === group2 ? 'Gemini 3.8 Flash' : 'DeepSeek V4 Pro'} 核对关系（按需发送公开要点及相关录音定稿，另计费）
-              </label>
+            {explore && fieldWriter(writer) && (reviewStructure || reviewRelations) && (
+              <small className="setup-reviews">已启用云端复核，另计费。可在模型设置中调整。</small>
             )}
             <label className="save-toggle">
               <input type="checkbox" checked={saving} onChange={(e) => remember(e.target.checked)} />
               {isDesktop ? '在这台 Mac 上' : '在此浏览器'}自动保存画布、原文、讲者备注和投稿
             </label>
             <details className="setup-info">
-              <summary>
-                {cloud
-                  ? [
-                      isCloud(speech) && '音频送至 ' + vendors[speech],
-                      isCloud(writer) && '文字送至 ' + serviceName(writer),
-                    ]
-                      .filter(Boolean)
-                      .join('，') + ' · 可能计费'
-                  : '本机处理 · 无 API 费用'}
-              </summary>
+              <summary>{modelNote}</summary>
               <p className="fine">
                 {cloud
                   ? (isCloud(speech)
@@ -406,11 +361,53 @@ export function StudioSetup({ close, enter }) {
           </form>
         )}
       </section>
+      {settings && (
+        <AiSettings
+          initialTab="session"
+          close={() => showSettings(false)}
+          onStatus={setKeys}
+          onDefaultsChanged={(task) => select(({ [task]: removed, ...rest }) => rest)}
+          sessionOptions={
+            <SessionModels
+              speech={speech}
+              writer={writer}
+              speechList={Object.entries(routes.speech.options).filter(([id]) => usable(keys, id))}
+              writerList={Object.entries(writers).filter(([id]) => usable(keys, id))}
+              onSpeech={(id) =>
+                select({
+                  ...overrides,
+                  speech: id,
+                  ...(id !== 'local' && writer === 'local' && { writer: 'excerpt' }),
+                  ...(id === 'local' && writer === 'excerpt' && { writer: 'local' }),
+                })
+              }
+              onWriter={(id) => select({ ...overrides, writer: id })}
+              changed={Object.keys(overrides).length > 0 || !reviewStructure || !reviewRelations}
+              reset={() => {
+                select({})
+                setReviewStructure(true)
+                setReviewRelations(true)
+              }}
+            >
+              {explore && fieldWriter(writer) && (
+                <ModelReviews
+                  writer={writer}
+                  structure={reviewStructure}
+                  relations={reviewRelations}
+                  setStructure={setReviewStructure}
+                  setRelations={setReviewRelations}
+                />
+              )}
+              <div className="ai-note">{modelNote}</div>
+            </SessionModels>
+          }
+        />
+      )}
     </ModalLayer>
   )
 }
 
-function microphone(service, hints, report, finish, meter, review, clauses) {
+function microphone(service, hints, report, finish, meter, review, clauses, captions) {
   let context,
     stream,
     link,
@@ -418,6 +415,7 @@ function microphone(service, hints, report, finish, meter, review, clauses) {
     stopTimer,
     worker,
     closed = false,
+    reconnecting = false,
     stopping = false
   const release = () => {
     stream?.getTracks().forEach((t) => t.stop())
@@ -471,6 +469,9 @@ function microphone(service, hints, report, finish, meter, review, clauses) {
         clauses,
         finish: close,
         report(item) {
+          if (item.reconnecting) reconnecting = true
+          if (item.restart) reconnecting = false
+          if (item.stopping) stopping = true
           if (item.limit) release()
           report(item)
         },
@@ -480,16 +481,15 @@ function microphone(service, hints, report, finish, meter, review, clauses) {
             worker.port.onmessage = ({ data }) => {
               if (closed) return
               if (data === 'stop') return drain()
-              if (meter.current) {
-                const frame = new Int16Array(data)
-                let power = 0
-                for (const v of frame) power += v * v
-                const rms = Math.sqrt(power / frame.length)
-                meter.current.style.setProperty('--strength', String(Math.min(1, Math.sqrt(rms / 6800))))
-              }
+              const strength = microphoneLevel(data)
+              meter.current?.style.setProperty('--strength', String(strength))
+              if (!stopping && !reconnecting) captions?.level(strength)
               link.frame(data)
             }
             worker.onprocessorerror = () => {
+              if (closed || stopping) return
+              stopping = true
+              report({ stopping: true })
               disconnected = '麦克风处理异常，已停止收音'
               drain()
             }
@@ -525,7 +525,10 @@ function microphone(service, hints, report, finish, meter, review, clauses) {
 
 export function useStudio({
   say,
+  captionInput,
   openPanel,
+  panelOpen,
+  openMinutes,
   resetCamera,
   positions,
   followPage,
@@ -749,6 +752,7 @@ export function useStudio({
     return () => window.removeEventListener('beforeunload', guard)
   }, [!!session, saved, !!state, thinking, untouched, hasDesk])
   function enter({ sample, audioFile, recordNow, startExploring, desk: restored, ...data }) {
+    captionInput?.clear()
     if (typeof startExploring === 'boolean') liveCanvas.current = startExploring
     clearProofs()
     sound.stop()
@@ -791,7 +795,8 @@ export function useStudio({
     setEdit(!!data.edit)
     setPrior(null)
     correct(null)
-    openPanel(!data.outline.length || !!data.edit || failed.current)
+    const needsText = next.speech === 'local' && !next.showcase && !next.records.length && !next.outline.length
+    openPanel(needsText || !!data.edit || failed.current)
     if (sample) toggle(sample, next, true)
     else if (audioFile) toggle(audioFile, next)
     else if (recordNow && next.speech !== 'local') toggle(null, next)
@@ -1123,13 +1128,13 @@ export function useStudio({
     }
     if (capture.current || !source || (source === session && (correction || doing.current || failed.current)))
       return
-    showText()
     warn('')
     const wholeFile = !!file && !trial && isCloud(source.writer)
     const baseline = source.elapsed || 0
     let elapsed = baseline
-    let merge = drafts(),
-      activeDraft = ''
+    const captions = file ? null : captionInput
+    const merge = drafts(captions, () => current.current?.id === source.id ? current.current : null)
+    let activeDraft = ''
     const speakers = speakerSession(source.records, source.speakerHighWater)
     const handles = new Map()
     let prepared
@@ -1164,12 +1169,15 @@ export function useStudio({
         return
       }
       if (item.stopping) status('收尾中')
+      if (item.stopping || item.reconnecting || item.restart) merge(item)
       if (item.restart) {
         setQuick(null)
         handles.clear()
         prepared = null
         speakers.restart()
-        merge = drafts()
+        activeDraft = ''
+        preview('')
+        setChecking(false)
       }
       if (item.ready) status(trial ? '试跑中' : file ? '导入 0%' : '正在收音')
       if (item.percent !== undefined && !trial) status('导入 ' + item.percent + '%')
@@ -1187,6 +1195,7 @@ export function useStudio({
         }
         update({ reviews: [...(current.current.reviews || []), segment], elapsed })
       }
+      const voice = item.final && speakers.identify(item.speaker, item.speakerReview)
       if ('partial' in item || 'final' in item) {
         if ('final' in item) setQuick((old) => (old?.id === item.id ? null : old))
         if (item.partial && !item.final)
@@ -1196,11 +1205,11 @@ export function useStudio({
             item.to != null ? baseline + item.to : undefined,
           )
         setChecking(!!item.checking)
-        activeDraft = merge(item)
+        activeDraft = merge(item, voice?.review)
         preview(activeDraft)
       }
       if (item.final) {
-        const { speaker, review, highWater } = speakers.identify(item.speaker, item.speakerReview)
+        const { speaker, review, highWater } = voice
         current.current = { ...current.current, elapsed, speakerHighWater: highWater }
         enqueue(
           item.final,
@@ -1222,6 +1231,7 @@ export function useStudio({
       }
     }
     const done = (msg) => {
+      captions?.clear()
       setQuick(null)
       if (current.current) {
         // Keep incomplete hypotheses private. They never enter records, the
@@ -1259,9 +1269,11 @@ export function useStudio({
     const args = [source.speech, source.hints, run, done]
     capture.current = file
       ? transcribeFile(file, ...args, { trial, review: source.review })
-      : microphone(...args, meter, source.review, ['on', 'preview'].includes(activeEngine.current))
+      : microphone(...args, meter, source.review, ['on', 'preview'].includes(activeEngine.current), captions)
   }
+  const previewBlocked = !!(correction || edit || draft)
   const blocked = !!state || thinking
+  const recordDisabled = state === '收尾中' || edit || (!state && (thinking || !!correction || !!error))
   function retryRecord(index) {
     const s = current.current
     if (!s || s !== session || blocked || doing.current || correction || capture.current ||
@@ -1297,6 +1309,7 @@ export function useStudio({
     clearTimeout(nextBatch.current)
     queue.current = []
     sound.stop()
+    captionInput?.clear()
     clearProofs()
     set(null)
     current.current = null
@@ -1377,12 +1390,12 @@ export function useStudio({
   const stage = useMemo(
     () =>
       stageView(
-        session && { ...session, theme: visuals.theme },
+        session && { ...session, theme: visuals.theme, sceneMode: desk.sceneMode || session.sceneMode },
         visuals.emphasis,
         desk.topicRules,
         visuals.reactions,
       ),
-    [session, visuals.emphasis, desk.topicRules, visuals.reactions, visuals.theme],
+    [session, visuals.emphasis, desk.topicRules, desk.sceneMode, visuals.reactions, visuals.theme],
   )
   const projection = useMemo(() => {
     if (!stage || !shadow.current || !trial.current) return null
@@ -1669,10 +1682,25 @@ export function useStudio({
     }
   }
   function panel(download, topic) {
-    if (listening && session.speech !== 'local' && !editing)
+    const heading = (
+      <TranscriptHeading
+        reading={listening}
+        switchView={listening ? showRecords : showText}
+        close={() => openPanel(false)}
+      />
+    )
+    const minutes = openMinutes && (
+      <MinutesButton
+        open={openMinutes}
+        available={!!(session.records.length || session.outline.length)}
+        primary={listening && session.speech === 'local'}
+      />
+    )
+    if (listening)
       return (
         <LiveText
-          guide={guide.button}
+          heading={heading}
+          minutes={minutes}
           session={session}
           partial={partial}
           clearDrafts={() => update({ interruptedDrafts: [] })}
@@ -1680,12 +1708,12 @@ export function useStudio({
           seconds={seconds}
           checking={checking}
           reviewing={!!session.review}
-          close={() => openPanel(false)}
-          records={showRecords}
+          recordDisabled={recordDisabled}
           toggle={() => toggle()}
           meter={meter}
           say={say}
           warning={
+            error ||
             warning ||
             (!state && speakerChecks.length
               ? speakerChecks.length + ' 段发言人待核对，请打开「现场记录」。'
@@ -1696,40 +1724,8 @@ export function useStudio({
     const related = Object.hasOwn(session.sources || {}, topic) ? session.sources[topic] : null
     return (
       <aside className="transcript studio" aria-label="现场记录">
-        <div className="side-title">
-          <h2>现场记录</h2>
-          <button className="tool" aria-label="关闭现场记录" onClick={() => openPanel(false)}>
-            <X />
-          </button>
-        </div>
+        {heading}
         <div className="studio-body">
-          {infinite && (
-            <EnginePanel
-              tools={researchPanel}
-              mode={mode}
-              change={changeEngine}
-              decision={fieldDecision?.current}
-              art={mode === 'on' ? fieldArtStage(stage, fieldArt ?? null)?.artPlan : null}
-              projection={mode === 'on' || mode === 'preview' ? projection : null}
-              rows={shadow.current?.rows}
-              actions={session.judgments || []}
-              decide={(judgments) => update({ judgments })}
-              showRecord={showRecord}
-            />
-          )}
-          {shadow.current && mode !== 'legacy' && (
-            <button
-              className="link"
-              onClick={() =>
-                downloadFile(
-                  '织语-并行核对.json',
-                  new Blob([JSON.stringify(shadow.current.report(), null, 2)], { type: 'application/json' }),
-                )
-              }
-            >
-              导出并行核对记录 · 仅本机
-            </button>
-          )}
           {!editing && !correction && guide.button}
           <WorkStatus
             session={stage}
@@ -1782,12 +1778,6 @@ export function useStudio({
             </div>
           )}
           <div className="studio-actions">
-            {session.speech !== 'local' && !editing && (
-              <button onClick={showText} disabled={!!correction}>
-                <AudioLines />
-                转写
-              </button>
-            )}
             <button onClick={() => pick(true)} disabled={!!correction}>
               <ImagePlus />
               配图
@@ -1988,56 +1978,86 @@ export function useStudio({
               )}
             </div>
           )}
+          {infinite && (
+            <EnginePanel
+              tools={researchPanel}
+              mode={mode}
+              change={changeEngine}
+              decision={fieldDecision?.current}
+              art={mode === 'on' ? fieldArtStage(stage, fieldArt ?? null)?.artPlan : null}
+              projection={mode === 'on' || mode === 'preview' ? projection : null}
+              rows={shadow.current?.rows}
+              actions={session.judgments || []}
+              decide={(judgments) => update({ judgments })}
+              showRecord={showRecord}
+            />
+          )}
+          {shadow.current && mode !== 'legacy' && (
+            <button
+              className="link"
+              onClick={() =>
+                downloadFile(
+                  '织语-并行核对.json',
+                  new Blob([JSON.stringify(shadow.current.report(), null, 2)], { type: 'application/json' }),
+                )
+              }
+            >
+              导出并行核对记录 · 仅本机
+            </button>
+          )}
         </div>
         <div className="side-bottom">
+          {minutes}
           <button className="secondary" onClick={openArchive}>
             <Archive size={16} />
             存档
           </button>
-          <button className="secondary" onClick={download}>
+          <button className="secondary" aria-label="导出现场纪要" onClick={download}>
             <FileDown size={16} />
-            导出现场纪要
+            导出纪要
           </button>
         </div>
       </aside>
     )
   }
+  const recordsOpen = panelOpen && !listening
+  const showInput = session?.speech === 'local' || editing || correction || error
+  const canEditOutline =
+    !editing &&
+    !correction &&
+    !error &&
+    !blocked &&
+    session?.outline.length > 0 &&
+    (!draft || session.writer === 'local')
   const bar = session && (
     <div className="dock session-controls">
       {session.speech !== 'local' && (
         <button
           className={'confirm' + (state ? ' danger' : '')}
           onClick={() => toggle()}
-          disabled={state === '收尾中' || edit || (!state && (thinking || !!correction || !!error))}
+          disabled={recordDisabled}
           title={state ? '点击停止' : ''}
         >
           {state ? <Square size={13} fill="currentColor" /> : <Mic size={16} />}
           {state === '正在收音' ? '停止收音' : state || '开始收音'}
         </button>
       )}
-      {session.speech !== 'local' && !editing ? (
+      {!!showInput && (
         <button
-          className="action live-reader"
-          onClick={correction || error ? showRecords : showText}
-          aria-label={correction || error ? '现场记录' : '实时转写'}
+          className="action"
+          aria-expanded={!!recordsOpen}
+          onClick={canEditOutline ? editOutline : recordsOpen ? () => openPanel(false) : showRecords}
         >
-          <AudioLines size={16} />
-          {correction || error ? '现场记录' : '实时转写'}
-        </button>
-      ) : !editing &&
-        (!draft || session.writer === 'local') &&
-        !correction &&
-        !blocked &&
-        !error &&
-        session.outline.length > 0 ? (
-        <button className="action" onClick={editOutline}>
-          <TextCursorInput size={16} />
-          编辑提纲
-        </button>
-      ) : (
-        <button className="action" onClick={showRecords}>
           {thinking ? <LoaderCircle size={16} className="spin" /> : <TextCursorInput size={16} />}
-          {thinking ? '整理中' : error ? '整理失败' : editing ? '编辑提纲' : '现场记录'}
+          {thinking
+            ? '整理中'
+            : error
+              ? '整理失败'
+              : editing || canEditOutline
+                ? '编辑提纲'
+                : correction
+                  ? '继续校对'
+                  : '补充发言'}
         </button>
       )}
       <button
@@ -2135,9 +2155,10 @@ export function useStudio({
     previewRows: (records) => {
       if (current.current?.repeatSample && current.current?.showcase) update({ records, showcase: true })
     },
+    previewBlocked,
     previewTopics: ({ topicStep, outline, records, sources }) => {
       const currentSample = current.current
-      if (!currentSample?.showcase || currentSample.topicStep == null || correction || edit || draft) {
+      if (!currentSample?.showcase || currentSample.topicStep == null || previewBlocked) {
         say('请先完成当前编辑')
         return
       }
@@ -2152,6 +2173,8 @@ export function useStudio({
       update({ topicStep, outline, records: next, sources, showcase: true, overview: true, page: 0 })
     },
     showRecords,
+    showText: edit || correction || error ? showRecords : showText,
+    previewPartial: preview,
     showRecord,
     listening,
     saveReport: (aiReport) => update({ aiReport }),
@@ -2163,6 +2186,7 @@ export function useStudio({
     partial,
     warning,
     blocked,
+    recordDisabled,
     toggle: () => toggle(),
     saved,
     pages,

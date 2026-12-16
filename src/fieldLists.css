@@ -1,0 +1,91 @@
+/* Keep the short lines connected visually while preserving separate focus,
+   keyboard, and replay targets. Authored overview lenses use normal labels. */
+.field-root .field-layer:not([data-bridge]) .field-node[data-list-part] .field-piece {
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  padding: 0 56px 0 28px;
+  gap: 16px;
+  background: var(--f-surface);
+  box-shadow:
+    inset 0 1.5px var(--f-divider),
+    inset 2px 0 var(--f-divider),
+    inset -2px 0 var(--f-divider);
+}
+.field-root .field-layer:not([data-bridge]) .field-node[data-list-part='heading'] .field-piece {
+  border-radius: var(--vs-round, 16px) var(--vs-round, 16px) 0 0;
+  padding: 6px 22px 8px 30px;
+  background: color-mix(in srgb, var(--f-color) 14%, var(--f-surface));
+  box-shadow:
+    inset 0 3px var(--f-color),
+    inset 2px 0 var(--f-divider),
+    inset -2px 0 var(--f-divider);
+}
+.field-root .field-layer:not([data-bridge]) [data-list-part='heading'] .field-print {
+  display: block;
+  position: relative;
+  flex: 0 0 120px;
+  height: 84px;
+  order: 1;
+  --print-accent: var(--vs-accent, #d8a050);
+}
+.field-root .field-layer:not([data-bridge]) [data-list-part='heading'] .field-index {
+  margin: 0 0 3px;
+  font-size: 18px;
+  justify-content: flex-start;
+}
+.field-root .field-layer:not([data-bridge]) [data-list-part='heading'] .field-index::before {
+  display: none;
+}
+.field-root .field-layer:not([data-bridge]) .field-node[data-list-part='last'] .field-piece {
+  border-radius: 0 0 var(--vs-round, 16px) var(--vs-round, 16px);
+  border-bottom: 2px solid var(--f-divider);
+}
+.field-root .field-layer:not([data-bridge]) .field-note[data-list-part] .field-words {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.field-root .field-layer:not([data-bridge]) .field-note[data-list-part] strong {
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.field-root .field-layer:not([data-bridge]) .field-note[data-list-part] small {
+  margin: 0;
+  padding: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--f-color);
+  background: color-mix(in srgb, var(--f-color) 11%, var(--f-surface));
+  font:
+    650 21px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+}
+.field-root .field-layer:not([data-bridge]) .field-note[data-list-part] .field-play {
+  top: calc(50% - 18px);
+  right: 12px;
+  box-shadow: none;
+}
+.field-root
+  .field-layer:not([data-bridge])
+  .field-node[data-list-part]:is(.is-near, .is-speaking, :focus-within)
+  .field-piece {
+  background: color-mix(in srgb, var(--f-color) 9%, var(--f-surface));
+  box-shadow:
+    inset 6px 0 var(--f-color),
+    inset 0 1.5px var(--f-divider),
+    inset -2px 0 var(--f-divider);
+}
+.field-root
+  .field-layer:not([data-bridge])
+  .field-note[data-list-part]:is(.is-near, .is-speaking, :focus-within)
+  small {
+  color: var(--f-surface);
+  background: var(--f-color);
+}

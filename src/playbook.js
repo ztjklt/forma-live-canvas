@@ -203,13 +203,7 @@ export function safeHistory(history) {
   })
 }
 
-export const sceneModes = {
-  auto: '自动编排',
-  interview: '多人访谈',
-  debate: '观点辩论',
-  brainstorm: '头脑风暴',
-  talk: '个人演讲',
-}
+export { sceneModes } from './stageScenes.js'
 // Preserve order within each type and keep every original cue reachable.
 export function programFor(cards, mode) {
   const kinds = {

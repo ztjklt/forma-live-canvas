@@ -11,17 +11,17 @@ import {
   ChevronDown,
   ArrowRight,
   Settings2,
-  Mic,
+  Infinity as InfinityIcon,
   LoaderCircle,
   ChartSpline,
   ArrowUpFromLine,
   CirclePlay,
   Layers,
-  Gauge,
-  Sparkles,
+  Workflow,
 } from 'lucide-react'
 import { api, routes, isCloud, serviceName, usable, serverAvailable, isDesktop } from './ai'
 import { fieldWriter, group2, liveOptions } from './modelGroup.js'
+import { AiSettings, SessionModels, ModelReviews } from './AiPanel'
 import { Library } from './CanvasLibrary.jsx'
 import { ListeningArchive } from './ListeningArchive.jsx'
 import { routesFor, textCanvas, textLimit } from './launch'
@@ -45,31 +45,19 @@ const options = {
   ],
   writer: Object.entries(routes.writer.options),
 }
-function Route({ kind, id, values, change, icon: Icon }) {
-  const label = kind === 'speech' ? '选择转写方式' : '选择观点整理模型'
-  const medium = kind === 'speech' ? '音频' : '文字'
-  const cloudHint = isCloud(id) ? serviceName(id) + ' 处理' + medium + '，可能计费' : undefined
-  return (
-    <label className="loom-route" title={cloudHint || label}>
-      <Icon size={15} />
-      <b>{values.find(([p]) => p === id)?.[1] || '未配置'}</b>
-      <ChevronDown size={13} />
-      <select
-        aria-label={kind === 'speech' ? '输入方式' : '观点整理'}
-        aria-description={cloudHint}
-        value={id}
-        onChange={(e) => change(e.target.value)}
-      >
-        {values.map(([key, name]) => (
-          <option value={key} key={key}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
-export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choose, initialMode }) {
+export function Home({
+  enter,
+  demo,
+  voiceDemo,
+  visuals,
+  setVisuals,
+  open,
+  modal,
+  settings,
+  menu,
+  choose,
+  initialMode,
+}) {
   const [sceneMode, setSceneMode] = useState('auto')
   const [mode, switchMode] = useState(initialMode || (serverAvailable ? 'voice' : 'text'))
   const [status, setStatus] = useState(serverAvailable ? null : {})
@@ -82,8 +70,8 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
   const [busy, wait] = useState(false)
   const [details, detail] = useState(false)
   const [exploreChoice, setExplore] = useState(() => {
-    const mode = new URLSearchParams(location.search).get('engine')
-    return mode === null ? null : mode === 'on'
+    const engine = new URLSearchParams(location.search).get('engine')
+    return engine === null ? null : engine === 'on'
   })
   const [structure, setStructure] = useState(true)
   const [relations, setRelations] = useState(true)
@@ -133,7 +121,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
     return () => window.removeEventListener('keydown', handle)
   }, [])
   const { speech, writer } = routesFor(status || {}, mode, preferred)
-  const explore = exploreChoice ?? (writer === group2)
+  const explore = exploreChoice ?? (mode === 'voice' && writer === group2)
   const isText = mode === 'text',
     importing = mode === 'file'
   const speechList = options.speech.filter(
@@ -171,7 +159,13 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
         hints: hints.trim(),
         sceneMode,
         saving: true,
-        ...(mode === 'voice' && (explore || writer === group2) ? liveOptions(writer, explore, structure, relations) : {}),
+        ...(mode === 'voice'
+          ? explore || writer === group2
+            ? liveOptions(writer, explore, structure, relations)
+            : {}
+          : exploreChoice === true
+            ? { startExploring: true }
+            : {}),
         speech,
         writer,
         outline: [],
@@ -188,10 +182,60 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
       pending.current = false
     }
   }
-  if (drawer === 'archive') return <ListeningArchive close={() => library(false)} enter={enter} />
+  const chosen = [
+    !isText && speechList.find(([id]) => id === speech)?.[1],
+    writerList.find(([id]) => id === writer)?.[1],
+  ].filter(Boolean)
+  const reviewEnabled = mode === 'voice' && explore && fieldWriter(writer) && (structure || relations)
+  const models = settings && (
+    <AiSettings
+      {...settings}
+      onStatus={setStatus}
+      onDefaultsChanged={(task) =>
+        select((current) => {
+          const next = { ...current }
+          delete next[task]
+          if (task === 'speech') delete next.fileSpeech
+          return next
+        })
+      }
+      sessionOptions={
+        <SessionModels
+          speech={speech}
+          writer={writer}
+          speechList={speechList}
+          writerList={writerList}
+          onSpeech={
+            isText ? undefined : (id) => select({ ...preferred, [importing ? 'fileSpeech' : 'speech']: id })
+          }
+          onWriter={(id) => select({ ...preferred, writer: id })}
+          reset={() => {
+            select({})
+            setStructure(true)
+            setRelations(true)
+          }}
+          changed={!!Object.keys(preferred).length || !structure || !relations}
+        >
+          {mode === 'voice' && explore && fieldWriter(writer) && (
+            <ModelReviews {...{ writer, structure, relations, setStructure, setRelations }} />
+          )}
+        </SessionModels>
+      }
+    />
+  )
+  if (drawer === 'archive')
+    return (
+      <>
+        <ListeningArchive close={() => library(false)} enter={enter} />
+        {models}
+      </>
+    )
   if (scenes)
     return (
-      <Scenarios motion={visuals.motion} theme={visuals.theme} close={() => preview(false)} modal={modal} />
+      <>
+        <Scenarios motion={visuals.motion} theme={visuals.theme} close={() => preview(false)} modal={modal} />
+        {models}
+      </>
     )
   const home = (
     <section
@@ -234,6 +278,10 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
             </button>
             {menu === 'examples' && (
               <div className="popover loom-examples">
+                <button onClick={voiceDemo}>
+                  <InfinityIcon />
+                  春日书展<small>无限画布 · 00:50</small>
+                </button>
                 <button onClick={demo}>
                   <AudioLines />
                   创作者访谈<small>01:32</small>
@@ -261,25 +309,18 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
               </div>
             )}
           </div>
-          {serverAvailable && (
-            <>
-              <i />
-              <button aria-label="用量与费用" title="用量与费用" onClick={() => open('usage')}>
-                <Gauge size={17} />
-              </button>
-              <button
-                className="loom-settings"
-                onClick={() => {
-                  select({})
-                  open('ai')
-                }}
-                aria-label="AI 设置"
-              >
-                <SlidersHorizontal size={16} />
-                AI 设置
-              </button>
-            </>
-          )}
+          <i />
+          <button
+            className="loom-settings"
+            disabled={busy}
+            onClick={() => open('ai')}
+            aria-label="模型设置"
+            aria-haspopup="dialog"
+            title="模型设置 · ⌘ / Ctrl K"
+          >
+            <SlidersHorizontal size={16} />
+            模型设置
+          </button>
         </div>
       </header>
       <div className="loom-scroll">
@@ -346,7 +387,9 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                         placeholder="这次想聊什么？"
                         aria-label="画布主题"
                       />
-                      <span className="loom-tip">{explore ? '实时画布已开启 · 分享和外查需另行开启' : sceneHints[sceneMode]}</span>
+                      <span className="loom-tip">
+                        {explore ? '实时转写并生成无限画布，分享和外查需另行开启' : sceneHints[sceneMode]}
+                      </span>
                     </>
                   )}
                   <input
@@ -359,27 +402,6 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                       e.target.value = ''
                     }}
                   />
-                  {details && mode === 'voice' && (
-                    <label className="loom-explore">
-                      <input type="checkbox" checked={explore} onChange={(e) => setExplore(e.target.checked)} />
-                      实时画布与知识补充
-                      {fieldWriter(writer) && <small>逐段整理可能增加调用次数</small>}
-                    </label>
-                  )}
-                  {details && mode === 'voice' && explore && fieldWriter(writer) && (
-                    <>
-                      <label className="loom-explore">
-                        <input type="checkbox" checked={structure} onChange={(e) => setStructure(e.target.checked)} />
-                        {writer === group2 ? 'GPT-6.2 Sol' : 'DeepSeek V4 Pro'} 复核分区
-                        <small>仅发送公开摘要</small>
-                      </label>
-                      <label className="loom-explore">
-                        <input type="checkbox" checked={relations} onChange={(e) => setRelations(e.target.checked)} />
-                        {writer === group2 ? 'Gemini 3.8 Flash' : 'DeepSeek V4 Pro'} 核对关系
-                        <small>发送公开要点和相关定稿</small>
-                      </label>
-                    </>
-                  )}
                   {details && (
                     <div className="loom-extra">
                       {mode !== 'voice' && (
@@ -414,25 +436,29 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                 </div>
                 <div className="loom-submit">
                   <div className="loom-routes">
-                    {status && !isText && !!speech && (
-                      <Route
-                        icon={Mic}
-                        kind="speech"
-                        id={speech}
-                        values={speechList}
-                        change={(id) => select({ ...preferred, [importing ? 'fileSpeech' : 'speech']: id })}
-                      />
-                    )}
-                    {status && (
-                      <Route
-                        icon={Sparkles}
-                        kind="writer"
-                        id={writer}
-                        values={writerList}
-                        change={(id) => select({ ...preferred, writer: id })}
-                      />
-                    )}
-                    {!status && <small>正在读取本机配置…</small>}
+                    <button
+                      type="button"
+                      aria-label="本次模型"
+                      className="session-choice"
+                      aria-haspopup="dialog"
+                      title={'本次模型 · ' + chosen.join(' / ')}
+                      onClick={() => open('session')}
+                    >
+                      <Workflow size={16} />
+                      <span>{status ? chosen.join(' · ') || '本次模型' : '读取配置中…'}</span>
+                      <ChevronDown size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="loom-infinite"
+                      aria-label="无限画布"
+                      title="创建后直接打开无限画布"
+                      aria-pressed={explore}
+                      onClick={() => setExplore(!explore)}
+                    >
+                      <InfinityIcon size={17} />
+                      无限画布
+                    </button>
                     <button
                       type="button"
                       title="主题与专有名词"
@@ -475,13 +501,27 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
                 <strong>
                   {importing
                     ? '导入录音需要本机 Whisper 听写环境'
-                    : '请在 AI 设置中配置语音转写，或粘贴文字生成'}
+                    : '请在模型设置中配置语音转写，或粘贴文字生成'}
                 </strong>
-              ) : writer === group2 ? (
-                mode !== 'voice' ? 'GPT-6.2 Sol 整理文字，可能计费' :
-                  explore ? '公开文字按需发送至 OpenAI、DeepSeek' + (relations ? ' 和 Gemini' : '') + '，可能计费' :
-                    'GPT-6 Luna 整理文字，可能计费'
-              ) : null}
+              ) : (
+                [
+                  !isText && isCloud(speech) && '音频发送至 ' + serviceName(speech),
+                  writer === group2
+                    ? mode !== 'voice'
+                      ? 'GPT-6.2 Sol 整理文字'
+                      : explore
+                        ? '公开文字按需发送至 OpenAI、DeepSeek' + (relations ? ' 和 Gemini' : '')
+                        : 'GPT-6 Luna 整理文字'
+                    : isCloud(writer) && '文字发送至 ' + serviceName(writer),
+                ]
+                  .filter(Boolean)
+                  .join('，') +
+                (reviewEnabled
+                  ? '，含云端复核，另计费'
+                  : isCloud(speech) || isCloud(writer)
+                    ? '，可能计费'
+                    : '')
+              )}
             </div>
             <SceneShelf
               motion={visuals.motion}
@@ -504,6 +544,7 @@ export function Home({ enter, demo, visuals, setVisuals, open, modal, menu, choo
   return (
     <>
       {drawer !== 'library-archive' && home}
+      {models}
       {drawer && (
         <Library
           close={() => library(false)}

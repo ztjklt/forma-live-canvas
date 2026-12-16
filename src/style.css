@@ -950,7 +950,6 @@ main,
 }
 .mini-back,
 .caption,
-.stage-controls,
 .toast {
   position: absolute;
   z-index: 4;
@@ -1006,6 +1005,7 @@ main,
 }
 .toast {
   position: fixed;
+  pointer-events: none;
   bottom: 105px;
   background: #212637;
   color: white;
@@ -1015,24 +1015,6 @@ main,
   width: max-content;
   max-width: 92vw;
   z-index: 20;
-}
-.stage-controls {
-  bottom: 16px;
-  left: 50%;
-  transform: translate(-50%, 8px);
-  opacity: 0;
-  padding: 6px;
-  gap: 4px;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-  box-shadow: 0 4px 21px #1c273514;
-}
-.stage-controls.awake,
-.stage-controls:hover,
-.stage-controls:has(:focus-visible) {
-  transform: translate(-50%, 0);
-  opacity: 1;
 }
 .stage-title {
   min-width: 68px;

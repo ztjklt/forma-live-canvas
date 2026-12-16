@@ -39,20 +39,13 @@
   transform-origin: 0 0;
 }
 .field-wires,
-.field-node,
-.field-zone {
+.field-node {
   position: absolute;
   display: block;
   overflow: visible;
   max-width: none;
 }
-.field-zone {
-  background: color-mix(in srgb, var(--f-color) 5%, transparent);
-  border-radius: 35px;
-  border: 2px dashed color-mix(in srgb, var(--f-color) 35%, transparent);
-}
-.field-wires,
-.field-zone {
+.field-wires {
   pointer-events: none;
 }
 .field-root .field-piece {
@@ -78,7 +71,7 @@
     box-shadow 0.18s,
     border-color 0.18s;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 .field-piece .field-words {
   display: block;
@@ -89,7 +82,7 @@
   display: block;
   word-break: break-word;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  white-space: pre-wrap;
   font-weight: 550;
   font-size: var(--f-type);
   line-height: 1.32;
@@ -114,15 +107,16 @@
   object-fit: contain;
   pointer-events: none;
 }
+.field-art > img,
 .field-art:only-child {
+  object-fit: contain;
   width: 100%;
   height: 100%;
 }
 .field-art.is-banner {
   width: 120px;
   height: 119px;
-  object-fit: cover;
-  border-radius: 15px;
+  object-fit: contain;
 }
 .field-core .field-piece {
   border: 0;
@@ -136,19 +130,11 @@
 }
 .field-core strong {
   font:
-    700 var(--f-type)/1.24 'Songti SC',
+    700 var(--f-type)/1.3 'Songti SC',
     'Noto Serif CJK SC',
     'STSong',
     serif;
   letter-spacing: 0.015em;
-}
-.field-v2 .field-core.is-priority .field-piece::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: inherit;
-  border: 2px solid color-mix(in srgb, currentColor 67%, transparent);
-  pointer-events: none;
 }
 .field-core .field-words small {
   color: inherit;
@@ -299,20 +285,6 @@
   }
 }
 
-.field-overview .field-note:not(.is-speaking):not(.is-near):not(:hover) {
-  opacity: 0.56;
-}
-.field-overview .field-core .field-piece {
-  transform: scale(1.43);
-  box-shadow: 0 0 0 5px var(--f-paper);
-}
-.field-overview .field-wires g:not([data-kind='local']) > path {
-  stroke-width: 5;
-}
-.field-overview .field-core {
-  z-index: 1;
-}
-
 .field-bar,
 .field-bar i {
   display: block;
@@ -338,13 +310,6 @@
   font-family: inherit;
   font-weight: 600;
 }
-.field-overview .field-core.is-excerpt .field-piece {
-  transform: none;
-}
-.field-overview .is-excerpt.field-note {
-  opacity: 1;
-}
-
 /* The public diagram and every close-up share this same coordinate space. */
 .field-root {
   --f-rebut: #b85138;
@@ -392,12 +357,11 @@
 .field-v2 .field-note strong {
   font-weight: 650;
   line-height: 1.32;
-  text-wrap: balance;
   letter-spacing: -0.02em;
 }
 .field-v2 .field-quote {
   display: block;
-  text-wrap: pretty;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-top: 1px solid var(--f-divider);
   padding: 9px 0 0;
@@ -414,17 +378,18 @@
 .field-v2 .field-figure .field-art {
   width: 132px;
   height: 132px;
-  border-radius: 15px;
 }
-.field-v2 .field-figure span {
-  position: absolute;
-  bottom: -4px;
-  right: 0;
-  padding: 4px 8px;
-  border-radius: 9px;
+.field-v2 .field-figure:has(em) .field-art {
+  height: 108px;
+}
+.field-v2 .field-figure em {
+  font-style: normal;
   font-size: 16px;
-  background: var(--f-ink);
-  color: var(--f-paper);
+  line-height: 24px;
+  color: var(--f-sub);
+}
+.field-v2 .field-piece > .field-figure .field-art {
+  width: 100%;
 }
 .field-v2 .field-play {
   right: -9px;
@@ -512,147 +477,7 @@
   font-size: clamp(15px, 1.15vw, 23px);
   pointer-events: none;
 }
-.field-v2 [data-read='discussion']:not(:focus-within) :is(.field-quote, .field-figure, .field-play),
-.field-v2
-  [data-read='discussion']:not(:focus-within)
-  .field-panel-main
-  > :is(.field-comparison, .field-percent, .field-series) {
-  display: none;
-}
-.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece,
-.field-v2 [data-read='pin']:not(:focus-within) .field-piece {
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: transparent;
-  justify-content: center;
-  align-items: center;
-}
-.field-v2 :is([data-read='mark'], [data-read='pin']):not(:focus-within):not(.is-speaking) .field-piece > *,
-.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-play {
-  display: none;
-}
-.field-v2 [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece::after,
-.field-v2 [data-read='pin']:not(:focus-within) .field-piece::after {
-  content: '';
-  display: block;
-  width: min(62%, 256px);
-  max-height: 50%;
-  height: calc(7px * var(--read-scale));
-  border-radius: 60px;
-  background: var(--f-color);
-  opacity: 0.28;
-}
-.field-v2 [data-read='pin']:not(:focus-within) .field-piece::after {
-  width: min(90%, 160px);
-  height: min(90%, 85px);
-  opacity: 1;
-}
-.field-v2 [data-read='mark'] .field-piece:hover::after {
-  opacity: 0.7;
-}
-.field-v2 [data-read='headline']:not(:focus-within) .field-piece {
-  top: 50%;
-  transform: translateY(-50%);
-  height: min(100%, 114px);
-  border-radius: 18px;
-  color: var(--f-ink);
-  background: color-mix(in srgb, var(--f-color) 4%, var(--f-surface));
-}
-.field-v2 .field-note[data-read='headline']:not(.is-speaking):not(.is-near) {
-  opacity: 1;
-}
-.field-v2 [data-read='headline']:not(:focus-within) :is(.field-quote, .field-play, .field-words small),
-.field-v2 [data-read='headline']:not(:focus-within) .field-panel-main > :not(.field-words) {
-  display: none;
-}
-.field-v2 [data-read='headline']:not(:focus-within) .field-words strong {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 29px;
-  line-height: 1.3;
-  font-weight: 560;
-}
-.field-v2 [data-read='title'] {
-  z-index: 2;
-}
-.field-v2 .field-group[data-read='title'] .field-piece {
-  color: var(--f-ink);
-  background: color-mix(in srgb, var(--f-color) 12%, var(--f-surface));
-  border: 1px solid var(--f-color);
-}
-.field-v2 [data-reading='overview'] [data-read='headline'] .field-words strong {
-  font-size: clamp(29px, calc(15px * var(--read-scale)), 39px);
-}
-.field-v2 [data-reading='overview'] .field-wire-label {
-  transform: scale(clamp(1, calc(0.71 * var(--read-scale)), 1.86));
-}
-.field-v2 [data-read='title'] .field-piece {
-  position: absolute;
-  top: calc(50% + var(--read-dy));
-  left: calc(50% + var(--read-dx));
-  width: var(--read-w);
-  height: var(--read-h);
-  transform: translate(-50%, -50%) scale(var(--read-scale));
-  padding: 0 calc(0.56 * var(--read-size));
-  gap: calc(0.25 * var(--read-size));
-  border-radius: 2em;
-  box-shadow: 0 0 0 3px var(--f-paper);
-}
-.field-v2 [data-read='title'] strong {
-  font-size: var(--read-size);
-  line-height: 1.42;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  letter-spacing: 0;
-}
-.field-v2 [data-read='title'] small,
-.field-v2 [data-read='title'] .field-art {
-  display: none;
-}
-.field-v2 [data-read='title'] .field-count {
-  display: block;
-  font-size: calc(0.7 * var(--read-size));
-  font-weight: 650;
-  border-left: 1px solid currentColor;
-  padding-left: 0.45em;
-  font-variant-numeric: tabular-nums;
-}
-.field-v2 .is-collection .field-piece {
-  border-radius: 24px;
-  outline: 2px solid var(--f-color);
-  outline-offset: 5px;
-}
-.field-v2
-  [data-dense='true']
-  .field-core:not(.is-collection):not(.is-priority)[data-read='title']
-  .field-piece {
-  background: color-mix(in srgb, var(--f-color) 9%, var(--f-surface));
-  color: var(--f-ink);
-  border: 1px solid color-mix(in srgb, var(--f-color) 42%, var(--f-surface));
-}
-.field-v2 [data-reading='overview'] .field-zone {
-  opacity: 0.6;
-}
-.field-v2 .field-wires [data-clipped] {
-  opacity: 0;
-}
-.field-v2 [data-dense='true'] .field-wires [data-kind='local'] {
-  opacity: 0.18;
-}
-.field-v2 [data-dense='true'] [data-read='mark']:not(:focus-within):not(.is-speaking) .field-piece::after {
-  width: 100%;
-  height: min(44%, calc(5px * var(--read-scale)));
-  opacity: 0.18;
-}
-.field-v2 [data-reading='overview'] .field-wires [data-kind] > path {
-  stroke-width: max(1.5px, calc(2px * var(--read-scale)));
-}
-
-.field-v2 .field-node[data-visual='formula']:not([data-read='mark']) .field-piece {
+.field-v2 .field-node[data-visual='formula'] .field-piece {
   gap: 10px;
   justify-content: center;
   background: linear-gradient(
@@ -725,16 +550,6 @@
   color: var(--f-color);
   font-size: 26px;
 }
-.field-v2
-  .field-node[data-visual='formula'][data-read='headline']:not(:focus-within)
-  :is(.field-formula-label, .field-bindings, .field-result) {
-  display: none;
-}
-.field-v2 .field-node[data-visual='formula'][data-read='headline']:not(:focus-within) .field-piece {
-  padding: 12px 22px;
-  height: auto;
-  max-height: 100%;
-}
 .field-node.is-mentioned .field-piece {
   outline: 5px solid var(--f-color);
   outline-offset: 5px;
@@ -759,6 +574,282 @@
 .field-mention span {
   color: #f4d595;
   font-size: 0.72em;
+}
+
+/* Theme tokens are attached to each stage, including the audience window
+   and the detached PNG clone. Keep the card geometry theme independent. */
+.field-root[data-visual] {
+  --f-paper: var(--vs-page);
+  --f-surface: var(--vs-card);
+  --f-ink: var(--vs-ink);
+  --f-sub: color-mix(in srgb, var(--f-ink) 78%, var(--f-surface));
+  --f-divider: color-mix(in srgb, var(--f-ink) 20%, var(--f-surface));
+  --f-wire: color-mix(in srgb, var(--vs-secondary) 79%, var(--f-ink));
+  --seal: #bd492b;
+}
+.field-root[data-theme='night'] {
+  --f-paper: #111a2c;
+  --f-surface: #1b2940;
+  --f-divider: #415572;
+  --f-ink: #f2f7ff;
+  --f-sub: #c6d2eb;
+}
+.field-root[data-theme='sketch'] {
+  --f-paper: #fffaf0;
+  --f-surface: #fffefa;
+  --f-ink: #2e3441;
+  --vs-face: 'Forma Sketch', 'Kaiti SC', STKaiti, KaiTi, serif;
+}
+.field-root[data-theme='studio'] {
+  --f-paper: #f6f8fc;
+  --f-surface: white;
+  --f-ink: #192337;
+  --f-sub: #495876;
+  --f-wire: #6776a7;
+}
+.field-root[data-texture='plain'] {
+  background-image: none;
+}
+.field-root[data-texture='grid'] {
+  background-image:
+    linear-gradient(var(--f-dots) 1px, transparent 1px),
+    linear-gradient(90deg, var(--f-dots) 1px, transparent 1px);
+}
+.field-root:is([data-texture='paper'], [data-texture='halo']) {
+  background-image: none;
+}
+.field-root:is([data-texture='paper'], [data-texture='halo'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(8deg, transparent 0 4px, color-mix(in srgb, var(--f-ink) 2%, transparent) 5px),
+    linear-gradient(112deg, var(--f-surface), transparent 64%);
+}
+.field-root[data-texture='halo']::before {
+  background-image:
+    radial-gradient(
+      ellipse at 88% 0%,
+      color-mix(in srgb, var(--vs-accent) 20%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      ellipse at 0% 85%,
+      color-mix(in srgb, var(--vs-primary) 13%, transparent),
+      transparent 55%
+    );
+}
+.field-root .field-node {
+  --outline: color-mix(in srgb, var(--f-color) 45%, var(--f-divider));
+  --sheet: var(--f-surface);
+  --mark: color-mix(in srgb, var(--f-ink) 20%, transparent);
+}
+.field-root .field-node .field-piece {
+  border-radius: var(--vs-round, 20px);
+}
+.field-root .field-node.field-core:not(.is-opening, .is-excerpt) {
+  --sheet: color-mix(in srgb, var(--f-color) 15%, var(--f-surface));
+  --outline: color-mix(in srgb, var(--f-color) 90%, var(--f-ink));
+  --mark: color-mix(in srgb, var(--f-color) 45%, transparent);
+}
+.field-root .field-layer:not([data-bridge]) .field-core:not(.is-opening, .is-excerpt) .field-piece {
+  gap: 20px;
+  padding: 16px 32px;
+  border: 0;
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 2px var(--outline);
+  color: var(--f-ink);
+}
+.field-root .field-core strong,
+.field-root .field-group strong,
+.field-root[data-drawn] .field-note strong {
+  font-family: var(--vs-face, inherit);
+}
+.field-root .field-group {
+  --sheet: color-mix(in srgb, var(--f-color) 9%, var(--f-surface));
+  --outline: var(--f-color);
+}
+.field-root .field-group .field-piece {
+  background: var(--sheet);
+  text-align: center;
+  padding: 12px 24px;
+  color: color-mix(in srgb, var(--f-color) 66%, var(--f-ink));
+  box-shadow: inset 0 0 0 1.6px var(--outline);
+}
+.field-root .field-group strong {
+  font-size: var(--f-type);
+  line-height: 1.3;
+}
+.field-root .field-core .field-art {
+  width: 110px;
+  height: 108px;
+}
+.field-root .field-core:is(.is-opening, .is-cover) .field-art {
+  width: 240px;
+  height: 168px;
+}
+.field-root .field-layer:not([data-bridge]) .field-core .field-print {
+  display: block;
+  position: relative;
+  height: 100px;
+  flex: 0 0 110px;
+  color: var(--outline);
+  --print-accent: var(--vs-accent, #d8a050);
+  pointer-events: none;
+}
+.field-root .field-reference img {
+  object-fit: contain;
+  border-radius: 0;
+}
+.field-root .field-piece > .reaction {
+  width: 95px;
+  height: 95px;
+  object-fit: contain;
+  flex: none;
+}
+.field-root .field-node:is([data-scene-label='正方'], [data-scene-label='提问']) .field-words small {
+  color: color-mix(in srgb, var(--vs-primary, #1d6652) 80%, var(--f-ink));
+}
+.field-root .field-node:is([data-scene-label='反方'], [data-scene-label='回应']) .field-words small {
+  color: color-mix(in srgb, var(--vs-secondary, #ad4229) 80%, var(--f-ink));
+}
+.field-root .field-reference > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  font-size: 18px;
+}
+.field-v2 .field-panel-main .reaction {
+  flex: none;
+  width: 105px;
+  height: 105px;
+  object-fit: contain;
+  margin: 0 10px;
+}
+.field-root:not(.field-dark) .field-note .ink-portrait {
+  mix-blend-mode: multiply;
+}
+.field-root.field-dark .field-note .ink-portrait {
+  background: #fffdf4;
+  border-radius: 50%;
+}
+/* The same seeded pen strokes as the original stage. Keeping them inside
+   the button preserves its hit area, even on the negative half of the map. */
+.field-root[data-drawn] .field-layer:not([data-bridge]) .field-node .field-piece:has(.sketch-frame) {
+  isolation: isolate;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.field-root[data-drawn] .sketch-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+  max-width: none;
+  color: var(--mark, #38473f36);
+  fill: var(--sheet, var(--f-surface));
+  stroke: var(--outline, var(--f-color));
+}
+.field-root[data-drawn] .field-note .sketch-frame > path:nth-child(2) {
+  stroke-width: clamp(1.5px, calc(var(--read-scale, 1) * 0.85px), 4px);
+}
+.field-root[data-drawn] .field-core .sketch-frame > path:nth-child(2) {
+  stroke-width: clamp(3px, calc(var(--read-scale, 1) * 1.1px), 5px);
+}
+.field-root[data-drawn] .field-core.is-priority .sketch-frame > path:nth-child(2) {
+  stroke-width: 4px;
+}
+.field-root[data-drawn] .field-node:is(.is-near, .is-speaking) .sketch-frame,
+.field-root[data-drawn]:not(.is-readonly) .field-piece:is(:hover, :focus-visible) .sketch-frame {
+  stroke: var(--seal, var(--f-color));
+}
+.field-root[data-drawn] .field-node:is(.is-near, .is-speaking) .sketch-frame > path:nth-child(2) {
+  stroke-width: 4.5px;
+}
+.field-root[data-theme='sketch'] .sketch-frame {
+  color: color-mix(in srgb, #ffce45 64%, transparent);
+}
+.field-root[data-theme='ink'] :is(.field-bar, .field-series, .field-comparison) i {
+  background: repeating-linear-gradient(
+    112deg,
+    var(--f-color) 0 3px,
+    color-mix(in srgb, var(--f-color) 75%, var(--f-ink)) 3px 4px
+  );
+}
+
+/* Variable stroke width keeps the hierarchy legible in the full-map view.
+   The endpoints, marker positions and caption boxes never move on zoom. */
+.field-root .field-wires [data-kind='local'] {
+  --stem: clamp(2.5px, calc(var(--read-scale, 1) * 1.2px), 12px);
+}
+.field-root .field-wires [data-kind='local'][data-trunk] {
+  --stem: clamp(3.8px, calc(var(--read-scale, 1) * 1.65px), 16px);
+}
+.field-root .field-wires [data-kind='local'][data-traced] {
+  --stem: clamp(4.5px, calc(var(--read-scale, 1) * 2.1px), 18px);
+}
+.field-root .field-wires .wire {
+  stroke: inherit;
+  animation: none;
+}
+.field-root .field-wires :is(.field-stem, .sketch-stroke) {
+  stroke-width: var(--stem) !important;
+}
+.field-root .field-wires .field-link {
+  stroke-width: clamp(3.3px, calc(var(--read-scale, 1) * 1.5px), 6px);
+}
+.field-root .ink-strand {
+  fill: none;
+  stroke: var(--seal);
+  opacity: 0.24;
+  stroke-width: 0.95px;
+}
+.field-root .ink-edge {
+  stroke: var(--seal);
+  stroke-width: 3.2;
+  stroke-dasharray: 0.21 1.15;
+}
+@keyframes field-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-root[data-motion='true']:not([data-wire='still']) .field-wires :is(.wire, .field-stem) {
+    stroke-dasharray: 1;
+    animation: field-trace 0.65s cubic-bezier(0.23, 0.67, 0.33, 1) backwards;
+  }
+  .field-root[data-motion='true'] .ink-drop {
+    --travel: 625ms;
+    animation: ink-bloom 1.015s var(--pass) both;
+  }
+  .field-root[data-motion='true'] .ink-flow.trunk .ink-strand {
+    animation: ink-ebb 3.4s ease-in-out var(--pass) 2 alternate;
+  }
+  .field-root[data-motion='true'] .ink-edge {
+    animation:
+      ink-arrival 1.1s ease-in-out 0.34s both,
+      ink-arrive 1.1s 0.34s both;
+  }
+  .field-root[data-motion='true'] .field-layer:not([data-bridge]) .field-piece {
+    animation: var(--vs-enter, ink-emerge) var(--vs-time, 460ms) ease-out backwards;
+  }
+  .field-root[data-motion='true'][data-theme='ink'] .field-layer:not([data-bridge]) .field-piece {
+    animation: ink-emerge 0.46s ease-out backwards;
+  }
+  .field-root[data-motion='true'][data-theme='ink'] :is(.field-print, .field-art) {
+    animation: ink-dry 0.74s ease-out backwards;
+  }
+  .field-root[data-motion='true'][data-theme='ink'] :is(.field-series, .field-comparison, .field-bar) i {
+    animation: ink-plot 0.62s ease-out backwards;
+  }
+}
+.field-root[data-motion='false'] * {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* A topic's framing and typography belong to the world, including crops.
@@ -822,88 +913,11 @@
   height: 2px;
   background: color-mix(in srgb, var(--f-color) 50%, transparent);
 }
-.field-v2 [data-read='title'] .field-signature {
-  display: none;
-}
-.field-v2 .field-zone.is-topic {
-  border: 1.6px solid color-mix(in srgb, var(--f-color) 19%, transparent);
-  border-radius: 40px;
-  background-color: color-mix(in srgb, var(--f-color) 4%, var(--f-paper));
-}
-.field-v2 .field-zone.is-topic.is-priority {
-  background-color: color-mix(in srgb, var(--f-color) 8%, var(--f-paper));
-  border-color: color-mix(in srgb, var(--f-color) 40%, var(--f-paper));
-}
-.field-v2 .field-zone.is-section {
-  border-radius: 30px;
-  background-color: color-mix(in srgb, var(--f-color) 6%, var(--f-surface));
-}
-.field-v2 .field-core[data-composition='heading']:not([data-read='title'], [data-read='pin']) .field-piece {
-  border-radius: 16px;
-  border: none;
-  outline: none;
-  box-shadow: none;
-  background: transparent;
-  color: color-mix(in srgb, var(--f-color) 70%, var(--f-ink));
-  padding: 12px 25px;
-}
-.field-v2
-  .field-core[data-composition='heading'].is-priority:not([data-read='title'], [data-read='pin'])
-  .field-piece {
-  background: var(--f-color);
-  color: var(--f-surface);
-  border-radius: 20px;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--f-color) 15%, transparent);
-}
-.field-v2
-  .field-core[data-composition='heading']:not(.is-priority, [data-read='title'], [data-read='pin'])::after {
-  content: '';
-  position: absolute;
-  left: calc(50% - 38px);
-  width: 76px;
-  bottom: -6px;
-  height: 4px;
-  border-radius: 10px;
-  background: var(--f-color);
-}
-.field-v2 [data-composition='heading'].is-priority[data-read='title'] .field-piece {
-  outline: 3px solid var(--f-color);
-  outline-offset: 4px;
-}
-.field-v2 [data-composition='heading']:not(.is-priority)[data-read='title'] .field-piece {
-  outline: none;
-  background: color-mix(in srgb, var(--f-color) 10%, var(--f-surface));
-  border: 1px solid color-mix(in srgb, var(--f-color) 50%, var(--f-surface));
-  color: var(--f-ink);
-}
-.field-v2 [data-composition='section'].field-group:not([data-read='title']) .field-piece {
-  padding: 8px 16px;
-}
-.field-v2
-  .field-note[data-composition]:is([data-read='detail'], [data-read='discussion'], [data-read='outside'])
-  .field-piece {
-  background: var(--f-surface);
-  border-color: color-mix(in srgb, var(--f-color) 21%, var(--f-paper));
-  border-radius: 21px;
-  padding: 19px 26px;
-  box-shadow: 0 5px 10px #132d2b06;
-}
-.field-v2 .field-note[data-composition].is-near .field-piece {
-  border-color: color-mix(in srgb, var(--f-color) 91%, var(--f-ink));
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--f-color) 91%, var(--f-ink)),
-    0 8px 26px color-mix(in srgb, var(--f-color) 12%, transparent);
-  background: linear-gradient(
-    120deg,
-    var(--f-surface),
-    color-mix(in srgb, var(--f-color) 4%, var(--f-surface))
-  );
-}
 .field-v2 .field-note[data-composition] .field-words small {
   letter-spacing: 0.04em;
   gap: 13px;
   color: color-mix(in srgb, var(--f-color) 83%, var(--f-ink));
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .field-v2 .field-note[data-composition] .field-words small::before {
   display: none;
@@ -917,20 +931,11 @@
   border-right: 1.5px solid color-mix(in srgb, currentColor 39%, transparent);
 }
 .field-v2 .field-note[data-composition] .field-words strong {
-  text-wrap: pretty;
-  line-height: 1.37;
+  line-height: 1.32;
   letter-spacing: -0.01em;
 }
 .field-v2 .field-note[data-composition].is-near .field-words strong {
   font-weight: 700;
-}
-.field-v2 .field-node.is-neighbor,
-.field-v2 .field-zone.is-neighbor {
-  opacity: 0.19;
-}
-.field-v2 .field-node.is-neighbor:is(:hover, :focus-within, .is-mentioned),
-.field-v2 [data-reading='overview'] .field-node.is-neighbor {
-  opacity: 1;
 }
 .field-v2 .field-guide {
   display: flex;
@@ -1011,11 +1016,6 @@
 .field-v2 [data-context='near'] ~ .field-guide .field-guide-context {
   display: none;
 }
-.field-v2
-  [data-context]
-  .field-node[data-composition][data-read='outside']:not(:focus-within, .is-mentioned) {
-  opacity: 0;
-}
 @media (max-width: 640px) {
   .field-v2 .field-guide {
     max-width: 98%;
@@ -1032,29 +1032,6 @@
     margin-right: 0.35em;
     padding-right: 0.5em;
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .field-v2 .field-node[data-composition],
-  .field-v2 .field-zone.is-topic {
-    transition: opacity 0.24s ease;
-  }
-}
-
-/* One public heading remains attached to each section. During a local
-   reading, suppress empty neighbour frames, not the underlying coordinates. */
-.field-v2 .field-arc.field-group[data-composition='section']:not([data-read='title']) .field-piece {
-  align-items: center;
-  text-align: center;
-  background: transparent;
-  box-shadow: none;
-  color: color-mix(in srgb, var(--f-color) 73%, var(--f-ink));
-}
-.field-v2 .field-arc.field-group:not([data-read='title']) strong {
-  font:
-    680 var(--f-type)/1.24 'Songti SC',
-    'Noto Serif CJK SC',
-    serif;
-  text-wrap: balance;
 }
 .field-v2 .field-index {
   display: flex;
@@ -1076,33 +1053,10 @@
   background: currentColor;
   opacity: 0.58;
 }
-.field-v2 [data-section] .field-wires [data-trimmed] {
-  display: none;
-}
-.field-v2 [data-section] .field-zone:not(.is-section),
-.field-v2 [data-section] .field-zone.is-section:not(.is-reading) {
-  opacity: 0.15;
-}
-.field-v2 [data-section] .field-node[data-read='outside']:not(:focus-within, .is-mentioned) {
-  visibility: hidden;
-}
-.field-v2 [data-section] .field-zone.is-section.is-reading {
-  border-color: color-mix(in srgb, var(--f-color) 23%, var(--f-paper));
-  background: color-mix(in srgb, var(--f-color) 5%, var(--f-paper));
-}
-.field-v2 [data-section] .field-node.is-neighbor {
-  opacity: 0.09;
-}
-.field-v2 .field-node[data-read='outside']:not(:focus-within) {
-  pointer-events: none;
-}
-
-/* As at overview scale, each button has a reading position and a world
-   position. These positions are temporary and no second label is created. */
+/* The opt-in, authored tour supplies its own presentation coordinates. */
 .field-v2 .field-bridge {
   display: none;
 }
-.field-v2 [data-bridge] .field-zone,
 .field-v2 [data-bridge] .field-wires {
   opacity: 0.08;
 }
@@ -1230,7 +1184,6 @@
   color: var(--f-wire);
   pointer-events: none;
 }
-.field-v2 [data-lens] .field-zone,
 .field-v2 [data-lens] .field-wires {
   visibility: hidden;
 }
@@ -1264,13 +1217,13 @@
   pointer-events: none;
   overflow: hidden;
 }
-.field-v2 .field-print svg {
+.field-root .field-print svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.field-v2 .field-print .field-print-symbol {
+.field-root .field-print .field-print-symbol {
   width: 37%;
   height: 62%;
   inset: 20% auto auto 31.5%;
@@ -1279,7 +1232,7 @@
   display: block;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  line-height: 1.37;
+  line-height: 1.32;
   font-weight: 650;
   font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
 }
@@ -1472,4 +1425,16 @@
 }
 .field-v2 [data-lens] .field-bridge[data-directed][data-stacked] span::after {
   content: ' ↓';
+}
+
+.field-v2 .field-layer :is(.field-node,[data-caption])[data-edge] {
+  opacity: .2;
+}
+.field-v2 .field-layer [data-caption][data-edge] {
+  opacity: .1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-v2[data-motion=true] .field-layer :is(.field-node,[data-caption]) {
+    transition: opacity .22s ease;
+  }
 }

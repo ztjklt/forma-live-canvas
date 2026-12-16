@@ -123,11 +123,21 @@ function installSession() {
   })
   const trusted = (web, permission) =>
     web && web === studio?.webContents && web.getURL().startsWith(service.url) && permission === 'media'
+  // Both app windows may present their own canvas. Keep the microphone
+  // permission separate and restricted to the presenter.
+  const canPresent = (web) =>
+    !!web &&
+    (web === studio?.webContents || web === audience?.webContents) &&
+    web.getURL().startsWith(service.url)
   ses.setPermissionCheckHandler(
     (web, permission, from, details) =>
-      !!(trusted(web, permission) && from === origin && details.mediaType === 'audio'),
+      from === origin &&
+      (permission === 'fullscreen'
+        ? canPresent(web)
+        : !!(trusted(web, permission) && details.mediaType === 'audio')),
   )
   ses.setPermissionRequestHandler((web, permission, reply, details) => {
+    if (permission === 'fullscreen') return reply(!!details.isMainFrame && canPresent(web))
     if (!trusted(web, permission) || !details.isMainFrame || details.mediaTypes?.join() !== 'audio')
       return reply(false)
     systemPreferences.askForMediaAccess('microphone').then(reply, () => reply(false))

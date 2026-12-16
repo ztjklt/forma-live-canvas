@@ -1,0 +1,526 @@
+/* Presenter chrome stays independent from the illustrative style of the map. */
+.app {
+  --surface: #fff;
+  --chrome-text: #27354b;
+  --pressed: #e9efff;
+  --chrome-shadow: 0 2px 4px #1d302009, 0 8px 25px -12px #132e3438;
+}
+.app.is-ink {
+  --surface: #fffdf7;
+  --chrome-text: #233e33;
+  --pressed: #e2eee7;
+}
+.app.is-ink .app-header,
+.app.is-ink .app-header button,
+.app.is-ink main .dock {
+  font-family: var(--ui);
+  font-weight: 510;
+}
+.app .app-header {
+  height: 60px;
+  background: var(--surface);
+  gap: 12px;
+  font-size: 13px;
+}
+.app .right-head {
+  gap: 3px;
+}
+.app .app-header .action {
+  height: 36px;
+  border-radius: 10px;
+  gap: 6px;
+}
+.app-header .logotype {
+  white-space: nowrap;
+  flex: none;
+}
+.app-header .left-head {
+  min-width: 40px;
+}
+.app .app-header .right-head .primary svg {
+  width: 17px;
+  height: 17px;
+}
+.app-header .left-head .doc-title {
+  align-items: center;
+}
+.current-models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--pressed);
+}
+.app .app-header .right-head .transcript-launch {
+  padding-inline: 9px;
+}
+.app .infinite-dock .session-controls {
+  padding: 5px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.app .infinite-dock .session-controls .action {
+  width: auto;
+  min-width: 34px;
+}
+.app .infinite-dock .session-controls .ca-save-button svg {
+  display: block;
+}
+.app .app-header .rec-dot {
+  flex: none;
+}
+.app .app-header .right-head .canvas-actions .action {
+  width: 36px;
+  padding: 0;
+}
+.app .app-header .right-head .canvas-actions .action > span {
+  display: none;
+}
+.app .app-header .primary-group {
+  border-radius: 11px;
+}
+.app .primary-group button:focus-visible {
+  outline-offset: -4px;
+  outline-color: white;
+}
+.canvas-mode {
+  flex: none;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--chrome-text) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+.canvas-mode button {
+  padding: 0 12px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.canvas-mode button:hover {
+  color: var(--chrome-text);
+}
+.canvas-mode button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow:
+    0 1px 4px #28332621,
+    0 0 0 1px #273c2e0a;
+}
+.app .app-header .right-head .action[aria-expanded='true'],
+.app .app-header .transcript-launch {
+  background: var(--pressed);
+  color: var(--accent);
+}
+.app .app-header .right-head .transcript-launch[aria-expanded='true'] {
+  background: var(--accent);
+  color: white;
+}
+.app main .viewport :is(.infinite-dock, .dock-belt) .dock,
+.app main .viewport .stage-controls.dock,
+.app main .viewport .stage-flyout.dock {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--chrome-shadow);
+}
+.app main :is(.infinite-tools, .stage-controls) button.canvas-tour {
+  color: #fff;
+  background-color: var(--accent);
+  padding-inline: 12px;
+  border-radius: 11px;
+}
+.app main :is(.infinite-tools, .stage-controls) button.canvas-tour:hover {
+  background-color: color-mix(in srgb, var(--accent) 84%, #000);
+}
+.app main .infinite-tools button:not(.canvas-tour):not([aria-pressed='true']) {
+  color: var(--chrome-text);
+}
+.app main .infinite-tools button[aria-pressed='true'] {
+  background: var(--pressed);
+  color: var(--accent);
+}
+.app .infinite-dock {
+  padding: 8px 8px max(14px, env(safe-area-inset-bottom));
+}
+.app .infinite-dock > .dock {
+  max-width: 100%;
+}
+.app .infinite-dock .infinite-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.app .infinite-dock .infinite-tools button,
+.app .infinite-dock .session-controls button {
+  min-height: 36px;
+}
+.app .infinite-dock .infinite-tools button svg {
+  display: block;
+}
+.app .stage-controls.dock {
+  position: absolute;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
+  cursor: default;
+  padding: 5px;
+  gap: 2px;
+  z-index: 6;
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.app .stage-controls .tool {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--chrome-text);
+  border-radius: 11px;
+}
+.app main .stage-controls.dock .canvas-tour {
+  padding: 0;
+}
+.app .stage-controls .tool[aria-expanded='true'] {
+  background: var(--pressed);
+  color: var(--accent);
+}
+.app main .stage-controls .stage-stop {
+  color: #bd402c;
+  background: #fce7df;
+}
+.stage-stop svg {
+  fill: currentColor;
+  scale: 0.7;
+}
+.app main .stage-controls[data-open='false'] {
+  padding: 2px;
+  border-radius: 22px;
+  opacity: 0.8;
+}
+.app main .stage-controls:is(:hover, :focus-within) {
+  opacity: 1;
+}
+.app .stage-flyout.dock {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  width: min(302px, calc(100vw - 32px));
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 4px;
+  padding: 8px;
+  touch-action: pan-y;
+}
+.stage-flyout .infinite-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.app .stage-flyout button {
+  border-radius: 9px;
+  justify-content: flex-start;
+  min-height: 37px;
+  padding: 0 9px;
+  font-size: 13px;
+}
+.app .stage-flyout button:hover {
+  background: var(--soft);
+}
+.app .stage-flyout .infinite-tools button :is(svg, span) {
+  display: block;
+}
+.app .stage-flyout [aria-label='上一个取景']::after {
+  content: '上一个取景';
+}
+.app main .transcript-window {
+  position: absolute;
+  z-index: 8;
+  top: 14px;
+  right: 16px;
+  width: min(400px, calc(100% - 24px));
+  height: min(660px, calc(100% - 96px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow:
+    0 18px 70px -24px #1c2c3152,
+    0 4px 10px #2336260d;
+  outline: none;
+  display: flex;
+}
+.app .transcript-window > .transcript {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  border: none;
+  border-radius: inherit;
+  overflow: hidden;
+  box-shadow: none;
+  animation: none;
+}
+.transcript-window > .transcript > .side-title {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.transcript-window > .transcript > .side-title::before {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 17px);
+  content: '';
+  width: 34px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.transcript-window > .transcript > .side-title:active {
+  cursor: grabbing;
+}
+.transcript-window > .transcript:not(.studio) .side-bottom {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+}
+.transcript-window > .transcript:not(.studio) .side-bottom button {
+  padding-inline: 8px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.motion-off) :is(.transcript-window, .stage-flyout, .stage-controls[data-open='true'] > button) {
+    animation: presenter-in 230ms cubic-bezier(0.16, 0.76, 0.34, 1) backwards;
+  }
+}
+@keyframes presenter-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (max-width: 1110px) {
+  .app .app-header .right-head .action:not(.transcript-launch) > span {
+    display: none;
+  }
+  .app .app-header .right-head .action {
+    width: 36px;
+    padding: 0;
+  }
+  .app .app-header .right-head .transcript-launch {
+    width: auto;
+    padding: 0 9px;
+  }
+  .app .app-header {
+    gap: 8px;
+  }
+  .canvas-mode button {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 899px) {
+  .canvas-mode button span,
+  .app .app-header .right-head .action > span,
+  .app .app-header .right-head .primary > span,
+  .app .right-head > .v-rule {
+    display: none;
+  }
+  .app .app-header .right-head .transcript-launch {
+    width: 36px;
+    padding: 0;
+  }
+  .app .app-header {
+    gap: 5px;
+    padding-inline: 10px;
+    height: 54px;
+  }
+  .app .right-head {
+    gap: 2px;
+  }
+  .app .app-header .primary {
+    padding-inline: 10px;
+  }
+  .app .app-header .rec-dot {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 560px) {
+  .app .app-header {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .app .app-header .logotype {
+    display: none;
+  }
+  .app .app-header .left-head > .v-rule {
+    display: none;
+  }
+  .app .app-header .left-head > .doc-title {
+    min-width: 30px;
+    margin: 0;
+  }
+  .app .app-header .left-head {
+    min-width: 30px;
+  }
+  .app .app-header .left-head > .doc-title > span {
+    display: block;
+  }
+  .app .app-header .left-head > .doc-title {
+    width: auto;
+  }
+  .app .app-header .rec-dot:before {
+    margin-right: 0;
+  }
+  .app .app-header .right-head .action {
+    width: 33px;
+  }
+  .app .right-head {
+    gap: 0;
+  }
+  .canvas-mode {
+    gap: 0;
+    padding: 2px;
+  }
+  .canvas-mode button {
+    padding: 0;
+    width: 31px;
+    height: 32px;
+  }
+  .app .stage-controls.dock {
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .app main .transcript-window {
+    right: 8px;
+    top: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 82px);
+  }
+  .app .infinite-dock {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+}
+@media (max-height: 550px) {
+  .app .app-header {
+    height: 46px;
+  }
+  .app main .transcript-window {
+    top: 6px;
+    height: calc(100% - 12px);
+    right: 8px;
+  }
+  .app.presenting main .transcript-window {
+    left: 8px;
+    right: auto;
+    height: calc(100% - 16px);
+  }
+  .app .infinite-dock {
+    padding-block: 4px;
+  }
+}
+@media (max-height: 550px) and (max-width: 790px) {
+  .app.presenting main .transcript-window {
+    height: calc(100% - 82px);
+  }
+}
+@container board (max-width: 980px) {
+  .app .infinite-dock .infinite-tools {
+    gap: 2px;
+    padding: 4px;
+  }
+  .app .infinite-dock .infinite-tools button {
+    padding: 0;
+    width: 36px;
+    justify-content: center;
+  }
+  .app .infinite-dock .infinite-tools button span {
+    display: none;
+  }
+  .app .infinite-dock .infinite-tools button.canvas-tour {
+    width: auto;
+    padding: 0 10px;
+  }
+  .app .infinite-dock .infinite-tools button.canvas-tour span {
+    display: inline;
+  }
+}
+@container board (max-width: 480px) {
+  .app .infinite-dock .infinite-tools button.canvas-tour {
+    width: 36px;
+    padding: 0;
+  }
+  .app .infinite-dock .infinite-tools button.canvas-tour span {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .app .app-header .right-head .dr-launch {
+    display: none;
+  }
+  .app .app-header .left-head > .doc-title > span {
+    display: none;
+  }
+  .app .stage-controls .tool {
+    width: 32px;
+    min-width: 32px;
+  }
+  .app .stage-controls .stage-title {
+    min-width: 44px;
+    max-width: 58px;
+  }
+  .app .stage-controls .stage-topics {
+    max-width: 58px;
+  }
+}
+@media (max-height: 430px) {
+  .app .voice-demo:not([hidden]) {
+    padding-block: 4px 6px;
+  }
+  .app .stage-flyout .infinite-tools {
+    padding: 0;
+  }
+}
+
+/* Docking is opt-in. Only a presenter chooses to re-fit their own viewport. */
+.app main .transcript-dock {
+  display: none;
+}
+@media (min-width: 1080px) and (min-height: 540px) {
+  .app main:has(.infinite-work) .transcript-window .transcript-dock {
+    display: inline-flex;
+  }
+  .app main:has(.infinite-work) .transcript-dock[aria-pressed='true'] {
+    background: var(--pressed);
+    color: var(--accent);
+  }
+  .app main:has(.transcript-dock[aria-pressed='true']) .infinite-space {
+    margin-right: clamp(348px, 27vw, 412px);
+  }
+  .app main:has(.infinite-work) .transcript-window:has(.transcript-dock[aria-pressed='true']) {
+    inset: 0 0 68px auto !important;
+    width: clamp(348px, 27vw, 412px);
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    border-width: 0 0 0 1px;
+  }
+  .transcript-window:has(.transcript-dock[aria-pressed='true']) .side-title {
+    cursor: default;
+  }
+  .transcript-window:has(.transcript-dock[aria-pressed='true']) .side-title::before {
+    display: none;
+  }
+}

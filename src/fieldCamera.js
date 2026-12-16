@@ -1,6 +1,6 @@
 import { enclose, frameBox } from './fieldLayout.js'
-import { applyReading, readingLevel, readingPlan } from './fieldReading.js'
-import { atlasReading, sectionReading, exchangeReading, directoryReading, drawAtlas } from './fieldAtlas.js'
+import { readingLevel, readingPlan } from './fieldReading.js'
+import { drawAtlas } from './fieldAtlas.js'
 import {
   bindContinuousGestures,
   continuousScale,
@@ -324,19 +324,32 @@ function applyBridge(layer, plan, lens, cam, scale) {
       )
   }
 }
-// Prefer the whole paragraph on a projector. On a phone, or when a section
-// has grown past the reading distance, resolve the smallest relevant pair.
+// Follow a short branch together. In longer discussions, prefer its current
+// row and the fork it grew out of. Explicit topic visits still show the index.
 function composedView(world, focus, w, h, automatic) {
   const owner = world.byId.get(focus.owner)
   const family = world.nodes.filter((n) => n.owner === focus.owner)
   const margin = automatic && w > h ? 0.76 : focus.arc && w <= h ? 0.92 : 0.86
   const fit = (items, limit = 2.02) => {
-    const view = frameView(enclose(items), w, h, margin, limit)
+    const view = frameView(enclose(items), w, h, margin, automatic && w < h ? 5.5 : limit)
     if (automatic && w > h) view.y -= (h * 0.024) / continuousScale(view, w, h)
     return view
   }
+  const enough = (list, view) => list.every((n) => readable(n, view, w, h))
   if (focus === owner) {
     const all = fit(family)
+    const longTopic = !owner.collection && !owner.arc && (family.length > 5 || !enough(family, all))
+    if (automatic && (longTopic || !readable(owner, all, w, h))) {
+      const nearby = family
+        .filter((n) => n.linkTo === owner.id)
+        .sort((a, b) => Math.hypot(a.x - owner.x, a.y - owner.y) - Math.hypot(b.x - owner.x, b.y - owner.y))
+      const context = [owner]
+      for (const n of nearby.slice(0, 2)) {
+        const next = [...context, n]
+        if (enough(next, fit(next))) context.push(n)
+      }
+      return fit(context)
+    }
     if (!owner.arc || readable(owner, all, w, h)) return all
     const sections = family.filter((n) => n.kind === 'group')
     const front = sections.filter((n) => n.y <= Math.min(...sections.map((g) => g.y)) + 10)
@@ -347,29 +360,56 @@ function composedView(world, focus, w, h, automatic) {
     .filter((e) => e.kind !== 'reference' && e.kind !== 'local' && (e.from === focus.id || e.to === focus.id))
     .map((e) => world.byId.get(e.from === focus.id ? e.to : e.from))
   const group = focus.inside && world.byId.get(focus.inside)
-  const row = family.filter((n) => n.kind === 'note' && (group ? n.inside === group.id : n.row === focus.row))
+  const section = family.filter((n) => n.kind === 'note' && n.inside === focus.inside)
+  const pair = section.filter((n) => n.row === focus.row)
+  const row = group && (!automatic || focus === group || section.length <= 3) ? section : pair
   const whole = fit(family)
-  const enough = (list, view) => list.every((n) => readable(n, view, w, h))
   if (focus.arc && group) {
     const groupFrame = fit([group, ...row])
     if (enough([group, ...row], groupFrame)) return groupFrame
-    const pair = row.filter((n) => n.row === focus.row)
     const pairFrame = fit(pair, w > h ? 2.25 : 5.5)
     if (pair.length && enough(pair, pairFrame)) return pairFrame
   }
   // Keep an explicit cross-topic explanation together whenever it fits.
   const cross = semantic.find((n) => n.owner !== owner.id)
   if (cross && automatic) {
-    const both = fit([...family, ...world.nodes.filter((n) => n.owner === cross.owner)])
-    if (enough([focus, cross], both)) return both
+    const both = [focus, cross, owner, world.byId.get(cross.owner)]
+    if (enough(both, fit(both))) return fit(both)
+    const endpoints = fit([focus, cross])
+    if (enough([focus, cross], endpoints)) return endpoints
   }
-  if (automatic && enough([focus, ...row], whole)) return whole
+  if (automatic && family.length <= 5 && enough(family, whole)) {
+    // Keep the parent completely legible when it is directly above this
+    // fork. A distant parent must not shrink its children into a whole map.
+    const parent = world.wires.find((e) => e.kind === 'contains' && e.to === owner.id)
+    const context = parent && world.byId.get(parent.from)
+    if (context && Math.abs(context.x - whole.x) <= context.w / 2 && context.y < owner.y) {
+      const set = [context, ...family]
+      const nested = frameView(enclose(set), w, h, 0.88, 2.02)
+      if (enough(set, nested)) return nested
+    }
+    // A slight pan can move the cut edge of a neighbouring card out of
+    // view. Do this only when the entire foreground retains its margins.
+    if (w > h) {
+      const frame = fieldViewport(whole, w, h)
+      let dx = 0
+      for (const n of world.nodes) {
+        if (n.owner === focus.owner || Math.abs(n.y - frame.y) * 2 >= n.h + frame.h) continue
+        const intrusion = (n.w + frame.w) / 2 - Math.abs(n.x - frame.x)
+        if (intrusion > 0 && intrusion < frame.w * 0.115) {
+          const shift = -Math.sign(n.x - frame.x) * (intrusion + frame.w * 0.018)
+          if (dx * shift < 0) return whole
+          if (Math.abs(shift) > Math.abs(dx)) dx = shift
+        }
+      }
+      const adjusted = { ...whole, x: whole.x + dx }
+      if (dx && family.every((n) => insideFrame(n, adjusted, w, h, 0.92))) return adjusted
+    }
+    return whole
+  }
   for (const set of [
     ...(group
-      ? [
-          [group, ...row],
-          [group, focus],
-        ]
+      ? [[group, ...row], ...(automatic && pair.length > 1 ? [[group, ...pair], pair] : []), [group, focus]]
       : []),
     ...(semantic.length
       ? [
@@ -392,7 +432,7 @@ export function fieldFocus(world, id, w, h, automatic = false) {
   const focus = world.byId.get(id)
   const global = frameView(world.extent, w, h, 0.94, 1.65)
   const modern = world.engineVersion === 2
-  if (modern && focus?.composition) return composedView(world, focus, w, h, automatic)
+  if ((modern || automatic) && focus?.composition) return composedView(world, focus, w, h, automatic)
   if (
     !focus ||
     (automatic && global.k >= 1.07 && world.nodes.length <= 18 && (!modern || readable(focus, global, w, h)))
@@ -463,19 +503,59 @@ export function fieldFocus(world, id, w, h, automatic = false) {
   }
   return best || global
 }
-export function resolveFieldView(world, requested, w, h, last) {
+
+// Send only an existing public ID. Each screen composes the shot to its own
+// aspect ratio, keeping short lists together and room around the speaker's
+// focal point. Long sections have separate close-ups in the tour.
+function tourFrame(world, focus, w, h) {
+  const fit = (nodes) => frameView(enclose(nodes), w, h, w > h ? 0.82 : 0.9, w > h ? 2.4 : 5)
+  if (focus.kind === 'note') return fit([focus])
+  const family = world.nodes.filter((n) =>
+    focus.kind === 'core' ? n.owner === focus.id : n.inside === focus.id,
+  )
+  const all = fit(family)
+  if (family.length <= 3 || readable(focus, all, w, h)) return all
+  return fit([focus])
+}
+export function resolveFieldView(world, requested, w, h, last, readingLens = true) {
   requested = validateFieldView(world, requested)
   if (requested?.anchor && world.engineVersion === 2) return anchorView(world, requested.anchor, w, h)
   if (requested?.region) return frameView(requested.region, w, h, 0.96, 12)
-  if (requested?.fit) return frameView(world.extent, w, h, 0.95, 1.65)
+  // The extent already includes the perimeter of the cards, routes and captions.
+  if (requested?.fit) return frameView(world.extent, w, h, 1, Infinity)
+  if (requested?.tour && world.byId.has(requested.focusId))
+    return tourFrame(world, world.byId.get(requested.focusId), w, h)
   if (requested?.focusId && world.byId.has(requested.focusId))
     return fieldFocus(world, requested.focusId, w, h)
   if (requested && [requested.x, requested.y, requested.k].every(Number.isFinite) && requested.k > 0)
     return requested
-  const bridge = !requested && (bridgeReading(world, w, h) || arcReading(world, w, h))
+  // A semantic overview needs its own enlarged labels. The live stage draws
+  // the actual map, so a distant comparison must stay at reading distance.
+  const bridge = readingLens && !requested && (bridgeReading(world, w, h) || arcReading(world, w, h))
   if (bridge) return bridge.view
   const point = world.byId.get(world.activeId)
-  if (point?.collection || point?.composition) return fieldFocus(world, world.activeId, w, h, true)
+  if (point?.collection || point?.composition) {
+    const next = fieldFocus(world, world.activeId, w, h, true)
+    // A changed line wrap or an adjacent addition need not move the camera.
+    // Hold only when the foreground and its visible context remain legible.
+    if (last && Math.abs(Math.log(next.k / last.k)) < 0.09) {
+      const scale = continuousScale(last, w, h)
+      if (
+        Math.abs(next.x - last.x) * scale < w * 0.08 &&
+        Math.abs(next.y - last.y) * scale < h * 0.1 &&
+        insideFrame(point, last, w, h, 0.9) &&
+        readable(point, last, w, h) &&
+        world.nodes.every(
+          (n) =>
+            (n.owner !== point.owner && !world.companions?.includes(n.id)) ||
+            !insideFrame(n, next, w, h, 0.9) ||
+            (insideFrame(n, last, w, h, 0.94) && readable(n, last, w, h)),
+        )
+      )
+        return last
+    }
+    return next
+  }
   if (
     !requested &&
     last &&
@@ -505,24 +585,92 @@ export function selectedFieldId(world, requested) {
   return world.byId.has(id) ? id : null
 }
 
+// A camera can travel a public connection in either direction. Compute one
+// short path per change of focus, never a new relationship or a layout.
+export function branchRoute(world, previousId, end = world.activeId) {
+  const start = liveId(world, previousId)
+  if (!start || start === end || !world.byId.has(end)) return null
+  const links = new Map()
+  for (const edge of world.wires) {
+    for (const id of [edge.from, edge.to]) {
+      if (!links.has(id)) links.set(id, [])
+      links.get(id).push(edge)
+    }
+  }
+  const queue = [{ id: start, depth: 0 }]
+  const seen = new Set([start])
+  for (const step of queue) {
+    // Enough hops for two leaves, their headings and a cross-topic link.
+    if (step.depth >= 5) break
+    for (const edge of links.get(step.id) || []) {
+      const id = edge.from === step.id ? edge.to : edge.from
+      if (seen.has(id)) continue
+      const next = { id, edge, prior: step, depth: step.depth + 1 }
+      if (id === end) {
+        const path = []
+        for (let p = next; p.prior; p = p.prior) {
+          path.push(...p.edge.bounds)
+          if (p.prior.id !== start) path.push(world.byId.get(p.prior.id))
+        }
+        return enclose(path)
+      }
+      queue.push(next)
+      seen.add(id)
+    }
+  }
+  return null
+}
+
 // On a distant return pull back far enough to see where the two sections
 // live in relation to each other, then move into the destination paragraph.
-export function sceneFlight(from, to, t, w, h) {
+export function sceneFlight(from, to, t, w, h, route) {
   if (t <= 0) return from
   if (t >= 1) return to
   const start = fieldViewport(from, w, h),
     end = fieldViewport(to, w, h)
+  // Branches alternate between neighbouring columns. Keep panning across
+  // the same band instead of pulling all the way out and stopping midway.
   if (
-    Math.abs(from.x - to.x) < (start.w + end.w) * 0.47 &&
+    Math.abs(from.x - to.x) < (start.w + end.w) * (w > h ? 1.05 : 0.47) &&
     Math.abs(from.y - to.y) < (start.h + end.h) * 0.47
-  )
-    return interpolateCamera(from, to, t)
-  const joint = frameView(enclose([start, end]), w, h, 0.93)
+  ) {
+    const view = interpolateCamera(from, to, t)
+    if (!route) return view
+    // Ease sideways towards the shared fork without braking at each elbow.
+    // Limit the bow on very long branches and on small corrections.
+    const dx = to.x - from.x,
+      dy = to.y - from.y
+    const d = Math.hypot(dx, dy)
+    if (d < 1) return view
+    const offset = ((route.y - from.y) * dx - (route.x - from.x) * dy) / d
+    const limit = Math.min(d * 0.24, Math.min(start.w, start.h, end.w, end.h) * 0.14)
+    const bow = Math.max(-limit, Math.min(limit, offset)) * (16 * t * t * (1 - t) ** 2)
+    return { ...view, x: view.x - (bow * dy) / d, y: view.y + (bow * dx) / d }
+  }
+  let joint = frameView(enclose([start, end]), w, h, 0.93)
+  if (route) {
+    const area = enclose([start, route, end])
+    const via = frameView(area, w, h, 0.93)
+    // Skip a detour that would take the audience out to the whole map.
+    if (via.k >= joint.k * 0.75) {
+      // Use spare room on the short axis to centre the shared reference,
+      // while keeping both outgoing and incoming viewports in frame.
+      const frame = fieldViewport(via, w, h)
+      const adjust = (delta, space) => Math.sign(delta) * Math.min(Math.abs(delta), Math.max(0, space) / 2)
+      via.x += adjust(route.x - via.x, frame.w * 0.93 - area.w)
+      via.y += adjust(route.y - via.y, frame.h * 0.93 - area.h)
+      joint = via
+    }
+  }
   // Translate in proportion to the visible world width. Moving by a full
   // screen while still zoomed in makes distant text race across the room.
   const a = t < 0.5 ? from : to
   const progress = t < 0.5 ? 2 * t : 2 * (1 - t)
-  const k = interpolateCamera(a, joint, progress, false).k
+  // Ramp up and down over a fifth of each leg. Constant log speed between
+  // ramps avoids a burst of zoom just before a distant point comes into view.
+  const u = Math.min(progress, 1 - progress)
+  const travel = (u < 0.2 ? 2.5 * u * u : u - 0.1) / 0.8
+  const k = a.k * (joint.k / a.k) ** (progress < 0.5 ? travel : 1 - travel)
   const f = (1 / k - 1 / a.k) / (1 / joint.k - 1 / a.k)
   return { x: a.x + (joint.x - a.x) * f, y: a.y + (joint.y - a.y) * f, k }
 }
@@ -541,11 +689,12 @@ export function fieldController(
   root,
   layer,
   selection,
-  { interactive, onChange, onSelect, onFocus, onAudio, onSettled, onDirection, overviewLayout },
+  { interactive, onChange, onSelect, onFocus, onAudio, onSettled, onCamera, onDirection, overviewLayout },
 ) {
   let world,
     cam,
     source,
+    route,
     target,
     mode = null,
     motion = true,
@@ -564,78 +713,39 @@ export function fieldController(
     choice,
     lastDirection = ''
   const stack = []
+  const actualView = (last) => resolveFieldView(world, mode, w, h, last, false)
   function renderDetails(k, settled) {
     const focusId = selectedFieldId(world, mode)
-    const next = readingLevel(k, w, h, reading, mode?.fit)
-    if (!settled && reading === next && next === 'detail' && !world.byId.get(focusId)?.composition) return
-    reading = next
-    const plan = readingPlan(world, cam, k, w, h, reading, focusId, new Set(mode?.anchor?.ids))
+    reading = readingLevel(k, w, h, reading, mode?.fit)
+    layer.style.setProperty('--read-scale', 1 / k)
+    if (!settled && layer.dataset.bridge == null) return
+    layer.dataset.reading = 'detail'
+    const plan = readingPlan(world, cam, k, w, h)
     const focus = world.byId.get(focusId)
     const owner = focus && world.byId.get(focus.owner)
-    const auto = !mode && focus?.composition && owner
-    layer.dataset.context = auto && !insideFrame(owner, cam, w, h, 0.98) ? 'remote' : 'near'
-    // A crop can cut through the neighbouring chapter. Preserve its real
-    // location but never leave half a sentence looking like a new claim.
-    if (auto && settled) {
-      const reserve =
-        layer.dataset.context === 'remote' || world.nodes.some((n) => n.priority)
-          ? Math.min(h * 0.13, Math.max(55, h * 0.1))
-          : 0
-      for (const id of plan.states.keys()) {
-        const node = world.byId.get(id)
-        if (
-          focus.arc &&
-          focus.inside &&
-          node.owner === focus.owner &&
-          node.inside !== focus.inside &&
-          node !== owner
-        ) {
-          plan.states.delete(id)
-          continue
-        }
-        const top = h / 2 + (node.y - node.h / 2 - cam.y) * k
-        if (id !== focusId && (top < reserve || !insideFrame(node, cam, w, h, 0.99))) plan.states.delete(id)
-      }
-      for (const index of plan.captions) {
-        const edge = world.wires[index]
-        if (!plan.states.has(edge.from) || !plan.states.has(edge.to)) plan.captions.delete(index)
-      }
-    }
-    const lens =
-      settled && !selecting
-        ? mode?.fit
-          // Optional presenter layout, never a function deserialized from the public graph.
-          ? overviewLayout?.(world, w, h, mode) ?? atlasReading(world, w, h)
-          : !mode
-            ? bridgeReading(world, w, h) ||
-              arcReading(world, w, h) ||
-              sectionReading(world, w, h) ||
-              exchangeReading(world, w, h)
-            : mode.focusId
-              ? directoryReading(world, mode.focusId, w, h)
-              : null
-        : null
+    const remote = !mode && focus?.composition && owner && !insideFrame(owner, cam, w, h, 0.98)
+    // Only an authored presentation may supply its own layout. The live
+    // stage, replay and projector always share the same world positions.
+    const lens = settled && !selecting && mode?.fit && overviewLayout?.(world, w, h, mode)
     applyBridge(layer, plan, lens, cam, k)
-    if (lens) layer.dataset.context = 'pair'
-    if (settled && auto && focus.arc && focus.inside && !lens) layer.dataset.section = ''
-    else delete layer.dataset.section
-    // Don't leave a detached line between two notes that fell outside a
-    // local reading crop. The route remains available on the overview.
-    if (settled && layer.dataset.section != null) {
-      for (const group of layer.querySelectorAll('[data-path]')) {
-        const edge = world.wires[Number(group.dataset.path)]
-        group.toggleAttribute('data-trimmed', !plan.states.has(edge.from) || !plan.states.has(edge.to))
+    // De-emphasise cropped neighbours only during automatic following.
+    // Detail views, exports and manual interaction retain normal contrast.
+    if (settled) {
+      for (const el of layer.querySelectorAll('.field-node, [data-caption]')) {
+        const node = el.dataset.id ? world.byId.get(el.dataset.id) : world.wires[el.dataset.wire]?.caption
+        el.toggleAttribute(
+          'data-edge',
+          !!(!mode && node && node.id !== focusId && !insideFrame(node, cam, w, h, 1)),
+        )
       }
     }
-    applyReading(layer, plan, reading, k)
+    layer.dataset.context = lens ? 'pair' : remote ? 'remote' : 'near'
     if (!settled) return
     const direction = directionCue(world, mode, cam, w, h)
     if (direction !== lastDirection) onDirection?.(direction)
     lastDirection = direction
     if (!onSettled || selecting) return
-    const visibleIds = [...plan.states]
-      .filter(([, state]) => state !== 'mark' && state !== 'pin')
-      .map(([id]) => id)
+    const visibleIds = [...plan.states.keys()]
     // A pending camera or newer revision cancels this callback. No stale
     // image requests for every intermediate frame of a flight across the map.
     settling = requestAnimationFrame(() =>
@@ -648,22 +758,21 @@ export function fieldController(
     cam =
       f >= 1
         ? target
-        : world.engineVersion === 2 && !mode
-          ? sceneFlight(source, target, Math.max(0, f), w, h)
+        : !mode || mode.tour
+          ? sceneFlight(source, target, Math.max(0, f), w, h, route)
           : interpolateCamera(source, target, Math.max(0, f))
     const k = continuousScale(cam, w, h)
     const x = w / 2 - cam.x * k,
       y = h / 2 - cam.y * k
     layer.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + k + ')'
-    const reduced = world.engineVersion !== 2 && world.nodes.length > 22 && k < 0.42
-    layer.classList.toggle('field-overview', reduced)
     if (world.engineVersion === 2) renderDetails(k, f >= 1)
     const step = 42 * k * 2 ** Math.floor(Math.log2(1 / k))
     root.style.backgroundPosition = x + 'px ' + y + 'px'
     root.style.backgroundSize = step + 'px ' + step + 'px'
+    onCamera?.({ world, view: cam, mode, width: w, height: h, scale: k, settled: f >= 1 })
     if (f < 1) raf = requestAnimationFrame(paint)
   }
-  function go(to, animated = true) {
+  function go(to, animated = true, previousId) {
     cancelAnimationFrame(raf)
     cancelAnimationFrame(settling)
     start = performance.now()
@@ -680,6 +789,17 @@ export function fieldController(
             (world.engineVersion === 2 ? 310 : 490) + d * 0.38 + Math.abs(Math.log(to.k / source.k)) * 160,
           )
         : 0
+    route = duration && previousId ? branchRoute(world, previousId, mode?.focusId) : null
+    if (duration && !mode) {
+      const mid = sceneFlight(source, to, 0.5, w, h, route)
+      const zoom = Math.log(Math.max(source.k, to.k) / mid.k)
+      // A long return needs time to reveal the shared route. Do not make
+      // adjacent moves wait, or queue old frames behind a new destination.
+      duration = Math.max(duration, Math.min(1650, 720 * zoom))
+    }
+    if (duration) {
+      for (const el of layer.querySelectorAll('[data-edge]')) el.removeAttribute('data-edge')
+    }
     paint(start)
   }
   function stopSelect(resume = true) {
@@ -688,7 +808,7 @@ export function fieldController(
     selection.hidden = true
     root.classList.remove('weaving-box')
     onSelect(false)
-    if (resume && world?.engineVersion === 2) go(resolveFieldView(world, mode, w, h))
+    if (resume && world?.engineVersion === 2) go(actualView())
   }
   function remember() {
     const view =
@@ -701,6 +821,7 @@ export function fieldController(
     if (!world) return
     if (save) remember()
     const preferred = mode?.anchor?.primaryId || mode?.focusId
+    const previousId = next?.tour ? selectedFieldId(world, mode) : null
     mode = validateFieldView(world, next)
     choice =
       world.engineVersion === 2 && mode?.region
@@ -710,8 +831,8 @@ export function fieldController(
         : undefined
     gesture = false
     if (selecting) stopSelect(false)
-    const to = resolveFieldView(world, mode, w, h)
-    go(to, animate)
+    const to = actualView()
+    go(to, animate, previousId)
     onChange(mode)
   }
   function back() {
@@ -753,7 +874,7 @@ export function fieldController(
       onFocus?.(id)
       return
     }
-    if (mode?.focusId !== id) commit({ focusId: id }, true, true)
+    if (mode?.focusId !== id || mode?.tour) commit({ focusId: id }, true, true)
     onFocus?.(id)
     if (play) onAudio?.(id)
   }
@@ -774,7 +895,7 @@ export function fieldController(
     if (w === root.clientWidth && h === root.clientHeight) return
     w = root.clientWidth
     h = root.clientHeight
-    if (world && w && h) go(resolveFieldView(world, mode, w, h), false)
+    if (world && w && h) go(actualView(), false)
   }
   const observe = new ResizeObserver(resize)
   observe.observe(root)
@@ -850,10 +971,11 @@ export function fieldController(
   }
   const detach = interactive ? bindContinuousGestures(root, () => cam, change, tap) : null
   return {
-    update(next, view, animated) {
+    update(next, view = null, animated) {
       motion = animated !== false
       const changed = world !== next
       const own = interactive && mode === view
+      if (!changed && mode === view && raf && !motion) return go(target, false)
       if (!changed && own) return
       const last = world,
         oldMode = mode
@@ -892,22 +1014,42 @@ export function fieldController(
       }
       if (!w || !h) return
       const following = changed && oldMode === null && mode === null && last
-      const v = resolveFieldView(world, mode, w, h, following ? target : null)
+      // A regrouping can rebase a whole section while its speaker and
+      // public focus stay the same. Rebase the settled camera in that
+      // same paint so the point stays under the reader's eyes. An incoming
+      // focus still flies from here; manual and overview views never rebase.
+      if (following && cam && !raf && last.activeId === world.activeId && world.revision >= last.revision) {
+        const prior = last.byId.get(last.activeId)
+        const point = world.byId.get(world.activeId)
+        if (prior && point && (prior.x !== point.x || prior.y !== point.y)) {
+          cam = { ...cam, x: cam.x + (point.x - prior.x), y: cam.y + (point.y - prior.y) }
+          target = cam
+        }
+      }
+      const v = actualView(following ? target : null)
       if (!changed && mode === oldMode) return
       // Unrelated speech events can arrive many times in one flight. Keep
       // travelling on the original clock if the actual destination is stable.
-      if (following && raf && target && v.x === target.x && v.y === target.y && v.k === target.k && motion)
+      if (
+        (following || mode?.tour) &&
+        raf &&
+        target &&
+        v.x === target.x &&
+        v.y === target.y &&
+        v.k === target.k &&
+        motion
+      )
         return
       const withdrawn = modern && mode !== view && mode?.fit
-      // Re-project settled overview labels in place. Animating the world
-      // camera first would flash all hidden, tiny notes on every revision.
-      const sameMap = modern && mode?.fit && oldMode?.fit && layer.dataset.lens === 'atlas'
+      // While fit is locked, include arriving material on its first frame.
+      const sameMap = mode?.fit && oldMode?.fit
       go(
         v,
         !!last &&
           !withdrawn &&
           !sameMap &&
           (!mode || !!(mode.fit || mode.region || mode.focusId || mode.anchor)),
+        following ? last.activeId : mode?.tour && last ? selectedFieldId(last, oldMode) : null,
       )
     },
     zoom(factor) {
@@ -925,12 +1067,20 @@ export function fieldController(
       stack.length = 0
       commit(null)
     },
+    tourTo(id) {
+      if (!interactive || !world || (id != null && !world.byId.has(id))) return null
+      // One history entry for the entire tour, not one for each camera cut.
+      if (id == null && mode?.tour && stack.at(-1)?.view?.fit) stack.pop()
+      commit(id == null ? { fit: true } : { focusId: id, tour: true }, true, id != null && !mode?.tour)
+      return mode
+    },
     back,
     focus,
     followContent,
     fixRegion,
     get current() {
-      return { world, view: cam, mode, selecting, choice, reading }
+      const canBack = !!stack.length || !!(mode && !mode.fit)
+      return { world, view: cam, mode, selecting, choice, reading, canBack }
     },
     destroy() {
       detach?.()

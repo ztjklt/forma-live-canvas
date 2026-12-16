@@ -27,7 +27,7 @@ export function roundtable(mode) {
     ...(mode === 'brainstorm' ? { demoWall: true } : {}),
     records,
     outline: [
-      { label: '开放时间', points: ['晚班居民也能散步', '居民担心夜间噪声'] },
+      { label: '开放时间', points: ['晚班居民也能散步', '居民担心夜间噪声'], pointSources: [1, 2] },
       { label: '入口分流', points: ['游客集中在东门', '增开西门疏导客流'] },
       { label: '等候时间', points: ['以前 三十分钟', '这次 十分钟'] },
       { label: '照明', points: ['沿河使用低位灯', '住宅附近保留安静区'] },
@@ -68,8 +68,12 @@ function rehearsal(mode) {
     if (!talk) push(guest, answer)
     outline.push({
       label,
-      points:
-        talk && line.includes('：') ? line.split('：')[1].replace(/。$/, '').split('，') : [answer || line],
+      points: !talk
+        ? [line, answer]
+        : line.includes('：')
+          ? line.split('：')[1].replace(/。$/, '').split('，')
+          : [line],
+      ...(!talk ? { pointSources: [start, start + 1] } : {}),
     })
     sources[label] = talk ? [start] : [start, start + 1]
   }

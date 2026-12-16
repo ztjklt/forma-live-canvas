@@ -187,6 +187,7 @@ const files = new Map([
   ['/', 'mapViewer.html'],
   ['/mapViewer.js', 'mapViewer.js'],
   ['/mapProtocol.js', 'mapProtocol.js'],
+  ['/fieldWires.js', '../src/fieldWires.js'],
 ])
 function serve(req, res, origin) {
   const file = files.get(req.url)

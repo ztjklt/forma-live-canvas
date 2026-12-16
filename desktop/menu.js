@@ -7,7 +7,7 @@ export function menus(run) {
       submenu: [
         { role: 'about', label: '关于织语' },
         sep,
-        command('AI 设置…', 'Cmd+,', 'ai'),
+        command('模型设置…', 'Cmd+,', 'ai'),
         command('用量与费用…', 'Shift+Cmd+U', 'usage'),
         sep,
         { role: 'services', label: '服务' },
@@ -24,7 +24,7 @@ export function menus(run) {
       submenu: [
         command('新建或继续画布…', 'Cmd+N', 'studio'),
         command('本地素材库…', 'Shift+Cmd+L', 'materials'),
-        command('显示或隐藏记录', 'Cmd+T', 'record'),
+        command('显示或隐藏转写', 'Cmd+T', 'record'),
         command('AI 纪要…', 'Shift+Cmd+M', 'minutes'),
         sep,
         command('导出全景图…', 'Cmd+E', 'png'),

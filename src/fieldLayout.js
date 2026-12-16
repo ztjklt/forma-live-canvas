@@ -3,24 +3,15 @@
 import { unreliable, disputed, isQuestion } from './statementChecks.js'
 import { seriesFor } from './series.js'
 import { excerptNumber } from './publicMap.js'
+import { enclose, fitAddition, packTrees } from './fieldPacking.js'
 import { routeConnections } from './fieldWires.js'
-import { composeTopic } from './fieldComposition.js'
+import { composeTopic, topicTitle } from './fieldComposition.js'
+import { stackFieldLists } from './fieldLists.js'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const glyphs = (s) => Array.from(s || '').reduce((n, c) => n + (/[ -~]/.test(c) ? 0.58 : 1), 0)
-export function enclose(items, pad = 0) {
-  if (!items.length) return { x: 0, y: 0, w: 1, h: 1 }
-  let l = Infinity,
-    r = -Infinity,
-    t = Infinity,
-    b = -Infinity
-  for (const n of items) {
-    l = Math.min(l, n.x - n.w / 2)
-    r = Math.max(r, n.x + n.w / 2)
-    t = Math.min(t, n.y - n.h / 2)
-    b = Math.max(b, n.y + n.h / 2)
-  }
-  return { x: (r + l) / 2, y: (t + b) / 2, w: r - l + pad * 2, h: b - t + pad * 2 }
-}
+const textLines = (s, width) =>
+  (s || '').split(/\r?\n/).reduce((rows, line) => rows + Math.max(1, Math.ceil(glyphs(line) / width)), 0)
+export { enclose }
 export function frameBox(a, b) {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) }
 }
@@ -77,7 +68,7 @@ function measureFormula(item, width) {
     .map((name) => name + ' = ' + values[name])
   const bindings = entries.join('　·　')
   const label = item.text || ''
-  const lines = (text, size) => Math.ceil(glyphs(text) / Math.floor((width - 60) / (size * 1.12)))
+  const lines = (text, size) => textLines(text, Math.floor((width - 60) / (size * 1.12)))
   const body = Math.max(central ? 132 : 108, lines(label, 26) * 38)
   const footer =
     (bindings ? lines(bindings, 21) * 32 + 16 : 0) +
@@ -90,7 +81,13 @@ function measureFormula(item, width) {
     kind: 'note',
     panel: true,
     w: width,
-    h: body + 80 + footer,
+    h:
+      body +
+      80 +
+      footer +
+      (item.image ? 143 : 0) +
+      (item.hasNotes ? 65 : 0) +
+      (item.detail && item.detail !== label ? 24 + lines(item.detail, 21) * 30 : 0),
     font: clamp(Math.floor((width - 64) / Math.max(1, glyphs(label))), 26, central ? 60 : 47),
   }
 }
@@ -101,10 +98,13 @@ function measurePanel(item) {
   const size = glyphs(label)
   const font = size > 32 ? 27 : size > 18 ? 29 : 32
   const series = item.mark?.kind === 'series' ? item.mark.values : null
-  const lines = Math.ceil(size / Math.floor((series ? 432 : 282) / (1.08 * font)))
-  const body = Math.max(132, Math.ceil(lines * font * 1.35 + 43)) + (series ? 12 + series.length * 33 : 0)
+  const lines = textLines(label, Math.floor((series ? 432 : 282) / (1.08 * font)))
+  const header = textLines(item.visualLabel || item.sceneLabel || item.tag, series ? 16 : 10)
+  const body =
+    Math.max(132, Math.ceil(lines * font * 1.35 + 43 + (header - 1) * 27)) +
+    (series ? 12 + series.length * 33 : 0)
   const detail = typeof item.detail === 'string' && item.detail !== label ? item.detail : ''
-  const extra = detail ? 24 + Math.ceil(glyphs(detail) / 18) * 30 : 0
+  const extra = detail ? 24 + textLines(detail, 18) * 30 : 0
   return {
     ...item,
     label,
@@ -115,17 +115,18 @@ function measurePanel(item) {
     bar: null,
     font,
     w: width,
-    h: body + extra + 47 + (item.hasNotes ? 65 : 0),
+    h: body + extra + 47 + (item.hasNotes ? 65 : 0) + (item.image && item.mark ? 143 : 0),
   }
 }
 function measureNote(item, bar, blocked) {
   const mark = blocked ? null : factMark(item.text)
   const width = 408
-  const picture = item.image || mark
+  const picture = item.image || mark || item.mood
+  const tag = item.sceneLabel || item.tag
   const measure = glyphs(item.text)
   const font = measure > 42 ? 24 : measure > 24 ? 27 : 31
-  const cols = Math.max(1, Math.floor((width - (picture ? 165 : 55)) / (font * 1.07)))
-  const lines = Math.ceil(measure / cols)
+  const cols = Math.max(1, Math.floor((width - (picture ? 182 : 55)) / (font * 1.07)))
+  const lines = textLines(item.text, cols)
   const room = font * 1.4 * (lines + (measure > 26 ? 0.32 : 0))
   return {
     ...item,
@@ -135,7 +136,7 @@ function measureNote(item, bar, blocked) {
     bar,
     font,
     w: width,
-    h: Math.max(picture ? 155 : 111, Math.ceil(room + (item.tag ? 64 : 42))),
+    h: Math.max(picture ? 160 : 111, Math.ceil(room + (tag ? 44 + textLines(tag, 10) * 28 : 42))),
   }
 }
 
@@ -145,21 +146,9 @@ function measureNote(item, bar, blocked) {
 function formulaIsland(b, weight) {
   const [equation, ...inputs] = b.groups[0].items
   const formula = measureFormula(equation, 632)
-  const hub = {
-    id: b.id,
-    owner: b.id,
-    kind: 'core',
-    label: b.label,
-    weight,
-    priority: true,
-    count: inputs.length + 1,
-    font: 39,
-    w: clamp(126 + 44 * glyphs(b.label), 232, 516),
-    h: Math.max(94, 34 + Math.ceil(glyphs(b.label) / 10) * 52),
-    x: 0,
-    y: -(formula.h + 56) / 2,
-  }
-  Object.assign(formula, { x: 0, y: (hub.h + 56) / 2, owner: b.id, linkTo: b.id })
+  const hub = topicTitle({ ...b, core: true }, weight, inputs.length + 1)
+  hub.y = -(formula.h + 80) / 2
+  Object.assign(formula, { x: 0, y: (hub.h + 80) / 2, owner: b.id, linkTo: b.id, treeAxis: 'y' })
   const nodes = [hub, formula]
   for (let col = 0; col * 4 < inputs.length; col++) {
     const stack = inputs.slice(col * 4, col * 4 + 4).map((item) => {
@@ -172,7 +161,7 @@ function formulaIsland(b, weight) {
         owner: b.id,
         linkTo: formula.id,
         w: 410,
-        x: formula.w / 2 + 160 + 205 + col * 540,
+        x: Math.max(formula.w, hub.w) / 2 + 160 + 205 + col * 540,
         h: Math.max(138, 59 + header + detail + Math.ceil(lines * n.font * 1.35)),
       }
     })
@@ -186,100 +175,7 @@ function formulaIsland(b, weight) {
   const { w, h } = enclose(nodes)
   return { id: b.id, nodes, hub, w, h, equation: formula.id }
 }
-const arcLabels = {
-  case: '案例',
-  method: '方法',
-  action: '行动',
-  question: '议题',
-  aside: '背景',
-  subject: '主题',
-}
-// Topic growth is append-only on the common path. A section is the unit of
-// placement, so a paired argument never breaks apart across two columns.
-// Reuse the exact same layout primitive as an independent point of interest.
-function arcScene(b, weight, links) {
-  if (!b.groups.length || b.groups.some((g) => !g.label || !g.id || !g.items.length)) return null
-  const parts = b.groups.map((g) =>
-    composeTopic({ id: g.id, label: g.label, groups: [{ items: g.items }] }, 0, links, measurePanel),
-  )
-  if (parts.some((p) => !p)) return null
-  const hub = {
-    id: b.id,
-    owner: b.id,
-    label: b.label,
-    kind: 'core',
-    composition: 'heading',
-    collection: true,
-    arc: true,
-    level: b.level,
-    weight,
-    priority: !!b.core,
-    count: parts.length,
-    subtitle: b.subtitle || '',
-    font: 46,
-    w: 780,
-    x: 0,
-    h: 50 + Math.ceil(glyphs(b.label) / 14) * 60 + (b.subtitle ? Math.ceil(glyphs(b.subtitle) / 32) * 31 : 0),
-  }
-  hub.y = hub.h / 2
-  const nodes = [hub]
-  // Start at a fixed corner and append to the shortest lane. A hard bound
-  // on columns is *not* a bound on sections, labels, or supporting notes.
-  const ncols = Math.min(3, parts.length)
-  const cursors = Array(ncols).fill(hub.h + 88)
-  for (const [index, section] of parts.entries()) {
-    // Single notes have their own row. Cap it at eighteen em so that even
-    // long body text remains legible on narrow phones. Always reserve the
-    // extra space for a potential late picture, regardless of network state.
-    for (const n of section.nodes) {
-      if (n.composition !== 'single') continue
-      n.w = Math.min(n.w, 18 * n.font)
-      const lines = Math.ceil(glyphs(n.label) / Math.floor((n.w - 206) / (1.1 * n.font)))
-      const old = Math.ceil(glyphs(n.label) / Math.floor(480 / (1.1 * n.font)))
-      const extra = Math.max(0, lines - old) * Math.ceil(n.font * 1.37)
-      n.h += extra
-      section.h += extra
-      for (const next of section.nodes) if (next !== n) next.y += next.row > n.row ? extra / 2 : -extra / 2
-    }
-    const column = cursors.indexOf(Math.min(...cursors))
-    const x = (column - (ncols - 1) / 2) * 1260
-    const y = cursors[column] + section.h / 2
-    for (const n of section.nodes) {
-      const header = n === section.hub
-      if (header) {
-        n.kind = 'group'
-        n.composition = 'section'
-        n.count = 0
-        n.font = 40
-        n.linkTo = hub.id
-        n.sectionCaption = [
-          Object.hasOwn(arcLabels, b.category) ? arcLabels[b.category] : '',
-          parts.length > 1 ? String(index + 1).padStart(2, '0') : '',
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      }
-      Object.assign(n, {
-        arc: true,
-        owner: b.id,
-        inside: section.id,
-        inCollection: true,
-        x: x + n.x,
-        y: y + n.y,
-        column,
-      })
-      nodes.push(n)
-    }
-    cursors[column] += section.h + 136
-  }
-  const box = enclose(nodes)
-  for (const node of nodes) {
-    node.x -= box.x
-    node.y -= box.y
-  }
-  return { id: b.id, hub, nodes, w: box.w, h: box.h, composed: true, arc: true }
-}
-function makeIsland(b, weight, modern, links) {
+function makeIsland(b, weight, modern, links, mode) {
   if (
     modern &&
     b.groups.length === 1 &&
@@ -289,24 +185,13 @@ function makeIsland(b, weight, modern, links) {
     b.groups[0].items.slice(1).every((item) => item.visual === 'variable')
   )
     return formulaIsland(b, weight)
-  if (modern) {
-    if (b.arc) {
-      const arc = arcScene(b, weight, links || [])
-      if (arc) return arc
-    }
-    const scene = composeTopic(b, weight, links || [], measurePanel)
-    if (scene) return scene
-  }
-  // Distribute long lists between adjacent tracks. Never shrink the letters
-  // or discard trailing items to satisfy a children-per-topic limit.
-  const cols = []
-  const units = []
-  for (const [i, g] of b.groups.entries()) {
+  function measureGroup(g) {
+    if (modern) return g.items.map(measurePanel)
     const label = g.label || b.label
     const statements = g.items.map((t) => t.text)
     const blocked = uncertain(label)
     const series =
-      modern || blocked || statements.some(uncertain) || g.items.some((t) => t.image)
+      blocked || statements.some(uncertain) || g.items.some((t) => t.image)
         ? null
         : seriesFor(statements, label)
     // A shared baseline is justified only if every item and unit matched.
@@ -316,100 +201,15 @@ function makeIsland(b, weight, modern, links) {
         ? series.values
         : null
     const max = bars && Math.max(...bars.map((v) => v.count))
-    const items = modern
-      ? g.items.map(measurePanel)
-      : g.items.map((t, i) => measureNote(t, max ? bars[i].count / max : null, blocked))
-    if (g.label)
-      items.unshift({
-        id: g.id,
-        label: g.label,
-        kind: 'group',
-        w: modern ? 480 : 408,
-        h: Math.max(73, Math.ceil(glyphs(g.label) / 12) * 40 + 26),
-      })
-    if (!items.length) continue
-    const id = g.label ? g.id : b.id
-    let last
-    for (const n of items) {
-      n.owner = b.id
-      n.inside = g.label ? g.id : null
-      n.linkTo = last || b.id
-      if (n.kind === 'group') last = g.id
-      units.push({ n, id, index: i })
-    }
+    return g.items.map((t, i) => measureNote(t, max ? bars[i].count / max : null, blocked))
   }
-  const tracks = Math.max(1, Math.ceil(Math.sqrt(units.length / 8)))
-  const rows = Math.ceil(units.length / tracks)
-  if (b.collection) {
-    // Keep each original heading with all its own notes. A newly returned
-    // topic occupies the shortest strip without re-sorting earlier peers.
-    const count = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(units.length / 2.5))))
-    for (let i = 0; i < count; i++) cols.push({ items: [], h: 0 })
-    for (const g of b.groups) {
-      const col = cols.reduce((a, c) => (a.h <= c.h ? a : c))
-      for (const { n } of units.filter((u) => u.id === g.id)) {
-        if (col.items.length) col.h += 36
-        col.items.push(n)
-        col.h += n.h
-      }
-    }
-  } else
-    for (const { n } of units) {
-      let col = cols.at(-1)
-      if (!col || col.items.length >= rows || (n.kind === 'group' && col.items.length === rows - 1)) {
-        col = { items: [], h: 0 }
-        cols.push(col)
-      }
-      if (col.items.length) col.h += 36
-      col.items.push(n)
-      col.h += n.h
-    }
-  const hub = {
-    id: b.id,
-    label: b.label,
-    kind: 'core',
-    owner: b.id,
-    w: 306 + Math.round(weight * 44),
-    font: Math.round(37 + weight * 8),
-    h:
-      Math.max(100 + Math.round(weight * 27), Math.ceil(glyphs(b.label) / 6) * 55 + 31) +
-      (b.subtitle ? Math.ceil(glyphs(b.subtitle) / 12) * 28 : 0),
-    weight,
-    subtitle: b.subtitle || '',
+  const scene = composeTopic(b, weight, links || [], measureGroup, mode)
+  const { x, y, w, h } = enclose(scene.nodes)
+  for (const node of scene.nodes) {
+    node.x -= x
+    node.y -= y
   }
-  if (modern) {
-    hub.priority = !!b.core
-    if (b.revisit) hub.revisit = true
-    if (b.collection) {
-      hub.collection = true
-      for (const { n } of units) n.inCollection = true
-    }
-    hub.count = units.filter(({ n }) => n.kind === 'note').length
-    if (b.collection) hub.count = b.groups.length
-    hub.w = 366 + Math.round(weight * 32)
-    hub.h =
-      Math.max(114, Math.ceil(glyphs(b.label) / 7) * Math.ceil(hub.font * 1.3) + 35) +
-      (b.subtitle ? Math.ceil(glyphs(b.subtitle) / 13) * 30 : 0)
-  }
-  const nodes = [hub]
-  hub.x = hub.y = 0
-  for (const [j, col] of cols.entries()) {
-    let y = -col.h / 2
-    for (const [i, n] of col.items.entries()) {
-      n.x =
-        hub.w / 2 +
-        119 +
-        n.w / 2 +
-        j * (n.w + 98) +
-        (cols.length === 1 && !n.inside && col.items.length <= 4 && i % 2 === 1 ? 30 : 0)
-      n.y = y + n.h / 2
-      n.column = j
-      y += n.h + 36
-      nodes.push(n)
-    }
-  }
-  const extent = enclose(nodes)
-  return { id: b.id, hub, nodes, w: extent.w, h: extent.h, grouped: cols.length > 1 }
+  return { ...scene, w, h }
 }
 // Grow the grid around the first pair, adding columns in facing pairs and
 // then filling the next rows. The first 4, 16, 36, … slots form squares.
@@ -507,17 +307,60 @@ function excerptBlock(b, index, modern) {
     y: 0,
   }
   const nodes = [hub]
-  let top = hub.h / 2 + 18
-  for (const item of b.groups.flatMap((g) => g.items)) {
+  const items = b.groups.flatMap((g) => g.items)
+  const horizontal = items.length > 1
+  let top = horizontal ? 0 : hub.h / 2 + 52
+  for (const item of items) {
     const n = modern ? measurePanel(item) : measureNote(item, null, false)
-    Object.assign(n, { x: 0, y: top + n.h / 2, owner: b.id, compact: true })
-    top += n.h + 16
+    Object.assign(n, {
+      x: horizontal ? (hub.w + n.w) / 2 + 102 : 0,
+      y: top + n.h / 2,
+      owner: b.id,
+      compact: true,
+      linkTo: b.id,
+      treeAxis: horizontal ? 'x' : 'y',
+    })
+    top += n.h + 35
     nodes.push(n)
   }
+  if (horizontal) hub.y = (top - 35) / 2
   const bounds = enclose(nodes)
   if (modern) hub.count = nodes.length - 1
-  for (const n of nodes) n.y -= bounds.y
+  for (const n of nodes) {
+    n.x -= bounds.x
+    n.y -= bounds.y
+  }
   return { id: b.id, index, hub, nodes, w: bounds.w, h: bounds.h, c: ring % 2 ? v : u, r: ring % 2 ? u : v }
+}
+// Pick a grid from measured trees, not from a fixed number of slots per row.
+// Single-statement topics tend to be tall, while a two-wing tree is wide.
+// Score the real row/column maxima at projection aspect ratio. Saved positions
+// and explicit relationships take precedence over these initial suggestions.
+function treeGrid(blocks) {
+  let columns = 1
+  let smallest = Infinity
+  for (let count = 1; count <= blocks.length; count++) {
+    const widths = [],
+      heights = []
+    for (const b of blocks) {
+      const c = b.index % count,
+        r = Math.floor(b.index / count)
+      widths[c] = Math.max(widths[c] || 0, b.w + 152)
+      heights[r] = Math.max(heights[r] || 0, b.h + 128)
+    }
+    const sum = (s) => s.reduce((a, b) => a + b, 0)
+    const w = sum(widths) - 152,
+      h = sum(heights) - 128
+    const cost = Math.max(w, (h * 16) / 9) + (w + h) * 0.04
+    if (cost < smallest) {
+      smallest = cost
+      columns = count
+    }
+  }
+  for (const b of blocks) {
+    b.c = b.index % columns
+    b.r = Math.floor(b.index / columns)
+  }
 }
 function buildBlocks(graph) {
   const modern = graph.engineVersion === 2
@@ -530,13 +373,18 @@ function buildBlocks(graph) {
     // chronological excerpt or restart the presenter's spatial sequence.
     if (excerpts || (modern && chronological(b))) return excerptBlock(b, order[b.id], modern)
     const weight = clamp(Number(graph.weights?.[b.id]) || 0, 0, 1)
-    return { ...makeIsland(b, weight, modern, graph.links), ...slot(order[b.id]), index: order[b.id] }
+    return {
+      ...makeIsland(b, weight, modern, graph.links, graph.sceneMode),
+      ...slot(order[b.id]),
+      index: order[b.id],
+    }
   })
+  if (!excerpts) treeGrid(blocks)
   const widths = [],
     heights = []
   for (const b of blocks) {
-    widths[b.c] = Math.max(widths[b.c] || 0, b.w + (excerpts ? 90 : 186))
-    heights[b.r] = Math.max(heights[b.r] || 0, b.h + (excerpts ? 88 : 120))
+    widths[b.c] = Math.max(widths[b.c] || 0, b.w + (excerpts ? 90 : 152))
+    heights[b.r] = Math.max(heights[b.r] || 0, b.h + (excerpts ? 88 : 128))
   }
   function prefix(s, i) {
     return s.slice(0, i).reduce((n, v) => n + (v || 0), 0)
@@ -549,7 +397,7 @@ function buildBlocks(graph) {
         : prefix(widths, b.c) + (side === -1 ? widths[b.c] - b.hub.w / 2 - 105 : b.hub.w / 2 + 105)
     const y = prefix(heights, b.r) + heights[b.r] / 2
     b.place = { x: anchor, y, side, w: b.w, h: b.h }
-    if (b.arc) {
+    if (b.composed && b.nodes[1]?.treeAxis === 'x') {
       // Store only a geometric reference for the start of this section.
       b.place.startX = b.nodes[1].x
       b.place.startY = b.nodes[1].y
@@ -671,17 +519,32 @@ function placeLinked(base, header, occupied, neighbours, free) {
 // Preserve exact positions, not just row/column indices. A taller island
 // should not move the rest of its row. If an island grows into its neighbour,
 // consider the nearest free edge in each direction, with presenter locks first.
-function stablePlaces(blocks, previous, lockedIds, links) {
+function stablePlaces(blocks, previous, lockedIds, links, mode) {
   const places = Object.create(null)
   const occupied = []
   const settled = new Map()
   const ties = neighbourhood(blocks, links)
   const locked = new Set(lockedIds)
+  // Explicit chronological scenes and ungrouped transcripts keep their order.
+  const heights = blocks.map((b) => b.h)
+  const widths = blocks.map((b) => b.w)
+  const pack =
+    blocks.length >= 4 &&
+    mode !== 'talk' &&
+    mode !== 'interview' &&
+    !blocks.some((b) => b.hub.compact) &&
+    (Math.max(...heights) > Math.min(...heights) * 1.35 || Math.max(...widths) > Math.min(...widths) * 1.35)
+  const growing = pack && blocks.some((b) => previous?.[b.id])
   const ranked = blocks.map((b) => {
     const old = previous?.[b.id]
     const known = old && [old.x, old.y].every(Number.isFinite) && Math.abs(old.side) === 1
     const base = known ? { ...b.place, x: old.x, y: old.y, side: old.side } : b.place
-    if (known && b.arc && Number.isFinite(old.startX) && Number.isFinite(old.startY)) {
+    if (
+      known &&
+      Number.isFinite(b.place.startX) &&
+      Number.isFinite(old.startX) &&
+      Number.isFinite(old.startY)
+    ) {
       base.x += old.startX - b.place.startX
       base.y += old.startY - b.place.startY
     }
@@ -723,25 +586,37 @@ function stablePlaces(blocks, previous, lockedIds, links) {
     let best = linked || { x: center, y }
     if (!linked && !free(center, y)) {
       let cost = Infinity
+      // When a live board grows from two to four columns, the old second
+      // row is still occupied. Fill newly available cells in the first row
+      // before extending past the edge of the original projection.
+      const bounds = rank === 3 && b.composed ? enclose(occupied) : null
       const tryPlace = (cx, cy) => {
-        const distance = Math.hypot(cx - center, cy - y)
+        let distance = Math.hypot(cx - center, cy - y)
+        if (bounds) {
+          const outer = enclose([bounds, { x: cx, y: cy, w, h }])
+          distance = Math.max(outer.w, (outer.h * 16) / 9) + distance * 0.05
+        }
         if (distance < cost && free(cx, cy)) {
           best = { x: cx, y: cy }
           cost = distance
         }
       }
-      for (const p of occupied) {
-        for (const sign of [-1, 1]) {
-          tryPlace(p.x + sign * ((p.w + w) / 2 + 104), y)
-          tryPlace(center, p.y + sign * ((p.h + h) / 2 + 104))
+      if (bounds) for (const p of blocks) tryPlace(p.place.x, p.place.y)
+      if (!Number.isFinite(cost))
+        for (const p of occupied) {
+          for (const sign of [-1, 1]) {
+            tryPlace(p.x + sign * ((p.w + w) / 2 + 104), y)
+            tryPlace(center, p.y + sign * ((p.h + h) / 2 + 104))
+          }
         }
-      }
     }
+    if (growing && rank === 3 && !linked && occupied.length) best = fitAddition(best, w, h, occupied, free)
     places[b.id] = { ...base, x: best.x - offset, y: best.y }
     const p = { ...best, w, h, title: best.y + b.hub.y }
     occupied.push(p)
     settled.set(b.id, p)
   }
+  if (pack && !growing) packTrees(blocks, settled, ties, places)
   return places
 }
 
@@ -774,36 +649,43 @@ export function stabilizeField(graph, previous, { lockedIds = [] } = {}) {
     if (restored.parentPlace) places[restored.parent] = restored.parentPlace
   }
   const { order, blocks } = buildBlocks({ ...graph, slots })
-  const next = { ...graph, slots: order, placements: stablePlaces(blocks, places, lockedIds, graph.links) }
+  const next = {
+    ...graph,
+    slots: order,
+    placements: stablePlaces(blocks, places, lockedIds, graph.links, graph.sceneMode),
+  }
   if (pending.size) groupedPlaces.set(next, pending)
   return next
 }
 export function layoutField(graph) {
   const { order, blocks, excerpts } = buildBlocks(graph)
   const modern = graph.engineVersion === 2
-  const placements = modern && (graph.placements || stablePlaces(blocks, null, [], graph.links))
+  const placements =
+    (modern && graph.placements) || stablePlaces(blocks, null, [], graph.links, graph.sceneMode)
   const nodes = [],
     links = [],
     zones = []
   for (const b of blocks) {
     const { side, x: anchor, y } = placements?.[b.id] || b.place
+    stackFieldLists(b, graph)
     for (const n of b.nodes) {
       n.side = side
       n.index = b.index
       n.x = anchor + (b.composed ? 1 : side) * n.x
       n.y += y
       nodes.push(n)
-      // A long list shares a single footprint. A line through the first
-      // column would suggest a spurious dependency on its neighbours.
-      if (b.composed && n.linkTo && !b.hub.collection)
-        links.push({ from: n.linkTo, to: n.id, kind: 'local', label: '', implicit: true })
-      else if (
-        !b.composed &&
-        !b.hub.collection &&
-        !b.grouped &&
-        (n.linkTo === b.id || (b.equation && n.linkTo === b.equation))
-      )
-        links.push({ from: n.linkTo, to: n.id, kind: 'local', label: '' })
+      // The local tree records ownership, independent of semantic edges.
+      // A collection is a navigational grouping, not a claim of causality.
+      if (n.linkTo) {
+        const reference = b.hub.collection && !b.arc && n.kind === 'group'
+        links.push({
+          from: n.linkTo,
+          to: n.id,
+          kind: reference ? 'reference' : 'local',
+          label: reference ? '同谈' : n.linkTo === n.replyTo ? '回应' : '',
+          implicit: !reference,
+        })
+      }
     }
     if (b.hub.compact)
       zones.push({ id: 'clip-' + b.id, index: b.index, owner: b.id, ...enclose(b.nodes, 17) })
@@ -815,15 +697,6 @@ export function layoutField(graph) {
         composition: true,
         priority: b.hub.priority,
         ...enclose(b.nodes, 30),
-      })
-    } else if (b.grouped || b.hub.collection) {
-      const frame = enclose(b.nodes.slice(1), 19)
-      zones.push({ id: 'all-' + b.id, index: b.index, owner: b.id, ...frame })
-      links.push({
-        from: b.id,
-        to: b.nodes[1].id,
-        kind: b.hub.collection ? 'reference' : 'local',
-        terminus: frame,
       })
     }
     for (const id of new Set(b.nodes.map((n) => n.inside).filter(Boolean))) {
@@ -852,10 +725,32 @@ export function layoutField(graph) {
       index: 0,
       x: 0,
       y: 0,
-      w: modern ? 940 : 520,
-      h: modern ? 150 + Math.max(1, Math.ceil(glyphs(graph.title) / 14)) * 84 : 166,
-      ...(modern ? { opening: true, font: 60 } : {}),
+      w: 940,
+      h: 150 + Math.max(1, Math.ceil(glyphs(graph.title) / (graph.cover ? 10 : 14))) * 84,
+      opening: true,
+      font: 60,
     })
+  else if (graph.cover) {
+    // A supplied cover belongs to the document, never to the ancestry of
+    // one of its trees. Its real bounds participate in overview and export.
+    const bounds = enclose(nodes)
+    const h = Math.max(212, 68 + Math.ceil(glyphs(graph.title) / 11) * 70)
+    nodes.push({
+      id: 'root',
+      kind: 'core',
+      owner: 'root',
+      cover: true,
+      opening: false,
+      index: 0,
+      label: graph.title || '现场记录',
+      image: graph.cover,
+      font: 52,
+      w: 900,
+      h,
+      x: bounds.x,
+      y: bounds.y - (bounds.h + h) / 2 - 98,
+    })
+  }
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const known = new Set(),
     valid = []
@@ -865,23 +760,28 @@ export function layoutField(graph) {
   const semantic = new Set()
   const inputs = new Set()
   const captions = new Set()
-  if (modern)
-    for (const e of graph.links || []) {
-      const source = byId.get(e.from),
-        target = byId.get(e.to)
-      if (!source || !target || e.kind === 'local') continue
-      semantic.add(pair(e.from, e.to))
-      if (
-        source.owner === target.owner &&
-        source.visual === 'variable' &&
-        target.formula &&
-        (e.kind === 'input' || e.kind === 'example')
-      )
-        inputs.add(e.from)
+  for (const e of graph.links || []) {
+    const source = byId.get(e.from),
+      target = byId.get(e.to)
+    if (!source || !target || e.kind === 'local') continue
+    semantic.add(pair(e.from, e.to))
+    if (
+      source.owner === target.owner &&
+      source.visual === 'variable' &&
+      target.formula &&
+      (e.kind === 'input' || e.kind === 'example')
+    )
+      inputs.add(e.from)
+  }
+  if (graph.sceneMode === 'interview') {
+    for (const n of nodes) {
+      if (!n.replyTo || n.linkTo === n.replyTo || semantic.has(pair(n.id, n.replyTo))) continue
+      if (byId.get(n.replyTo)?.kind === 'note')
+        links.push({ from: n.replyTo, to: n.id, kind: 'reference', label: '回应' })
     }
+  }
   for (const e of [...links, ...(graph.links || [])]) {
-    if (e.kind === 'local' && (semantic.has(pair(e.from, e.to)) || (!e.terminus && inputs.has(e.to))))
-      continue
+    if (e.kind === 'local' && (semantic.has(pair(e.from, e.to)) || inputs.has(e.to))) continue
     const key = e.from + '|' + e.to + '|' + e.kind
     if (e.from !== e.to && byId.has(e.from) && byId.has(e.to) && !known.has(key)) {
       known.add(key)
@@ -896,7 +796,7 @@ export function layoutField(graph) {
     }
   }
   const wires = routeConnections(valid, nodes, byId)
-  const extent = enclose([...nodes, ...zones, ...wires.flatMap((w) => w.bounds)], 26)
+  const extent = enclose([...nodes, ...wires.flatMap((w) => w.bounds)], 12)
   const active = byId.get(graph.activeId)
   const compact = excerpts || (modern && !!active?.compact)
   const newest =
