@@ -203,3 +203,26 @@ export function makeMeter(path = usageFile) {
     },
   }
 }
+
+// Public price snapshot for the "one line about cost" in model settings.
+// Numbers mirror quote() above; quote() stays the single source of billing logic.
+export function pricingTable() {
+  return {
+    asOf: '2026-12-15',
+    currencyNote: 'DeepSeek 以人民币计价，OpenAI 与 Gemini 以美元计价；本机模型无调用费。',
+    caveat: '公开按量付费估算，只用于预估，不代表账户余额或最终账单；高峰与节假日以服务商页面为准。',
+    peakNote: 'DeepSeek 工作日 9–12 点、14–18 点（北京时间）按 2 倍计价。',
+    models: [
+      { id: 'whisper', label: '本机 Whisper', price: '¥0.00', unit: '本机运行，无调用费' },
+      { id: 'deepseek-flash', label: 'DeepSeek Flash', input: 1, cached: 0.02, output: 4, unit: '元 / 百万 tokens', peak: true },
+      { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro', input: 4.5, cached: 0.15, output: 13.5, unit: '元 / 百万 tokens', peak: true },
+      { id: 'deepseek-search', label: 'DeepSeek 联网检索', price: 0.005, unit: '元 / 次' },
+      { id: 'gpt-live-transcribe', label: 'OpenAI 实时转写', price: 0.017, unit: '美元 / 分钟' },
+      { id: 'gpt-4o-mini', label: 'GPT-4o mini', input: 0.15, cached: 0.075, output: 0.6, unit: '美元 / 百万 tokens' },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', input: 2, cached: 0.1, output: 10, unit: '美元 / 百万 tokens' },
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', input: 0.75, cached: 0.075, output: 3.75, unit: '美元 / 百万 tokens', note: '2027 年起按 2 倍计价' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', input: 0.3, cached: 0.03, output: 2.5, unit: '美元 / 百万 tokens' },
+      { id: 'fun-asr', label: '阿里百炼 Fun-ASR', price: '按量', unit: '元 / 音频分钟，见服务商页面' },
+    ],
+  }
+}

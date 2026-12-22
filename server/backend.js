@@ -29,6 +29,7 @@ import { createGroup2 } from './visualStrategy.js'
 import { localSupport } from './local.js'
 import { connectSpeech } from './speech.js'
 import { makeMeter } from './usage.js'
+import { setupGuide } from './setupGuide.js'
 
 function local(req) {
   const host = req.headers.host
@@ -71,13 +72,14 @@ export async function createBackend(
   const status = async () => {
     const credentials = vault.status()
     if (cloud) for (const item of Object.values(credentials)) item.tail = ''
-    return {
+    const state = {
       ...Object.fromEntries(Object.entries(credentials).map(([id, item]) => [id, item.enabled])),
       modelGroups: [group2],
       credentials,
       ...localSupport(),
       qwen: !!(await localWriter()),
     }
+    return { ...state, setup: setupGuide(state) }
   }
   async function apiHandler(req, res) {
     res.setHeader('Content-Type', 'application/json')
