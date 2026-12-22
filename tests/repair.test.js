@@ -1,3 +1,4 @@
+import { findCorrections, reviewFor } from '../src/playbook.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { repairTicket, freshRepair, repairPreview, currentSources } from '../src/repair.js'
@@ -70,4 +71,16 @@ test('同文不同段按讲者私有引用定位，替换后不能沿用旧段�
   s.records[1] = { text: '另一句' }
   assert.deepEqual(currentSources(frame, s, null, [], origins), [])
   assert.equal(JSON.stringify(frame).includes('同一句'), false)
+})
+
+test('多来源候选逐条核对署名，不能用一般提纲复核代替，也不依赖本场收音模式', () => {
+  const records = ['甲馆可用座位', '南门分批入场'].map((text) => ({ text, speakerReview: 'uncertain' }))
+  const live = { records, speech: 'local', needsReview: true, sources: { 入场: [0, 1] } }
+  const item = { source: '画布提纲', label: '入场' }
+  const review = () => reviewFor(item, live, findCorrections(records))
+  assert.equal(review().after, 0)
+  delete records[0].speakerReview
+  assert.equal(review().after, 1)
+  delete records[1].speakerReview
+  assert.match(review().reason, /提纲/)
 })
