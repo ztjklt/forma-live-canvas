@@ -3,7 +3,7 @@ import { Scissors, Search, Pencil, ChevronUp, ChevronDown } from 'lucide-react'
 import { splitAt, reviewMatches } from './corrections.js'
 import './corrections.css'
 
-export function Corrections({ rows, draft, change, save, blocked, highlight }) {
+export function Corrections({ rows, draft, change, save, blocked, highlight, compact = false }) {
   const input = useRef()
   const [notice, setNotice] = useState('')
   const original = rows[draft.index]
@@ -64,33 +64,42 @@ export function Corrections({ rows, draft, change, save, blocked, highlight }) {
           {original.to && ' – ' + original.to}
         </time>
       </header>
-      <datalist id="transcript-speakers">
-        {names.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
-      <input
-        aria-label="发言人"
-        list="transcript-speakers"
-        maxLength={24}
-        placeholder="发言人"
-        value={draft.speaker}
-        onChange={(e) => update({ speaker: e.target.value })}
-      />
-      {!!original.speaker && count > 1 && (
-        <label className="rename-all">
-          <input type="checkbox" checked={!!draft.all} onChange={(e) => update({ all: e.target.checked })} />
-          整场改名 · {original.speaker} 的 {count} 段
-        </label>
+      {!compact && (
+        <>
+          <datalist id="transcript-speakers">
+            {names.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <input
+            aria-label="发言人"
+            list="transcript-speakers"
+            maxLength={24}
+            placeholder="发言人"
+            value={draft.speaker}
+            onChange={(e) => update({ speaker: e.target.value })}
+          />
+          {!!original.speaker && count > 1 && (
+            <label className="rename-all">
+              <input
+                type="checkbox"
+                checked={!!draft.all}
+                onChange={(e) => update({ all: e.target.checked })}
+              />
+              整场改名 · {original.speaker} 的 {count} 段
+            </label>
+          )}
+        </>
       )}
       <textarea
+        data-initial-focus={compact || undefined}
         ref={input}
         aria-label="校对发言"
-        rows={split ? 3 : 5}
+        rows={compact || split ? 3 : 5}
         value={draft.text}
         onChange={(e) => update({ text: e.target.value })}
       />
-      {split ? (
+      {compact ? null : split ? (
         <>
           <input
             aria-label="第二位发言人"
@@ -124,7 +133,7 @@ export function Corrections({ rows, draft, change, save, blocked, highlight }) {
       <div className="edit-row">
         <button onClick={() => change(null)}>取消</button>
         <button disabled={blocked || !changed} onClick={commit} title="⌘ / Ctrl + Enter 保存">
-          保存校对
+          {compact ? '保存并核对' : '保存校对'}
         </button>
       </div>
     </div>
@@ -146,17 +155,35 @@ function HitText({ text, ranges }) {
   )
 }
 
-export function TranscriptReview({ ref, rows, draft, change, save, blocked, open, related, checks, notes, unpublished, retryRecord }) {
+export function TranscriptReview({
+  ref,
+  rows,
+  draft,
+  change,
+  save,
+  blocked,
+  open,
+  related,
+  checks,
+  notes,
+  unpublished,
+  retryRecord,
+}) {
   const [query, search] = useState('')
   const [speaker, choose] = useState(null)
   const [pending, filterPending] = useState(false)
   const [missed, filterMissed] = useState(false)
-  const missing = useMemo(() => unpublished?.size ? rows.filter((r) => unpublished.has(r)).length : 0, [rows, unpublished])
+  const missing = useMemo(
+    () => (unpublished?.size ? rows.filter((r) => unpublished.has(r)).length : 0),
+    [rows, unpublished],
+  )
   const [current, select] = useState(0)
   const names = useMemo(() => [...new Set(rows.map((row) => row.speaker || ''))], [rows])
   const matches = useMemo(
-    () => reviewMatches(rows, { query, speaker, pending })
-      .filter((hit) => !missed || !unpublished || unpublished.has(rows[hit.index])),
+    () =>
+      reviewMatches(rows, { query, speaker, pending }).filter(
+        (hit) => !missed || !unpublished || unpublished.has(rows[hit.index]),
+      ),
     [rows, query, speaker, pending, missed, unpublished],
   )
   const filtered = !!query.trim() || speaker !== null || pending || !!(missed && unpublished)
@@ -325,13 +352,23 @@ export function TranscriptReview({ ref, rows, draft, change, save, blocked, open
         </div>
         {unpublished && (missing > 0 || missed) && (
           <div className="outline-recovery">
-            <button aria-pressed={missed} onClick={() => {
-              filterMissed(!missed)
-              restart()
-            }}>未提炼 {missing}</button>
+            <button
+              aria-pressed={missed}
+              onClick={() => {
+                filterMissed(!missed)
+                restart()
+              }}
+            >
+              未提炼 {missing}
+            </button>
             {missed && selected != null && retryRecord && (
-              <button disabled={blocked} title="只重新提交当前段和话题索引，可能产生费用"
-                onClick={() => retryRecord(selected)}>重试第 {selected + 1} 段 · DeepSeek 计费</button>
+              <button
+                disabled={blocked}
+                title="只重新提交当前段和话题索引，可能产生费用"
+                onClick={() => retryRecord(selected)}
+              >
+                重试第 {selected + 1} 段 · DeepSeek 计费
+              </button>
             )}
           </div>
         )}
@@ -393,7 +430,10 @@ export function TranscriptReview({ ref, rows, draft, change, save, blocked, open
               <span className="check-speaker">待核对 · {notes[r.speakerReview]}</span>
             )}
             {unpublished?.has(r) && (
-              <span className="check-speaker">{unpublished.get(r).startsWith('部分已整理') ? '' : '未提炼 · '}{unpublished.get(r)}</span>
+              <span className="check-speaker">
+                {unpublished.get(r).startsWith('部分已整理') ? '' : '未提炼 · '}
+                {unpublished.get(r)}
+              </span>
             )}
             <HitText text={r.text} ranges={ranges} />
           </button>

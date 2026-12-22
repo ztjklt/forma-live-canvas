@@ -1,0 +1,241 @@
+.director .repair-trigger,
+.repair-sheet button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #18594c;
+  background: #e6efe8;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.director .repair-trigger {
+  margin-left: auto;
+  margin-right: 8px;
+}
+.repair-sheet {
+  width: min(536px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: linear-gradient(155deg, #f2f5eb, #fffdf7 43%);
+  border: 1px solid #fff9;
+  border-radius: 22px;
+  padding: 26px 30px;
+  color: #203a32;
+  box-shadow: 0 24px 76px #0e302d33;
+  position: relative;
+  text-align: left;
+}
+.repair-sheet h2 {
+  font:
+    600 26px/1.4 'Songti SC',
+    serif;
+  margin: 19px 0;
+}
+.repair-head,
+.repair-sheet .edit-row,
+.repair-metric {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.repair-head small {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repair-head small:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.repair-sheet small,
+.repair-sheet .repair-note,
+.repair-sheet .transcript-correction header {
+  font-size: 13px;
+  color: #566d64;
+  line-height: 1.6;
+}
+.repair-sheet .repair-hide {
+  background: #fae9df;
+  color: #93391e;
+}
+.repair-sheet .repair-other {
+  float: right;
+  margin-top: -56px;
+}
+.repair-sheet textarea,
+.repair-sheet input[type='search'],
+.repair-copy {
+  border: 1px solid #d6ded3;
+  border-radius: 13px;
+  background: #fff;
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  resize: vertical;
+  font-weight: 500;
+  font-family: inherit;
+  font-size: 19px;
+  line-height: 1.75;
+  color: #203a32;
+  overflow-wrap: anywhere;
+}
+.repair-sheet :is(input, textarea):focus {
+  outline: 2px solid #267563;
+  outline-offset: 1px;
+}
+.repair-sheet .edit-row {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.repair-sheet .edit-row button {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.repair-sheet .edit-row button:last-child {
+  background: #145d50;
+  color: white;
+}
+.repair-sheet button:hover,
+.director .repair-trigger:hover {
+  filter: brightness(0.94);
+}
+.repair-sheet button:disabled {
+  opacity: 0.48;
+}
+.repair-note {
+  margin: 14px 0 0;
+}
+.repair-delta del,
+.repair-delta ins {
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+.repair-delta del {
+  background: #faeee7;
+  color: #a64d30;
+}
+.repair-delta ins {
+  background: #d5eddf;
+  color: #075443;
+  text-decoration: none;
+  font-weight: 700;
+}
+.repair-delta svg {
+  vertical-align: middle;
+  margin: 0 6px;
+  color: #637b6f;
+}
+.repair-metric {
+  font-size: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 9px 0;
+  color: #47675a;
+}
+.repair-metric b {
+  font-size: 18px;
+  color: #13574a;
+}
+.repair-sheet .repair-list button {
+  width: 100%;
+  align-items: flex-start;
+  flex-direction: column;
+  background: transparent;
+  white-space: normal;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.65;
+  border-bottom: 1px solid #dae3da;
+}
+.repair-sheet .repair-list button:hover {
+  background: #ecf3e8;
+}
+.repair-list {
+  max-height: 45dvh;
+  overflow: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .repair-sheet,
+  .repair-review {
+    animation: repair-enter 0.22s ease-out;
+  }
+  .repair-delta ins {
+    animation: repair-ink 0.48s ease-out;
+  }
+}
+@keyframes repair-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes repair-ink {
+  from {
+    background: #a6d8bf;
+    box-shadow: 0 0 0 4px #d5edde;
+  }
+}
+@media (max-width: 700px) {
+  .repair-sheet {
+    padding: 16px;
+  }
+  .director .repair-trigger {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .director .repair-trigger svg {
+    display: none;
+  }
+}
+.repair-delta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 6px;
+  font:
+    600 25px/1.45 'Songti SC',
+    serif;
+  overflow-wrap: anywhere;
+}
+.repair-delta del {
+  justify-self: end;
+}
+.repair-delta ins {
+  justify-self: start;
+}
+.repair-copy strong {
+  color: #11604e;
+  border-bottom: 2px solid #73ad94;
+}
+.repair-layer .repair-sheet textarea {
+  font-size: 19px;
+  line-height: 1.65;
+  padding: 14px;
+}
+.repair-layer .repair-sheet .edit-row button:first-child {
+  color: #34564e;
+}
+.repair-layer .repair-sheet .edit-row button:last-child {
+  color: white;
+  background-color: #145d50;
+}
+.repair-layer .repair-sheet .edit-row button:last-child:disabled {
+  opacity: 0.55;
+}
+.repair-head small {
+  font-weight: 650;
+  background: #e3eee5;
+  padding: 5px 9px;
+  border-radius: 7px;
+}

@@ -1601,6 +1601,9 @@ export function useStudio({
     } else jumpTo.current = index
   }
   function fix(confirmOnly = false) {
+    return applyCorrection(correction, confirmOnly)
+  }
+  function applyCorrection(correction, confirmOnly = false) {
     const s = current.current
     if (
       blocked ||
@@ -1638,6 +1641,7 @@ export function useStudio({
           ? '已校对原文，原提纲保留待核对'
           : '原文已校对，可撤销',
     )
+    return current.current
   }
   async function refreshTopic(topic, related) {
     if (blocked || !related?.length || !['qwen', 'deepseek', group2].includes(session.writer)) return
@@ -2176,6 +2180,8 @@ export function useStudio({
     showText: edit || correction || error ? showRecords : showText,
     previewPartial: preview,
     showRecord,
+    repairBlocked: blocked || previewBlocked || !!error,
+    saveRepair: applyCorrection,
     listening,
     saveReport: (aiReport) => update({ aiReport }),
     enter,

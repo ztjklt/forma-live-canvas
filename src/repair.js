@@ -2,12 +2,18 @@ import { screenSources } from './engine/project.js'
 import { fastMetric } from './engine/metrics.js'
 
 // Keep provenance on the presenter. Never copy row ids into a public frame.
-export function currentSources(frame, live, projection, rows) {
+export function currentSources(frame, live, projection, rows, origins) {
   const scene = frame?.quote?.scene
+  const sourceRows = origins?.get(scene)
+  if (sourceRows) {
+    const ids = sourceRows.map((row) => live.records.indexOf(row))
+    return ids.includes(-1) ? [] : ids
+  }
   const graph = frame?.infinite?.graph
   if (scene?.text) return live.records.flatMap((r, i) => (r.text === scene.text ? [i] : []))
   if (scene) return live.sources?.[scene.label] || []
-  const focus = frame?.infinite?.view?.focusId || frame?.infinite?.view?.anchor?.primaryId || graph?.activeId
+  const view = frame?.infinite?.view
+  const focus = view?.focusId || view?.anchor?.primaryId || (!view && (graph?.shortFocus || graph?.activeId))
   if (!focus || !projection?.publicIds || graph?.engineVersion !== 2) return []
   const refs = projection.knowledge.nodes.find((n) => projection.publicIds.get(n.id) === focus)?.refs || []
   return [

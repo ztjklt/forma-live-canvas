@@ -211,6 +211,7 @@ export default function App() {
     const artwork = arrange(sampleRows).find((item) => item.kind === 'illustration')
     return artwork ? { scene: publishScene(artwork, visuals.theme) } : null
   })
+  const sceneOrigins = useRef(new WeakMap())
   const [held, hold] = useState(null)
   const [blackout, darken] = useState(false)
   function toggleBlackout() {
@@ -442,13 +443,14 @@ export default function App() {
     if (!isAudience && entryPoint === 'voice') startVoiceDemo()
     if (!isAudience && entryPoint === 'rhythm') studio.enter(conversationRehearsal())
     if (!isAudience && ['engine', 'explore'].includes(entryPoint)) {
-      studio.enter(entryPoint === 'explore' ? explorationRehearsal() : engineRehearsal())
+      const practice = import.meta.env.DEV && new URLSearchParams(location.search).has('repair')
+      studio.enter(entryPoint === 'explore' ? explorationRehearsal() : engineRehearsal(practice ? 9 : 2))
       if (
         document.documentElement.dataset.field === 'trial' ||
         ['on', 'preview'].includes(new URLSearchParams(location.search).get('engine'))
       ) {
         setInfinite(true)
-        setCanvasView(entryPoint === 'explore' ? null : { fit: true })
+        setCanvasView(practice || entryPoint === 'explore' ? null : { fit: true })
       }
     }
     if (!isAudience && entryPoint === 'topics') studio.enter(topicRehearsal())
@@ -1935,6 +1937,27 @@ export default function App() {
           infinite={infinite}
           restoreSample={(scene) => setQuote({ scene })}
           handset={handset}
+          repair={{
+            projection: studio.projection,
+            rows: studio.shadow.current?.rows || [],
+            origins: sceneOrigins.current,
+            blocked: studio.repairBlocked,
+            save: (draft) => {
+              const next = studio.saveRepair(draft)
+              setQuote(null)
+              hold(null)
+              if (audienceConnected) darken(true)
+              return next
+            },
+            send: (scene, index) => {
+              const next = { scene: { ...scene, revision: Date.now() } }
+              sceneOrigins.current.set(next.scene, [live.records[index]])
+              setQuote(next)
+              hold({ quote: next, motion: visuals.motion, theme: scene.theme })
+              darken(false)
+              say(audienceConnected ? '已发送校对原话，投影保持锁定' : '已切换到校对原话')
+            },
+          }}
           inspect={(index) => {
             closeModal()
             setQuote(null)
@@ -1958,8 +1981,9 @@ export default function App() {
           partial={studio.partial}
           warning={studio.warning}
           stop={studio.toggle}
-          publish={(slide, revision = Date.now()) => {
+          publish={(slide, revision = Date.now(), indices = []) => {
             const next = { scene: { ...slide, revision } }
+            if (live && indices.length) sceneOrigins.current.set(next.scene, indices.map(i => live.records[i]))
             setQuote(next)
             hold({ quote: next, motion: visuals.motion, theme: slide.theme })
             toggleSide(false)

@@ -60,3 +60,14 @@ test('私密、撤回、待核对署名、失效投影均禁止发布', () => {
   }
   assert.equal(repairPreview(repairTicket(s, 0), s, { failed: true }), null)
 })
+
+test('同文不同段按讲者私有引用定位，替换后不能沿用旧段号', () => {
+  const scene = { kind: 'bars', label: '用时对比' }
+  const s = { records: [{ text: '同一句' }, { text: '同一句' }] }
+  const frame = { quote: { scene } }
+  const origins = new WeakMap([[scene, [s.records[1]]]])
+  assert.deepEqual(currentSources(frame, s, null, [], origins), [1])
+  s.records[1] = { text: '另一句' }
+  assert.deepEqual(currentSources(frame, s, null, [], origins), [])
+  assert.equal(JSON.stringify(frame).includes('同一句'), false)
+})

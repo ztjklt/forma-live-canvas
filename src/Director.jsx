@@ -1,3 +1,4 @@
+import { RepairDesk } from './RepairDesk'
 import { ModalLayer } from './ModalLayer'
 import { useArtMist } from './useArtMist.js'
 import { ThemeMark } from './ThemeMark.jsx'
@@ -101,6 +102,7 @@ export function Director({
   restoreSample,
   handset,
   inspect,
+  repair,
   desk,
   setDesk,
   saveState,
@@ -331,7 +333,7 @@ export function Director({
     }
     const shot = snapshot(draft, item, live, records)
     setDesk((old) => ({ ...old, history: [...(old.history || []), shot] }))
-    publish(draft, shot.at)
+    publish(draft, shot.at, sourcesFor(item, live))
     confirm(null)
     mark(item.id)
     if (extra) {
@@ -495,6 +497,9 @@ export function Director({
                 <i />
                 {blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
               </strong>
+              {live && records.length > 0 && <button className="repair-trigger" onClick={() => open('repair')}>
+                <FileSearch size={15}/> 查原话纠错
+              </button>}
               {connected || blackout ? (
                 <button
                   className="dr-black"
@@ -816,6 +821,8 @@ export function Director({
           <span>{item?.text || item?.points?.join(' · ') || item?.label || '尚未收到内容'}</span>
         </div>
       </div>
+      {panel === 'repair' && <RepairDesk live={live} frame={frame} repair={repair} connected={connected}
+        blackout={blackout} withdraw={toggleBlackout} theme={mode} close={()=>open('')} recording={recording} stop={stop}/>}
       {panel === 'styles' && (
         <VisualLab
           theme={mode}
