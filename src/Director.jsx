@@ -258,7 +258,8 @@ export function Director({
       (!!live?.needsReview && item?.kind === 'atlas' && !route.wasReview))
   const anchor = sourcesFor(item, live).at(-1)
   const approval = review ? JSON.stringify([item.id, review, draft, records[review.after]]) : null
-  const pending = !!review && confirmed !== approval
+  const pending = !!review && (review.attribution || confirmed !== approval)
+  const rehearsal = !connected && repair.pending?.rehearsal
   const stars = desk.stars || []
   const toggleStar = (key) =>
     setDesk((old) => {
@@ -495,7 +496,7 @@ export function Director({
             <header>
               <strong>
                 <i />
-                {blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
+                {rehearsal ? '仅本机预演' : blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
               </strong>
               {live && records.length > 0 && (
                 <button className="repair-trigger" onClick={() => open('repair')}>
@@ -519,7 +520,9 @@ export function Director({
               )}
             </header>
             <div className="dr-monitor" data-screen="program">
-              {blackout ? (
+              {rehearsal ? (
+                <StageCard scene={rehearsal} />
+              ) : blackout ? (
                 <div className="dr-dark">
                   <MonitorOff size={28} />
                   观众看到纯黑画面
@@ -978,6 +981,7 @@ export function Director({
               <button onClick={() => open('')}>返回预览</button>
               <button
                 className="dr-go"
+                disabled={review?.attribution}
                 onClick={() => {
                   confirm(approval)
                   open('')

@@ -1577,11 +1577,8 @@ export function useStudio({
   }
   const recordNodes = useRef(null)
   const speakerChecks = useMemo(
-    () =>
-      session?.speech === 'whisper-speakers'
-        ? session.records.flatMap((r, i) => (r.speakerReview ? [i] : []))
-        : [],
-    [session?.speech, session?.records],
+    () => session?.records.flatMap((r, i) => (r.speakerReview ? [i] : [])) ?? [],
+    [session?.records],
   )
   useEffect(() => {
     if (jumpTo.current == null) return
@@ -1617,14 +1614,10 @@ export function useStudio({
     const patch = confirmOnly
       ? { ...correctionUndo(before), records: [...before.records] }
       : correctionPatch(before, correction)
-    // A bulk rename cannot verify the identity of every other uncertain turn.
-    // A split verifies both halves of this specific turn.
-    if (correction.original.speakerReview) {
-      const count = correction.second == null ? 1 : 2
-      for (let i = correction.index; i < correction.index + count; i++) {
-        const { speakerReview, ...checked } = patch.records[i]
-        patch.records[i] = checked
-      }
+    // Saving text, splitting and bulk renames are not attribution approvals.
+    if (confirmOnly && correction.original.speakerReview) {
+      const { speakerReview, ...checked } = patch.records[correction.index]
+      patch.records[correction.index] = checked
     }
     const page = Math.min(s.page, Math.max(0, Math.ceil(patch.outline.length / 4) - 1))
     setPrior(correctionUndo(before))

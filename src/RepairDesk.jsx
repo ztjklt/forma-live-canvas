@@ -3,7 +3,7 @@ import { ArrowRight, MonitorOff, Search, X } from 'lucide-react'
 import { ModalLayer } from './ModalLayer'
 import { Corrections } from './Corrections.jsx'
 import { changeParts } from './changeParts.js'
-import { currentSources, repairPreview, repairTicket } from './repair.js'
+import { currentSources, freshRepair, repairPreview, repairTicket } from './repair.js'
 import { publishScene } from './composition'
 import './repair.css'
 
@@ -35,6 +35,18 @@ export function RepairDesk({
   }
   const [limit, show] = useState(30)
   const preview = ticket && repairPreview(ticket, live, repair.projection)
+  const source = ticket && freshRepair(ticket, live) && live.records[ticket.index]
+  const [notice, setNotice] = useState('')
+  function confirmSpeaker() {
+    if (!source?.speakerReview || repair.blocked) return
+    try {
+      const next = repair.save(edit(live, ticket.index), true)
+      setTicket({ ...repairTicket(next, ticket.index), before: ticket.before })
+      setNotice('')
+    } catch (error) {
+      setNotice(error.message)
+    }
+  }
   const diff = ticket && changeParts(ticket.before, ticket.text)
   const stale = draft && draft.original !== live.records[draft.index]
   const busy = repair.blocked || stale
@@ -49,7 +61,9 @@ export function RepairDesk({
   }
   function send() {
     if (!preview || repair.blocked || !repairPreview(ticket, live, repair.projection)) return
-    repair.send(publishScene(preview, theme, false), ticket.index)
+    const scene = publishScene(preview, theme, false)
+    if (connected) repair.send(scene, ticket.index)
+    else setTicket({ ...ticket, rehearsal: scene })
     close()
   }
   const hits =
@@ -100,7 +114,7 @@ export function RepairDesk({
               className="repair-other"
               onClick={() => {
                 setDraft(null)
-                setTicket(null)
+                setLocalTicket(null)
               }}
             >
               <Search size={14} />
@@ -148,7 +162,15 @@ export function RepairDesk({
               </div>
             )}
             <p className="repair-note" role="status">
-              {!preview
+              {source?.speakerReview ? (
+                <>
+                  发言人待核对　{source.speaker}
+                  <button disabled={repair.blocked} onClick={confirmSpeaker}>
+                    {source.speaker ? '署名无误' : '保留未署名'}
+                  </button>
+                  {notice}
+                </>
+              ) : !preview
                 ? '来源已变化、受限或超过 100 字，暂不能上屏。'
                 : live.needsReview
                   ? '提纲仍待核对。本次只发送修正后的原话。'

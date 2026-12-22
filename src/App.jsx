@@ -777,7 +777,7 @@ export default function App() {
     }
     // Direct entry from a scene bypasses openModal. Snapshot the exact frame
     // before the first handshake so a late transcript cannot replace it.
-    if (modal === 'director' && !audienceConnected && !blackout) hold(frame)
+    if (modal === 'director' && !audienceConnected && !blackout) hold(held || frame)
     audienceWindow.current = win
     setAudienceConnected(true)
     say('投影窗口已打开，双击投影画面可全屏')
@@ -885,7 +885,7 @@ export default function App() {
           instant,
         }
   latest.current =
-    blackout || permission?.failed || (invalid && (held || quote || !infinite))
+    pendingRepair || blackout || permission?.failed || (invalid && (held || quote || !infinite))
       ? { blackout: true }
       : held || frame
   if (room.qr && latest.current.infinite) {
@@ -1955,21 +1955,26 @@ export default function App() {
             pending: pendingRepair,
             remember: rememberRepair,
             blocked: studio.repairBlocked,
-            save: (draft) => {
-              const next = studio.saveRepair(draft)
+            save: (draft, confirmSpeaker = false) => {
+              const next = studio.saveRepair(draft, confirmSpeaker)
               setQuote(null)
               hold(null)
-              if (audienceConnected) darken(true)
+              // Protect the first handshake too, even if no window exists yet.
+              darken(true)
               return next
             },
             send: (scene, index) => {
               const next = { scene: { ...scene, revision: Date.now() } }
+              if (!audienceConnected || !audienceWindow.current || audienceWindow.current.closed) {
+                say('投影已断开，请重新连接后确认')
+                return
+              }
               rememberRepair(null)
               sceneOrigins.current.set(next.scene, [live.records[index]])
               setQuote(next)
               hold({ quote: next, motion: visuals.motion, theme: scene.theme })
               darken(false)
-              say(audienceConnected ? '已发送校对原话，投影保持锁定' : '已切换到校对原话')
+              say('已发送校对原话，投影保持锁定')
             },
           }}
           inspect={(index) => {
