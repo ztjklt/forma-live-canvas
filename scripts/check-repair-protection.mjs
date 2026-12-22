@@ -220,6 +220,23 @@ try {
     await click('核对原文')
     assert.ok(await button('已核对，保留候选').isDisabled())
   })
+  await check(
+    '署名仍待核对时仅保存再手动恢复，不能展示修正数字',
+    true,
+    async ({ p, click, edit, connect }) => {
+      const a = await connect()
+      await edit()
+      await click('仅保存记录')
+      await a.locator('.audience-blackout').waitFor()
+      await p.locator('.dr-black').click()
+      await a.locator('.infinite-stage').waitFor()
+      assert.doesNotMatch(await a.locator('body').innerText(), /四十分钟|40分钟|减少80分钟/)
+      await click('核对原文')
+      await click('定位原文')
+      const studio = p.locator('.studio')
+      await studio.getByRole('button', { name: '保留未署名', exact: true }).waitFor()
+    },
+  )
 } finally {
   await browser.close()
 }
