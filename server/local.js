@@ -35,6 +35,22 @@ export const localSupport = () => ({
   whisper: !!modelDir() && existsSync(python),
   speakers: existsSync(embedding),
 })
+// JSON lines carry raw Chinese (ensure_ascii=False) and Node reads stdout as
+// UTF-8. Pin the child's encoding so Windows launches from Explorer (system
+// code page GBK, no PYTHONUTF8 in the environment) never turn words into U+FFFD.
+export function workerEnv() {
+  return {
+    ...process.env,
+    PYTHONIOENCODING: 'utf-8',
+    PYTHONUTF8: '1',
+    HF_HUB_OFFLINE: '1',
+    OMP_NUM_THREADS: '4',
+    OPENAI_API_KEY: '',
+    GEMINI_API_KEY: '',
+    DEEPSEEK_API_KEY: '',
+    DASHSCOPE_API_KEY: '',
+  }
+}
 export function createWorker(hints, groupSpeakers, onReady, onError) {
   const terms = glossary(hints)
   const child = spawn(
@@ -42,15 +58,7 @@ export function createWorker(hints, groupSpeakers, onReady, onError) {
     [join(root, 'server/local_asr.py'), modelDir(), ...(groupSpeakers ? [embedding] : [])],
     {
       stdio: ['pipe', 'pipe', 'ignore'],
-      env: {
-        ...process.env,
-        HF_HUB_OFFLINE: '1',
-        OMP_NUM_THREADS: '4',
-        OPENAI_API_KEY: '',
-        GEMINI_API_KEY: '',
-        DEEPSEEK_API_KEY: '',
-        DASHSCOPE_API_KEY: '',
-      },
+      env: workerEnv(),
     },
   )
   let stopped = false,

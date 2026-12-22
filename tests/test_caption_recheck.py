@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
-from server.local_asr import suspect_caption, recheck
+from server.local_asr import suspect_caption, meaningful, recheck
 
 
 class CaptionRecheck(unittest.TestCase):
@@ -20,3 +20,9 @@ class CaptionRecheck(unittest.TestCase):
         engine.transcribe.side_effect = ValueError()
         self.assertEqual(recheck(engine, None, convert, '中文字幕志愿者'), ('', '中文字幕志愿者'))
         self.assertEqual(recheck(engine, None, convert, '举办讲座'), ('举办讲座', None))
+
+    def test_punctuation_only_hallucinations_are_dropped(self):
+        for value in ('!!!', '???', '…', '◆?◆?◆?', '❖?❖?♡3❖?', '   ', ''):
+            self.assertFalse(meaningful(value))
+        for value in ('好', 'OK', '2026年', '第一点'):
+            self.assertTrue(meaningful(value))

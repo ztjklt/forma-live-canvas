@@ -9,6 +9,11 @@ import numpy as np
 from faster_whisper import WhisperModel
 from opencc import OpenCC
 
+# Node reads the JSON lines as UTF-8; force UTF-8 even when launched from
+# Windows Explorer with a GBK system code page and no PYTHONUTF8 in env.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 class Speakers:
     def __init__(self, path):
         import sherpa_onnx as so
@@ -102,6 +107,12 @@ def suspect_caption(text):
         r'(?:中文|文)?字幕志愿者(?:[一-龥]{2,5})?|字幕由Amaraorg社区提供|优优独播剧场YoYoTelevisionSeriesExclusive)+',
         letters, flags=re.I))
 
+# Silence and non-speech audio can decode to punctuation or symbol runs such as
+# "!!!" or "???". Require Han text or an alphanumeric word, not stray symbols
+# and isolated digits left over from mojibake.
+def meaningful(text):
+    return bool(re.search(r'[一-龥]|[0-9A-Za-z]{2}', text))
+
 def recheck(engine, audio, simplify, original):
     if not suspect_caption(original):
         return original, None
@@ -110,7 +121,7 @@ def recheck(engine, audio, simplify, original):
             condition_on_previous_text=False, without_timestamps=False, no_speech_threshold=.45,
             repetition_penalty=1.12)
         recovered = simplify.convert(''.join(s.text for s in region if s.avg_logprob > -1)).strip()
-        if recovered and not suspect_caption(recovered):
+        if meaningful(recovered) and not suspect_caption(recovered):
             return '', recovered
     except (RuntimeError, ValueError):
         pass
@@ -135,6 +146,8 @@ if __name__ == '__main__':
             condition_on_previous_text=False, without_timestamps=True, no_speech_threshold=.55,
             repetition_penalty=1.05)
         text = simplify.convert(''.join(s.text for s in region if s.avg_logprob > -1.25)).strip()
+        if not meaningful(text):
+            text = ''
         tentative = None
         if mode == 'final':
             text, tentative = recheck(engine, audio, simplify, text)
