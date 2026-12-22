@@ -3,6 +3,7 @@ import { mapSetting, topicTiming } from './stageMotion.js'
 import { InkStage } from './InkStage.jsx'
 import { nativeTheme } from './visualIdentity.js'
 import { audition } from './launch.js'
+import { freshRepair } from './repair.js'
 import { captionChannel } from './fieldVoice.js'
 import { VoiceDemo, bookFair } from './VoiceDemo.jsx'
 import { ConversationDemo } from './ConversationDemo.jsx'
@@ -211,10 +212,16 @@ export default function App() {
     const artwork = arrange(sampleRows).find((item) => item.kind === 'illustration')
     return artwork ? { scene: publishScene(artwork, visuals.theme) } : null
   })
+  const [savedRepair, rememberRepair] = useState(null)
   const sceneOrigins = useRef(new WeakMap())
   const [held, hold] = useState(null)
   const [blackout, darken] = useState(false)
   function toggleBlackout() {
+    if (blackout && pendingRepair) {
+      say('有校对原话待核对，请在工作台继续核对或仅保存记录')
+      if (!modal) openModal('director')
+      return
+    }
     if (!blackout) hold(held || frame)
     darken(!blackout)
   }
@@ -271,6 +278,10 @@ export default function App() {
     },
   })
   const live = isAudience ? projected : studio.session
+  const pendingRepair = live && savedRepair && freshRepair(savedRepair, live) ? savedRepair : null
+  useLayoutEffect(() => {
+    if (savedRepair && !pendingRepair) rememberRepair(null)
+  }, [savedRepair, pendingRepair])
   const hidden = !!studio.desk.hideNames
   const safeLive = studio.projection?.fallback || live
   const displayMap = useMemo(
@@ -1941,6 +1952,8 @@ export default function App() {
             projection: studio.projection,
             rows: studio.shadow.current?.rows || [],
             origins: sceneOrigins.current,
+            pending: pendingRepair,
+            remember: rememberRepair,
             blocked: studio.repairBlocked,
             save: (draft) => {
               const next = studio.saveRepair(draft)
@@ -1951,6 +1964,7 @@ export default function App() {
             },
             send: (scene, index) => {
               const next = { scene: { ...scene, revision: Date.now() } }
+              rememberRepair(null)
               sceneOrigins.current.set(next.scene, [live.records[index]])
               setQuote(next)
               hold({ quote: next, motion: visuals.motion, theme: scene.theme })

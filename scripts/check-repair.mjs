@@ -39,7 +39,15 @@ try {
     await p.keyboard.press('Enter')
     await p.waitForTimeout(250)
     assert.equal((await a.locator('body').innerText()).trim(), '')
-    if (delta === 80) await click('再改一下')
+    if (delta === 80) {
+      await click('退出校对')
+      await click('退出工作台')
+      await click('讲者工作台')
+      await click('继续核对')
+      assert.equal(await p.locator('.repair-delta ins').innerText(), '四十')
+      assert.equal((await a.locator('body').innerText()).trim(), '')
+      await click('再改一下')
+    }
   }
   await click('确认原话上屏')
   await a

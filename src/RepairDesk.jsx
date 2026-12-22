@@ -25,10 +25,14 @@ export function RepairDesk({
 }) {
   const [ids] = useState(() => currentSources(frame, live, repair.projection, repair.rows, repair.origins))
   const [draft, setDraft] = useState(() =>
-    ids.length === 1 && live.records[ids[0]] ? edit(live, ids[0]) : null,
+    !repair.pending && ids.length === 1 && live.records[ids[0]] ? edit(live, ids[0]) : null,
   )
   const [query, search] = useState('')
-  const [ticket, setTicket] = useState(null)
+  const [ticket, setLocalTicket] = useState(repair.pending)
+  function setTicket(next) {
+    repair.remember(next)
+    setLocalTicket(next)
+  }
   const [limit, show] = useState(30)
   const preview = ticket && repairPreview(ticket, live, repair.projection)
   const diff = ticket && changeParts(ticket.before, ticket.text)
@@ -153,6 +157,15 @@ export function RepairDesk({
                     : '尚未连接投影，仅在本机查看。'}
             </p>
             <div className="edit-row">
+              <button
+                className="repair-dismiss"
+                onClick={() => {
+                  setTicket(null)
+                  close()
+                }}
+              >
+                仅保存记录
+              </button>
               <button
                 onClick={() =>
                   live.records === ticket.records ? setDraft(edit(live, ticket.index)) : setTicket(null)

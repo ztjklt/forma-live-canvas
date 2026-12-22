@@ -497,16 +497,18 @@ export function Director({
                 <i />
                 {blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
               </strong>
-              {live && records.length > 0 && <button className="repair-trigger" onClick={() => open('repair')}>
-                <FileSearch size={15}/> 查原话纠错
-              </button>}
+              {live && records.length > 0 && (
+                <button className="repair-trigger" onClick={() => open('repair')}>
+                  <FileSearch size={15} /> {repair.pending ? '继续核对' : '查原话纠错'}
+                </button>
+              )}
               {connected || blackout ? (
                 <button
                   className="dr-black"
                   aria-keyshortcuts="B"
                   aria-pressed={blackout}
                   title="仅让独立投影黑屏，保留当前画面 · B"
-                  onClick={toggleBlackout}
+                  onClick={blackout && repair.pending ? () => open('repair') : toggleBlackout}
                 >
                   <MonitorOff size={14} />
                   {blackout ? '恢复投影' : '临时黑屏'}
@@ -821,8 +823,20 @@ export function Director({
           <span>{item?.text || item?.points?.join(' · ') || item?.label || '尚未收到内容'}</span>
         </div>
       </div>
-      {panel === 'repair' && <RepairDesk live={live} frame={frame} repair={repair} connected={connected}
-        blackout={blackout} withdraw={toggleBlackout} theme={mode} close={()=>open('')} recording={recording} stop={stop}/>}
+      {panel === 'repair' && (
+        <RepairDesk
+          live={live}
+          frame={frame}
+          repair={repair}
+          connected={connected}
+          blackout={blackout}
+          withdraw={toggleBlackout}
+          theme={mode}
+          close={() => open('')}
+          recording={recording}
+          stop={stop}
+        />
+      )}
       {panel === 'styles' && (
         <VisualLab
           theme={mode}
