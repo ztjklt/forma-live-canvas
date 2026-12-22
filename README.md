@@ -314,14 +314,25 @@ M0 / M1 已接入本机并行核对，默认关闭。可查看 [79 秒关键片�
 
 ### 本机语音和观点整理
 
-在 macOS 上复现本机听写环境可用以下命令。Python 依赖和权重独立于可携带的 HTML。
+Python 依赖和权重独立于可携带的 HTML。虚拟环境解释器路径各平台不同：macOS/Linux 为 `.venv/bin/python`，Windows 为 `.venv\Scripts\python.exe`，启动脚本会自动探测。
+
+macOS / Linux：
 
 ```sh
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python -r requirements-local.txt
 ```
 
-- 安装 [faster-whisper 中文可用的多语种权重](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo)到 `.models/whisper`，或在启动服务前用环境变量 `FORMA_ASR_PATH` 指向完整模型目录。服务也能读取本机对应的 Hugging Face 缓存。Apple Silicon 默认用 MPS，若设备不支持可设 `FORMA_ASR_DEVICE=cpu`。
+Windows（PowerShell，先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)）：
+
+```powershell
+uv venv .venv --python 3.12
+uv pip install --python .venv\Scripts\python.exe -r requirements-local.txt
+```
+
+Windows 的语音合成重建脚本 `scripts/audio.mjs` 改用系统自带的 SAPI 中文语音（无需 macOS 的 `say`），需先安装 FFmpeg。API 密钥在 Windows 上存入系统凭据管理器（Credential Manager），macOS 存钥匙串，均不写入前端。
+
+- 安装 [faster-whisper 中文可用的多语种权重](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo)到 `.models/whisper`，或在启动服务前用环境变量 `FORMA_ASR_PATH` 指向完整模型目录。服务也能读取本机对应的 Hugging Face 缓存。Apple Silicon 默认用 MPS，Windows 与其它设备默认用 CPU/int8，可用 `FORMA_ASR_DEVICE` 覆盖。
 - 分人选项还需要 [3D-Speaker ONNX 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_large_sv_zh-cn_3dspeaker_16k.onnx)，存为 `.models/speaker.onnx`。参考 [sherpa-onnx 示例](https://github.com/k2-fsa/sherpa-onnx/blob/master/python-api-examples/speaker-identification-with-vad-dynamic.py)。每次收音单独按声音特征聚类，最多 6 个匿名编号，声纹向量只在工作进程内保留。短句、回声和重叠发言容易错分。
 - 本机运行 Ollama 并安装 Qwen3 GGUF 模型即可启用千问。此次使用 `qwen3:4b-instruct-2507-q4_K_M`。程序只询问本机 11434 端口的已有模型，不自动拉取权重。参见 [Ollama 结构化输出](https://docs.ollama.com/capabilities/structured-outputs)。没有可用模型时仍能输入提纲或选「原文摘录」。
 - [中文转写评测](./中文转写评测.md)记录样例成绩和实录验收建议。

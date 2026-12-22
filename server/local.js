@@ -8,7 +8,15 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const speechHome = process.env.ZHIYU_SPEECH_HOME || root
-const python = join(speechHome, '.venv/bin/python')
+// Windows venv puts the interpreter in Scripts/, macOS/Linux in bin/.
+// Resolve against speechHome so the desktop app's relocated Speech dir also works.
+const python =
+  [
+    join(speechHome, '.venv/Scripts/python.exe'),
+    join(speechHome, '.venv/bin/python'),
+    join(speechHome, '.venv/bin/python3'),
+  ].find(existsSync) ||
+  join(speechHome, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')
 const embedding = join(speechHome, '.models/speaker.onnx')
 function modelDir() {
   const cached = join(

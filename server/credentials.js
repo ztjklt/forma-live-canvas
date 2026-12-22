@@ -2,15 +2,21 @@ import { spawnSync } from 'node:child_process'
 import { dashHost } from './funAsr.js'
 const service = 'Forma Canvas · API'
 // Only inspect existence. Never request password output or capture any attributes.
+// macOS reads the Keychain via /usr/bin/security; other platforms are probed
+// through the native keyring inside macEntries()/vault.load(), so defer to it.
 export function savedProviders() {
-  if (process.platform !== 'darwin') return []
-  return Object.keys(names).filter(
-    (p) =>
-      spawnSync('/usr/bin/security', ['find-generic-password', '-s', service, '-a', p], {
-        stdio: 'ignore',
-        timeout: 1500,
-      }).status === 0,
-  )
+  if (process.platform === 'darwin') {
+    return Object.keys(names).filter(
+      (p) =>
+        spawnSync('/usr/bin/security', ['find-generic-password', '-s', service, '-a', p], {
+          stdio: 'ignore',
+          timeout: 1500,
+        }).status === 0,
+    )
+  }
+  // Windows Credential Manager / Linux Secret Service: macEntries() returns live
+  // entries and vault.load() probes each one, so no pre-discovery is needed here.
+  return null
 }
 const names = {
   aliyun: 'DASHSCOPE_API_KEY',
@@ -25,11 +31,17 @@ const endpoints = {
 }
 
 // Use native bindings so a key is never put on a command line or in a file served by Vite.
+// @napi-rs/keyring uses Keychain on macOS, Credential Manager on Windows,
+// and Secret Service on Linux. Keep the old name (macEntries) for compatibility.
 export async function macEntries() {
-  if (process.platform !== 'darwin') return null
   try {
     const { AsyncEntry } = await import('@napi-rs/keyring')
-    return Object.fromEntries(Object.keys(names).map((p) => [p, new AsyncEntry(service, p)]))
+    const entries = Object.fromEntries(Object.keys(names).map((p) => [p, new AsyncEntry(service, p)]))
+    // Linux headless systems often have no Secret Service; probe before using.
+    if (process.platform === 'linux') {
+      await entries.deepseek.getPassword().catch(() => null)
+    }
+    return entries
   } catch {
     return null
   }

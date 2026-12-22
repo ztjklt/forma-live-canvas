@@ -1,8 +1,30 @@
-// Rebuild the fictional interview on macOS using its built-in Chinese voices.
+// Rebuild the fictional interview using built-in Chinese voices (macOS `say` / Windows SAPI).
 import { execFileSync as run } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const win = process.platform === 'win32'
+// macOS voices; on Windows SAPI uses a single zh-CN voice selected below.
+const voice = (who) => (who ? 'Tingting' : 'Reed (中文（中国大陆）)')
+const speak = (path, text, who) => {
+  if (win) {
+    // System.Speech via PowerShell; writes WAV. Chinese voice name varies by install,
+    // so pick the first installed voice matching zh-CN with a graceful fallback.
+    const ps = [
+      'Add-Type -AssemblyName System.Speech',
+      '$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer',
+      '$voice = $synth.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like "zh-*" } | Select-Object -First 1',
+      'if ($voice) { $synth.SelectVoice($voice.VoiceInfo.Name) }',
+      `$synth.SetOutputToWaveFile('${path.replace(/'/g, "''")}')`,
+      `$synth.Speak([System.Text.Encoding]::UTF8.GetString([byte[]]@(${Array.from(Buffer.from(text, 'utf8')).join(',')})))`,
+      '$synth.Dispose()',
+    ].join('; ')
+    run('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps])
+  } else {
+    run('say', ['-v', voice(who), '-r', who ? '208' : '197', '-o', path, text])
+  }
+}
 
 const lines = [
   ['root', 0, '当人工智能也能画画、写作，人类的创造力还独特吗？今天我们从一幅画聊起。'],
@@ -26,16 +48,8 @@ const transcript = []
 let start = 0
 try {
   for (const [i, [node, who, text]] of lines.entries()) {
-    const path = join(cache, i + '.aiff')
-    run('say', [
-      '-v',
-      who ? 'Tingting' : 'Reed (中文（中国大陆）)',
-      '-r',
-      who ? '208' : '197',
-      '-o',
-      path,
-      text,
-    ])
+    const path = join(cache, win ? i + '.wav' : i + '.aiff')
+    speak(path, text, who)
     const buf = run('ffmpeg', [
       '-loglevel',
       'error',
