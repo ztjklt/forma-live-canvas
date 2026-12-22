@@ -34,7 +34,8 @@
   background: var(--voice-halo);
   border-radius: 0.75em;
   box-shadow: 0 0 0.6em 0.28em var(--voice-halo);
-  opacity: 0.94;
+  opacity: 0.98;
+  border: 1px solid color-mix(in srgb, var(--f-ink) 11%, transparent);
 }
 .voice-lines,
 .voice-line,
@@ -43,7 +44,7 @@
   white-space: pre;
 }
 .voice-previous {
-  opacity: 0.76;
+  opacity: 0.86;
 }
 .voice-line > span {
   display: inline-block;

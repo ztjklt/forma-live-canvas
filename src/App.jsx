@@ -350,7 +350,7 @@ export default function App() {
       <Captions size={17} />
       <span>
         {previewOnly ? '讲者字幕' : '字幕上屏'}
-        {captionsOn ? (suspended ? ' · 暂停' : ' · 开') : ''}
+        {captionsOn ? (suspended ? ' · 暂停' : ' · 开') : ' · 关'}
       </span>
     </button>
   )
@@ -1318,7 +1318,7 @@ export default function App() {
     const id = crypto.randomUUID()
     startCanvas({ ...bookFair(0), id, startExploring: true })
     toggleSide(false)
-    setCaptionSession(id + '/on')
+    setCaptionSession(null)
   }
   function startCanvas(data) {
     resetPlayback()

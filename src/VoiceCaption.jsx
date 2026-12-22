@@ -19,7 +19,11 @@ function place(root, camera) {
         h: r.height,
       })
   }
-  return voicePosition(camera, extras)
+  // A resize can arrive before the canvas camera catches up. Keep the
+  // caption wholly inside both surfaces during that frame.
+  const width = Math.min(bounds.width, camera.width)
+  const height = Math.min(bounds.height, camera.height)
+  return voicePosition({ ...camera, width, height }, extras)
 }
 
 export const VoiceCaption = memo(function VoiceCaption({ channel, cameraRef, root }) {
@@ -61,19 +65,22 @@ export const VoiceCaption = memo(function VoiceCaption({ channel, cameraRef, roo
       position()
     }
     const windows = new MutationObserver(trackWindow)
+    const resize = new ResizeObserver(() => position())
     cameraRef.current = (info) => {
       // The parent stage ref is attached after this child's layout effect.
       if (!camera) {
         main = root.current?.closest('main')
         if (main) windows.observe(main, { childList: true })
+        if (root.current) resize.observe(root.current)
         trackWindow()
       }
+      const resized = info.width !== camera?.width || info.height !== camera?.height
       const changed = info.world.activeId !== camera?.world.activeId
       camera = info
       if (!latest) return
       // Count from the correction, not the beginning of a long draft.
       if (changed && latest.final && Date.now() - latest.settledAt > 1350) return clear()
-      if (info.settled || !box || voiceOverlap(info, box)) position()
+      if (resized || info.settled || !box || voiceOverlap(info, box)) position()
     }
     const unsubscribe = channel.subscribe((event) => {
       if (event.clear) return clear()
@@ -124,6 +131,7 @@ export const VoiceCaption = memo(function VoiceCaption({ channel, cameraRef, roo
       expiry = setTimeout(clear, ms)
     })
     return () => {
+      resize.disconnect()
       windows.disconnect()
       panel.disconnect()
       cancelAnimationFrame(placement)
