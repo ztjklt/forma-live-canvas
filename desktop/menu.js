@@ -1,6 +1,13 @@
+// Electron accelerators use Cmd on macOS and Control elsewhere.
+export const shortcut = (key) =>
+  process.platform === 'darwin' ? key : key.replace(/Cmd/g, 'Ctrl')
+
 export function menus(run) {
-  const command = (label, key, id) => ({ label, accelerator: key, click: () => run(id) })
+  const isMac = process.platform === 'darwin'
+  const mod = shortcut
+  const command = (label, key, id) => ({ label, accelerator: mod(key), click: () => run(id) })
   const sep = { type: 'separator' }
+  const macOnly = (item) => (isMac ? [item] : [])
   return [
     {
       label: '织语',
@@ -10,12 +17,12 @@ export function menus(run) {
         command('模型设置…', 'Cmd+,', 'ai'),
         command('用量与费用…', 'Shift+Cmd+U', 'usage'),
         sep,
-        { role: 'services', label: '服务' },
-        sep,
-        { role: 'hide', label: '隐藏织语' },
-        { role: 'hideOthers', label: '隐藏其他应用' },
-        { role: 'unhide', label: '显示全部' },
-        sep,
+        ...macOnly({ role: 'services', label: '服务' }),
+        ...(isMac ? [sep] : []),
+        ...macOnly({ role: 'hide', label: '隐藏织语' }),
+        ...macOnly({ role: 'hideOthers', label: '隐藏其他应用' }),
+        ...macOnly({ role: 'unhide', label: '显示全部' }),
+        ...(isMac ? [sep] : []),
         { role: 'quit', label: '退出织语' },
       ],
     },
@@ -65,7 +72,7 @@ export function menus(run) {
         { role: 'zoom', label: '缩放' },
         { role: 'togglefullscreen', label: '切换全屏' },
         sep,
-        { role: 'front', label: '全部置于前台' },
+        ...macOnly({ role: 'front', label: '全部置于前台' }),
       ],
     },
     { label: '帮助', submenu: [command('快捷键与说明', 'Cmd+/', 'help')] },

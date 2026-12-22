@@ -2,6 +2,7 @@ import { app, BrowserWindow, Menu, dialog, session, shell, systemPreferences, sc
 import { join } from 'node:path'
 import { menus } from './menu.js'
 
+const isMac = process.platform === 'darwin'
 app.setName('织语')
 const root = app.getAppPath()
 let service, studio, audience
@@ -39,8 +40,8 @@ function createStudio() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#f7f1e7',
-    titleBarStyle: 'hidden',
-    trafficLightPosition: { x: 18, y: 24 },
+    titleBarStyle: isMac ? 'hidden' : 'default',
+    ...(isMac ? { trafficLightPosition: { x: 18, y: 24 } } : {}),
     webPreferences: {
       preload: join(root, 'desktop/preload.cjs'),
       sandbox: true,
@@ -140,7 +141,10 @@ function installSession() {
     if (permission === 'fullscreen') return reply(!!details.isMainFrame && canPresent(web))
     if (!trusted(web, permission) || !details.isMainFrame || details.mediaTypes?.join() !== 'audio')
       return reply(false)
-    systemPreferences.askForMediaAccess('microphone').then(reply, () => reply(false))
+    // macOS needs an explicit TCC prompt; Windows grants media via the normal
+    // Electron permission flow, so accept here and let the OS handle consent.
+    if (isMac) systemPreferences.askForMediaAccess('microphone').then(reply, () => reply(false))
+    else reply(true)
   })
 }
 async function start() {

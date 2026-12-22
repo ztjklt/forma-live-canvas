@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { serveDesktop } from '../desktop/service.js'
-import { menus } from '../desktop/menu.js'
+import { menus, shortcut } from '../desktop/menu.js'
 import { makeMeter } from '../server/usage.js'
 
 function temp(t) {
@@ -67,7 +67,8 @@ test('Desktop menu dispatches all five focus targets, usage and projection comma
     .flatMap((entry) => entry.submenu)
     .filter((entry) => entry.accelerator)
   assert.equal(new Set(commands.map((c) => c.accelerator)).size, commands.length)
-  for (const key of ['Cmd+0', 'Cmd+1', 'Cmd+2', 'Cmd+3', 'Cmd+4', 'Shift+Cmd+U', 'Shift+Cmd+P']) {
+  const keys = ['Cmd+0', 'Cmd+1', 'Cmd+2', 'Cmd+3', 'Cmd+4', 'Shift+Cmd+U', 'Shift+Cmd+P'].map(shortcut)
+  for (const key of keys) {
     commands.find((c) => c.accelerator === key).click()
   }
   assert.deepEqual(log, ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'usage', 'audience'])

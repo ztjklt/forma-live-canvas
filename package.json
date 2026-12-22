@@ -14,6 +14,8 @@
     "check:writer": "node scripts/check-writer.mjs",
     "build:mac": "vite build --mode desktop --outDir release/site && node scripts/icons.mjs && node scripts/build-mac.mjs",
     "install:mac": "node scripts/install-mac.mjs",
+    "install:win": "npm install @napi-rs/keyring-win32-x64-msvc@2.1.2 --no-save",
+    "build:win": "vite build --mode desktop --outDir release/site && node scripts/icons-win.mjs && node scripts/build-win.mjs",
     "check:ui": "node scripts/check-ui.mjs"
   },
   "dependencies": {
