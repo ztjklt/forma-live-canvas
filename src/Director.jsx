@@ -1,3 +1,4 @@
+import { RepairDesk } from './RepairDesk'
 import { ModalLayer } from './ModalLayer'
 import { useArtMist } from './useArtMist.js'
 import { ThemeMark } from './ThemeMark.jsx'
@@ -101,6 +102,7 @@ export function Director({
   restoreSample,
   handset,
   inspect,
+  repair,
   desk,
   setDesk,
   saveState,
@@ -256,7 +258,8 @@ export function Director({
       (!!live?.needsReview && item?.kind === 'atlas' && !route.wasReview))
   const anchor = sourcesFor(item, live).at(-1)
   const approval = review ? JSON.stringify([item.id, review, draft, records[review.after]]) : null
-  const pending = !!review && confirmed !== approval
+  const pending = !!review && (review.attribution || confirmed !== approval)
+  const rehearsal = !connected && repair.pending?.rehearsal
   const stars = desk.stars || []
   const toggleStar = (key) =>
     setDesk((old) => {
@@ -331,7 +334,7 @@ export function Director({
     }
     const shot = snapshot(draft, item, live, records)
     setDesk((old) => ({ ...old, history: [...(old.history || []), shot] }))
-    publish(draft, shot.at)
+    publish(draft, shot.at, sourcesFor(item, live))
     confirm(null)
     mark(item.id)
     if (extra) {
@@ -493,15 +496,20 @@ export function Director({
             <header>
               <strong>
                 <i />
-                {blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
+                {rehearsal ? '仅本机预演' : blackout ? '投影已黑屏' : connected ? '观众正在看' : '当前画面'}
               </strong>
+              {live && records.length > 0 && (
+                <button className="repair-trigger" onClick={() => open('repair')}>
+                  <FileSearch size={15} /> {repair.pending ? '继续核对' : '查原话纠错'}
+                </button>
+              )}
               {connected || blackout ? (
                 <button
                   className="dr-black"
                   aria-keyshortcuts="B"
                   aria-pressed={blackout}
                   title="仅让独立投影黑屏，保留当前画面 · B"
-                  onClick={toggleBlackout}
+                  onClick={blackout && repair.pending ? () => open('repair') : toggleBlackout}
                 >
                   <MonitorOff size={14} />
                   {blackout ? '恢复投影' : '临时黑屏'}
@@ -512,7 +520,9 @@ export function Director({
               )}
             </header>
             <div className="dr-monitor" data-screen="program">
-              {blackout ? (
+              {rehearsal ? (
+                <StageCard scene={rehearsal} />
+              ) : blackout ? (
                 <div className="dr-dark">
                   <MonitorOff size={28} />
                   观众看到纯黑画面
@@ -816,6 +826,20 @@ export function Director({
           <span>{item?.text || item?.points?.join(' · ') || item?.label || '尚未收到内容'}</span>
         </div>
       </div>
+      {panel === 'repair' && (
+        <RepairDesk
+          live={live}
+          frame={frame}
+          repair={repair}
+          connected={connected}
+          blackout={blackout}
+          withdraw={toggleBlackout}
+          theme={mode}
+          close={() => open('')}
+          recording={recording}
+          stop={stop}
+        />
+      )}
       {panel === 'styles' && (
         <VisualLab
           theme={mode}
@@ -957,6 +981,7 @@ export function Director({
               <button onClick={() => open('')}>返回预览</button>
               <button
                 className="dr-go"
+                disabled={review?.attribution}
                 onClick={() => {
                   confirm(approval)
                   open('')

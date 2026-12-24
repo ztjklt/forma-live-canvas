@@ -228,3 +228,20 @@ test('不同投影尺寸下避让标题、卡片、关系说明与二维码，�
   const world = layoutField(pair())
   assert.equal(voicePosition({ world, view: world.byId.get('b'), width: 400, height: 300, scale: 5 }), null)
 })
+
+test('字幕在连续缩放后保留边距，宽拉丁字母按实际占位换行', () => {
+  const world = { nodes: [], wires: [] }
+  for (const [width, height] of [
+    [1920, 1080],
+    [1280, 720],
+    [800, 533],
+    [375, 320],
+    [320, 210],
+  ]) {
+    const box = voicePosition({ world, width, height, view: { x: 0, y: 0 }, scale: 1 })
+    assert.ok(box && box.x - box.w / 2 >= 8 && box.y - box.h / 2 >= 8)
+    assert.ok(box.x + box.w / 2 <= width - 8 && box.y + box.h / 2 <= height - 8)
+    const { visible } = voiceLines('W'.repeat(60), box.columns, box.lines)
+    assert.ok(visible.every((line) => line.map((p) => p.word).join('').length <= box.columns))
+  }
+})

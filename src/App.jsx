@@ -3,6 +3,7 @@ import { mapSetting, topicTiming } from './stageMotion.js'
 import { InkStage } from './InkStage.jsx'
 import { nativeTheme } from './visualIdentity.js'
 import { audition } from './launch.js'
+import { freshRepair } from './repair.js'
 import { captionChannel } from './fieldVoice.js'
 import { VoiceDemo, bookFair } from './VoiceDemo.jsx'
 import { ConversationDemo } from './ConversationDemo.jsx'
@@ -211,9 +212,16 @@ export default function App() {
     const artwork = arrange(sampleRows).find((item) => item.kind === 'illustration')
     return artwork ? { scene: publishScene(artwork, visuals.theme) } : null
   })
+  const [savedRepair, rememberRepair] = useState(null)
+  const sceneOrigins = useRef(new WeakMap())
   const [held, hold] = useState(null)
   const [blackout, darken] = useState(false)
   function toggleBlackout() {
+    if (blackout && pendingRepair) {
+      say('有校对原话待核对，请在工作台继续核对或仅保存记录')
+      if (!modal) openModal('director')
+      return
+    }
     if (!blackout) hold(held || frame)
     darken(!blackout)
   }
@@ -270,6 +278,10 @@ export default function App() {
     },
   })
   const live = isAudience ? projected : studio.session
+  const pendingRepair = live && savedRepair && freshRepair(savedRepair, live) ? savedRepair : null
+  useLayoutEffect(() => {
+    if (savedRepair && !pendingRepair) rememberRepair(null)
+  }, [savedRepair, pendingRepair])
   const hidden = !!studio.desk.hideNames
   const safeLive = studio.projection?.fallback || live
   const displayMap = useMemo(
@@ -349,7 +361,7 @@ export default function App() {
       <Captions size={17} />
       <span>
         {previewOnly ? '讲者字幕' : '字幕上屏'}
-        {captionsOn ? (suspended ? ' · 暂停' : ' · 开') : ''}
+        {captionsOn ? (suspended ? ' · 暂停' : ' · 开') : ' · 关'}
       </span>
     </button>
   )
@@ -442,13 +454,14 @@ export default function App() {
     if (!isAudience && entryPoint === 'voice') startVoiceDemo()
     if (!isAudience && entryPoint === 'rhythm') studio.enter(conversationRehearsal())
     if (!isAudience && ['engine', 'explore'].includes(entryPoint)) {
-      studio.enter(entryPoint === 'explore' ? explorationRehearsal() : engineRehearsal())
+      const practice = import.meta.env.DEV && new URLSearchParams(location.search).has('repair')
+      studio.enter(entryPoint === 'explore' ? explorationRehearsal() : engineRehearsal(practice ? 9 : 2))
       if (
         document.documentElement.dataset.field === 'trial' ||
         ['on', 'preview'].includes(new URLSearchParams(location.search).get('engine'))
       ) {
         setInfinite(true)
-        setCanvasView(entryPoint === 'explore' ? null : { fit: true })
+        setCanvasView(practice || entryPoint === 'explore' ? null : { fit: true })
       }
     }
     if (!isAudience && entryPoint === 'topics') studio.enter(topicRehearsal())
@@ -764,7 +777,7 @@ export default function App() {
     }
     // Direct entry from a scene bypasses openModal. Snapshot the exact frame
     // before the first handshake so a late transcript cannot replace it.
-    if (modal === 'director' && !audienceConnected && !blackout) hold(frame)
+    if (modal === 'director' && !audienceConnected && !blackout) hold(held || frame)
     audienceWindow.current = win
     setAudienceConnected(true)
     say('投影窗口已打开，双击投影画面可全屏')
@@ -872,7 +885,7 @@ export default function App() {
           instant,
         }
   latest.current =
-    blackout || permission?.failed || (invalid && (held || quote || !infinite))
+    pendingRepair || blackout || permission?.failed || (invalid && (held || quote || !infinite))
       ? { blackout: true }
       : held || frame
   if (room.qr && latest.current.infinite) {
@@ -1316,7 +1329,7 @@ export default function App() {
     const id = crypto.randomUUID()
     startCanvas({ ...bookFair(0), id, startExploring: true })
     toggleSide(false)
-    setCaptionSession(id + '/on')
+    setCaptionSession(null)
   }
   function startCanvas(data) {
     resetPlayback()
@@ -1935,6 +1948,35 @@ export default function App() {
           infinite={infinite}
           restoreSample={(scene) => setQuote({ scene })}
           handset={handset}
+          repair={{
+            projection: studio.projection,
+            rows: studio.shadow.current?.rows || [],
+            origins: sceneOrigins.current,
+            pending: pendingRepair,
+            remember: rememberRepair,
+            blocked: studio.repairBlocked,
+            save: (draft, confirmSpeaker = false) => {
+              const next = studio.saveRepair(draft, confirmSpeaker)
+              setQuote(null)
+              hold(null)
+              // Protect the first handshake too, even if no window exists yet.
+              darken(true)
+              return next
+            },
+            send: (scene, index) => {
+              const next = { scene: { ...scene, revision: Date.now() } }
+              if (!audienceConnected || !audienceWindow.current || audienceWindow.current.closed) {
+                say('投影已断开，请重新连接后确认')
+                return
+              }
+              rememberRepair(null)
+              sceneOrigins.current.set(next.scene, [live.records[index]])
+              setQuote(next)
+              hold({ quote: next, motion: visuals.motion, theme: scene.theme })
+              darken(false)
+              say('已发送校对原话，投影保持锁定')
+            },
+          }}
           inspect={(index) => {
             closeModal()
             setQuote(null)
@@ -1958,8 +2000,9 @@ export default function App() {
           partial={studio.partial}
           warning={studio.warning}
           stop={studio.toggle}
-          publish={(slide, revision = Date.now()) => {
+          publish={(slide, revision = Date.now(), indices = []) => {
             const next = { scene: { ...slide, revision } }
+            if (live && indices.length) sceneOrigins.current.set(next.scene, indices.map(i => live.records[i]))
             setQuote(next)
             hold({ quote: next, motion: visuals.motion, theme: slide.theme })
             toggleSide(false)

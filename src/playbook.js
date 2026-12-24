@@ -137,14 +137,12 @@ export function sourcesFor(item, live) {
 export function reviewFor(item, live, checks) {
   if (!item || item.kind === 'idea' || item.kind === 'poll') return null
   const fromOutline = item.source === '画布提纲' || item.kind === 'focus'
-  if (live?.needsReview && fromOutline) return { reason: '原文已校对，提纲待复核' }
   const ids = sourcesFor(item, live)
+  const index = ids.find((i) => live?.records?.[i]?.speakerReview)
+  if (Number.isInteger(index)) return { after: index, attribution: true, reason: '请定位原文，逐段核对署名' }
+  if (live?.needsReview && fromOutline) return { reason: '原文已校对，提纲待复核' }
   for (const i of ids)
     if (checks.issues.has(i)) return { ...checks.issues.get(i), reason: '附近出现更正，请核对原话' }
-  if (live?.speech === 'whisper-speakers') {
-    const index = ids.find((i) => live.records?.[i]?.speakerReview)
-    if (Number.isInteger(index)) return { after: index, reason: '发言人待核对，请确认署名' }
-  }
   if (fromOutline && checks.issues.size) {
     const values = [item.label, ...(item.points || []), ...(item.bars || []).map((b) => b.count)].join(' ')
     const nums = new Set(values.match(numbers) || [])

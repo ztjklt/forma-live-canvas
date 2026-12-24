@@ -716,6 +716,8 @@ async function inspect(browser, server, size) {
   await flow('narrated', 'voice', async () => {
     assert.equal(await p.locator('.transcript').count(), 0)
     await hitTargets('narration', '.app-header, .voice-demo, .infinite-dock')
+    assert.equal(await btn('字幕上屏').getAttribute('aria-pressed'), 'false')
+    await click('字幕上屏')
     await click('两馆对比')
     await p.locator('.voice-caption').first().waitFor()
     await click('实时转写')

@@ -100,7 +100,11 @@ const emphatic =
 const protectedWord =
   /[甲乙丙丁戊己庚辛壬癸]馆|(?:并未|没有|不再|尚未|不能|不要|不会|未能|不是|已经|已)?(?:取消|开放|举办|确定|开始|通过|结束|签约|公布|完成|改期|延期)|(?:周|星期)[日天一二三四五六]|[0-9]+(?:[.,:]\d+)*\s*(?:%|％|万|亿)?(?:分钟|小时|公里|万元|个人|人次|天|元|人|个|座|场|点|年|月|日|米|秒|页|次|家|岁)?|[零一二三四五六七八九十百千万两〇]+(?:个人|分钟|小时|个|人|座|场|点|天|元|次)?/gu
 const pause = /^[，、。！？：；,.!?…）”」]/u
-const sizeOf = (word) => Array.from(word).reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.61 : 1), 0)
+const sizeOf = (word) =>
+  Array.from(word).reduce(
+    (n, c) => n + (/[MW@%]/.test(c) ? 1 : /[A-Z]/.test(c) ? 0.78 : /[\x20-\x7e]/.test(c) ? 0.61 : 1),
+    0,
+  )
 
 // Greedy from the start, so appending a syllable never rebalances prior
 // lines. Preserve numbers with their units and negations with the verb.
@@ -186,8 +190,8 @@ export function voiceOverlap({ world, view, width, height, scale }, box) {
 // Work in projected pixels. No zoom, reading or layout decision consumes
 // caption text or audio. A fixed footprint avoids jumping as words arrive.
 export function voicePosition({ world, view, mode, width, height, scale }, extras = []) {
-  const preferred = Math.round(clamp(Math.min(width / 59, height / 31), 16, 34))
-  const edge = Math.max(8, preferred * 0.65)
+  const preferred = Math.round(clamp(Math.min(width / 54, height / 29), 17, 36))
+  const edge = Math.max(8, preferred * 0.95)
   const space = width - 2 * edge
   if (space < 7 * preferred || height < 3 * preferred) return null
   const focusId = mode?.focusId || mode?.anchor?.primaryId || world.activeId
@@ -223,7 +227,7 @@ export function voicePosition({ world, view, mode, width, height, scale }, extra
     const gap = lines === 1 || compact ? pad + 1 : font * 1.08
     const columns = Math.min(cols, Math.floor(space / font - 2.5))
     const w = (columns + 2.5) * font,
-      h = (lines === 1 ? 1.75 : 3.6) * font
+      h = (lines === 1 ? 1.85 : 3.7) * font
     if (h > height - 2 * edge) continue
     let best,
       cost = Infinity
