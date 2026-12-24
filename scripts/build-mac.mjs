@@ -133,6 +133,7 @@ try {
     'minutes',
     'providers',
     'remote',
+    'setupGuide',
     'speech',
     'usage',
     'topicEvents',

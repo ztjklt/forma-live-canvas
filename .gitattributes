@@ -1,0 +1,2 @@
+# 测试样本按原始字节校验 SHA-256，必须保持 LF，避免 Windows 检出时转换成 CRLF
+*.ndjson text eol=lf
