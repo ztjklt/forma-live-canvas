@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
+import { buildAsrContext } from './asrContext.js'
 
 export const liveTurnSilenceMs = 420
+const contextMessage = (text) =>
+  text ? [{ role: 'user', content: [{ type: 'input_text', text }] }] : []
 
 // Use the Beijing workspace endpoint only. Workspace IDs are a single DNS label.
 export function dashHost(id) {
@@ -18,6 +21,7 @@ export function connectFun(env, hints, handlers, Remote = WebSocket) {
   let closed = false,
     last = -1,
     ready = false
+  const initial = typeof hints === 'string' ? buildAsrContext({ hints }) : hints || buildAsrContext()
   function command(action, payload) {
     socket.send(JSON.stringify({ header: { action, task_id, streaming: 'duplex' }, payload }))
   }
@@ -34,10 +38,9 @@ export function connectFun(env, hints, handlers, Remote = WebSocket) {
         max_sentence_silence: handlers.shortTurns ? liveTurnSilenceMs : 680,
         heartbeat: true,
         multi_threshold_mode_enabled: true,
+        ...(Object.keys(initial.hotwords || {}).length ? { hotwords: initial.hotwords } : {}),
       },
-      input: hints.trim()
-        ? { context: [{ role: 'user', content: [{ type: 'input_text', text: hints.trim() }] }] }
-        : {},
+      input: initial.funContext ? { context: contextMessage(initial.funContext) } : {},
     }),
   )
   socket.on('message', (raw) => {
@@ -79,6 +82,12 @@ export function connectFun(env, hints, handlers, Remote = WebSocket) {
     if (!closed) handlers.fail('百炼实时转写已中断，已确认的原文仍保留')
   })
   return {
+    // Fun-ASR-Realtime accepts continue-task to update input.context in flight.
+    // Instant hotwords are task-level only and stay as declared in run-task.
+    setContext(context) {
+      if (closed || !ready || socket.readyState !== 1) return
+      command('continue-task', { input: { context: contextMessage(context?.funContext) } })
+    },
     frame(buf) {
       if (ready && socket.readyState === 1) socket.send(buf)
     },

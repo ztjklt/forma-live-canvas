@@ -407,7 +407,7 @@ export function StudioSetup({ close, enter }) {
   )
 }
 
-function microphone(service, hints, report, finish, meter, review, clauses, captions) {
+function microphone(service, hints, report, finish, meter, review, clauses, captions, contextPayload) {
   let context,
     stream,
     link,
@@ -469,6 +469,7 @@ function microphone(service, hints, report, finish, meter, review, clauses, capt
         clauses,
         finish: close,
         report(item) {
+          if (item.final && contextPayload) link?.updateContext(contextPayload())
           if (item.reconnecting) reconnecting = true
           if (item.restart) reconnecting = false
           if (item.stopping) stopping = true
@@ -520,7 +521,37 @@ function microphone(service, hints, report, finish, meter, review, clauses, capt
     worker.port.postMessage('finish')
   }
   Promise.resolve().then(() => !closed && start())
-  return { cancel: () => close(), stop }
+  return {
+    cancel: () => close(),
+    stop,
+    updateContext(payload) {
+      link?.updateContext(payload)
+    },
+  }
+}
+
+// Only public finalized turns and the current outline may inform ASR decoding.
+function contextPayload(s, hints = '') {
+  if (!s) return { hints, recent: [], outline: [] }
+  const recent = (s.records || [])
+    .filter(
+      (r) =>
+        r &&
+        typeof r.text === 'string' &&
+        !r.private &&
+        !r.withdrawn &&
+        !r.partial &&
+        !r.draft &&
+        r.speakerReview == null &&
+        r.final !== false,
+    )
+    .slice(-3)
+    .map((r) => ({ text: r.text.slice(0, 120) }))
+  const outline = (s.outline || []).slice(0, 12).map((b) => ({
+    label: String(b.label || '').slice(0, 14),
+    points: (Array.isArray(b.points) ? b.points : []).slice(0, 2).map((p) => String(p || '').slice(0, 40)),
+  }))
+  return { hints: String(hints || '').slice(0, 600), recent, outline }
 }
 
 export function useStudio({
@@ -1002,6 +1033,7 @@ export function useStudio({
       }
     } finally {
       if (current.current) update({ pendingBatches: [...queue.current] })
+      capture.current?.updateContext?.(contextPayload(current.current, current.current?.hints))
       doing.current = false
       wait(false)
     }
@@ -1269,7 +1301,14 @@ export function useStudio({
     const args = [source.speech, source.hints, run, done]
     capture.current = file
       ? transcribeFile(file, ...args, { trial, review: source.review })
-      : microphone(...args, meter, source.review, ['on', 'preview'].includes(activeEngine.current), captions)
+      : microphone(
+          ...args,
+          meter,
+          source.review,
+          ['on', 'preview'].includes(activeEngine.current),
+          captions,
+          () => contextPayload(current.current, source.hints),
+        )
   }
   const previewBlocked = !!(correction || edit || draft)
   const blocked = !!state || thinking

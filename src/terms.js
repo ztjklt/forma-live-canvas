@@ -1,38 +1,38 @@
 // Corrections are explicit and session-scoped. A plain term is only a decoding hint.
 // No global phonetic replacements: "两组" can be an ordinary count.
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const validTerm = (s) =>
+  typeof s === 'string' &&
+  s.length >= 2 &&
+  s.length <= 24 &&
+  /[\p{Script=Han}A-Za-z]/u.test(s) &&
+  /^[\p{Script=Han}A-Za-z0-9](?:[\p{Script=Han}A-Za-z0-9·._+-]*[\p{Script=Han}A-Za-z0-9])?$/u.test(s)
+
 export function glossary(input = '') {
   const items = String(input)
-    .slice(0, 160)
+    .slice(0, 600)
     .split(/[,，、;；\n]/)
   const aliases = new Map()
   const names = new Set()
   for (const entry of items) {
     const [name, variants = ''] = entry.split(/[=＝]/, 2).map((v) => v.trim())
-    if (!name || name.length > 36) continue
+    if (!validTerm(name)) continue
     names.add(name)
-    if (!/^[\p{Script=Han}]{2,14}$/u.test(name)) continue
     for (const variant of variants.split(/[\/／]/).map((v) => v.trim())) {
-      if (!/^[\p{Script=Han}]{2,14}$/u.test(variant) || name === variant) continue
+      if (!validTerm(variant) || name === variant) continue
       aliases.set(variant, aliases.has(variant) && aliases.get(variant) !== name ? null : name)
     }
   }
   const keys = [...aliases.keys()]
     .filter((k) => !names.has(k) && aliases.get(k))
     .sort((a, b) => b.length - a.length)
-  const pattern = keys.length
-    ? new RegExp(
-        [...new Set([...keys, ...[...names].filter((n) => /^[\p{Script=Han}]{2,14}$/u.test(n))])]
-          .sort((a, b) => b.length - a.length)
-          .join('|'),
-        'gu',
-      )
-    : null
+  const pattern = keys.length ? new RegExp(keys.map(escapeRegExp).join('|'), 'gu') : null
   return {
+    names,
+    aliases,
     prompt: [...names].join('、'),
     correct: (text) =>
-      pattern && text
-        ? text.replace(pattern, (value) => (names.has(value) ? value : aliases.get(value) || value))
-        : text,
+      pattern && text ? text.replace(pattern, (value) => aliases.get(value) || value) : text,
   }
 }
 

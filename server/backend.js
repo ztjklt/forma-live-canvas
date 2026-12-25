@@ -337,7 +337,7 @@ export async function createBackend(
       ws.on('error', () => ws.close())
       ws.once('message', (raw, binary) => {
         if (binary || raw.length > 2000) return ws.close()
-        connectSpeech(ws, env, p, raw.toString().slice(0, 160), undefined, {
+        connectSpeech(ws, env, p, raw.toString().slice(0, 600), undefined, {
           preview: url.searchParams.get('live') === '1',
           review: supported.whisper && url.searchParams.get('review') === '1',
           clauses: url.searchParams.get('clauses') === '1',

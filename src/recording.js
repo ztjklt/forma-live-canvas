@@ -228,6 +228,13 @@ export function microphoneLink({
   }
   open()
   return {
+    updateContext(payload) {
+      if (closed || socket?.readyState !== 1) return
+      try {
+        const frame = JSON.stringify(payload)
+        if (frame.length <= 1900) socket.send('context:' + frame)
+      } catch {}
+    },
     frame(data) {
       if (closed || stopping || !running) return
       if (!local) {

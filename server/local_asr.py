@@ -98,6 +98,14 @@ def convert(raw):
 def send(data):
     print(json.dumps(data, ensure_ascii=False), flush=True)
 
+# hints can be a plain term list (legacy) or a full decoding prompt carrying
+# public finalized context. Do not duplicate the fixed prefix on a full prompt.
+def initial_prompt(hints):
+    text = (hints or '').strip()
+    if not text:
+        return '以下是普通话访谈，使用简体中文。'
+    return text if text.startswith('以下是普通话访谈') else '以下是普通话访谈，使用简体中文。涉及：' + text
+
 # Some interludes decode to stock subtitle credits. Check a whole-line
 # signature only. Preserve the original as a draft if the retry disagrees.
 def suspect_caption(text):
@@ -142,7 +150,7 @@ if __name__ == '__main__':
             continue
         mode = request.get('mode', 'final')
         region, _ = engine.transcribe(audio, language='zh', beam_size=1 if mode=='draft' else 3, temperature=0,
-            initial_prompt='以下是普通话访谈，使用简体中文。'+('' if mode=='draft' else request['hints']),
+            initial_prompt=initial_prompt('' if mode=='draft' else request.get('hints')),
             condition_on_previous_text=False, without_timestamps=True, no_speech_threshold=.55,
             repetition_penalty=1.05)
         text = simplify.convert(''.join(s.text for s in region if s.avg_logprob > -1.25)).strip()

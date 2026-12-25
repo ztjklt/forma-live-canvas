@@ -52,7 +52,7 @@ export function workerEnv() {
   }
 }
 export function createWorker(hints, groupSpeakers, onReady, onError) {
-  const terms = glossary(hints)
+  let terms = glossary(hints)
   const child = spawn(
     python,
     [join(root, 'server/local_asr.py'), modelDir(), ...(groupSpeakers ? [embedding] : [])],
@@ -90,18 +90,30 @@ export function createWorker(hints, groupSpeakers, onReady, onError) {
         msg.uncertainText = msg.text
         msg.text = ''
       }
-      const corrected = terms.correct(msg.text)
+      const correct = job.correct || terms.correct
+      const corrected = correct(msg.text)
       job.resolve(corrected === msg.text ? msg : { ...msg, text: corrected, heard: msg.text })
       job = null
     }
   })
   return {
     stop,
-    run(pcm, mode = 'final') {
+    // Refresh decoding context without restarting the Python worker.
+    setContext(context) {
+      if (stopped) return
+      terms =
+        context && typeof context === 'object'
+          ? { prompt: context.prompt || terms.prompt, correct: context.correct || terms.correct }
+          : glossary(context ?? '')
+    },
+    run(pcm, mode = 'final', promptOverride) {
       return new Promise((resolve, reject) => {
         if (stopped || job) return reject(new Error('worker unavailable'))
-        job = { resolve, reject }
-        child.stdin.write(JSON.stringify({ audio: pcm.toString('base64'), hints: terms.prompt, mode }) + '\n')
+        const active = terms
+        job = { resolve, reject, correct: active.correct }
+        child.stdin.write(
+          JSON.stringify({ audio: pcm.toString('base64'), hints: promptOverride || active.prompt, mode }) + '\n',
+        )
       })
     },
   }

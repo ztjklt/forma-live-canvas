@@ -5,6 +5,7 @@ import { createClauseStream, mathSignal } from './shortClauses.js'
 import { listening } from './listening.js'
 import { connectFun } from './funAsr.js'
 import { recognize } from './providers.js'
+import { buildAsrContext, parseContextFrame } from './asrContext.js'
 
 // Each frame is 100 ms of 24 kHz mono PCM16. Keep a little pre-roll for plosives.
 // A solo file can use longer phrases than the interactive mic. Keep
@@ -50,19 +51,20 @@ export function segmenter(push, commit, pause = 6, maxFrames = 125) {
   }
 }
 
-export function transcriptionSettings(hints) {
-  const keywords = hints
+export function transcriptionSettings(hints, context) {
+  const keywords = String(hints || '')
     .replace(/[<>]/g, ' ')
     .split(/[,，、；;\r\n]/)
     .map((s) => s.trim())
     .filter(Boolean)
     .slice(0, 20)
+  const guided = (context?.keywords || []).filter((k) => !/[<>\r\n]/.test(k)).slice(0, 20)
   return {
     model: 'gpt-live-transcribe',
     languages: ['zh-cn', 'en'],
     delay: 'low',
-    prompt: '以普通话为主的中文访谈、辩论或演讲，偶尔出现英文专有名词。使用简体中文。',
-    ...(keywords.length ? { keywords } : {}),
+    prompt: context?.prompt || '以普通话为主的中文访谈、辩论或演讲，偶尔出现英文专有名词。使用简体中文。',
+    ...(guided.length ? { keywords: guided } : keywords.length ? { keywords } : {}),
   }
 }
 
@@ -74,6 +76,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     jobs = 0,
     clock = 0
   const offline = provider === 'whisper' || provider === 'whisper-speakers'
+  let context = buildAsrContext({ hints })
   let upstream,
     frames = [],
     pending = 0,
@@ -152,7 +155,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     try {
       dash = connectFun(
         env,
-        hints,
+        context,
         {
           shortTurns: !!short,
           send(item) {
@@ -236,7 +239,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
           audio: {
             input: {
               format: { type: 'audio/pcm', rate: 24000 },
-              transcription: transcriptionSettings(hints),
+              transcription: transcriptionSettings(hints, context),
               turn_detection: null,
             },
           },
@@ -278,11 +281,31 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     send({ warning: '本机辅助听写暂不可用，云端转写仍在继续' })
   }
   if (options.review && !offline) second = worker(hints, false, () => {}, disableReview)
+  // Refresh decoding context on the same connection. OpenAI Realtime accepts
+  // session.update mid-session; Fun-ASR accepts continue-task; local workers
+  // read the new prompt on their next JSON-line request.
+  function applyContext(next) {
+    context = next
+    local?.setContext?.(context)
+    second?.setContext?.(context)
+    dash?.setContext?.(context)
+    if (upstream?.readyState === WebSocket.OPEN) {
+      tell({
+        type: 'session.update',
+        session: {
+          type: 'transcription',
+          audio: {
+            input: { transcription: transcriptionSettings(hints, context), turn_detection: null },
+          },
+        },
+      })
+    }
+  }
   async function timedReview(pcm) {
     let timer
     try {
       return await Promise.race([
-        second.run(pcm, 'review'),
+        second.run(pcm, 'review', context.prompt),
         new Promise((_, reject) => {
           timer = setTimeout(() => {
             reject(Error('review timeout'))
@@ -295,7 +318,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     }
   }
   const extra = listening({
-    run: (pcm, mode) => (audio ? timedReview(pcm) : (local || second).run(pcm, mode)),
+    run: (pcm, mode) => (audio ? timedReview(pcm) : (local || second).run(pcm, mode, context.prompt)),
     send,
     active: () => !done && !disabled,
     preview: (offline && options.preview) || geminiDraft,
@@ -333,11 +356,18 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
         byteCount = 0
         tell({ type: 'input_audio_buffer.commit' })
       } else if (!dash) {
+        // Capture the decoding context at commit time; a later refresh must not
+        // retroactively change a segment of audio that was recorded earlier.
+        const segmentContext = context
         queue = queue
           .then(async () => {
             if (done) return
             if (local) {
-              const { text, speaker, speakerReview, uncertainText, heard } = await local.run(pcm)
+              const { text, speaker, speakerReview, uncertainText, heard } = await local.run(
+                pcm,
+                'final',
+                segmentContext.prompt,
+              )
               if (uncertainText)
                 send({
                   review: uncertainText,
@@ -357,7 +387,13 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
                 at,
                 options.preview ? { ...details, ack: Math.round(to * 10) } : details,
               )
-            } else result(await (options.recognize || recognize)(env, pcm, hints), localId, undefined, at)
+            } else
+              result(
+                await (options.recognize || recognize)(env, pcm, segmentContext.prompt),
+                localId,
+                undefined,
+                at,
+              )
           })
           .catch(() => fail(local ? '本机听写失败，请重试' : 'Gemini 听写失败，请检查网络、模型权限和余额'))
       }
@@ -378,6 +414,9 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
         send({ elapsed: clock / 10, ack })
       }
       if (clock % 10 === 0 && !input.speaking) extra.tick(clock / 10)
+    } else if (!binary && buf.toString().startsWith('context:')) {
+      const parsed = parseContextFrame(buf.toString())
+      if (parsed) applyContext(buildAsrContext(parsed))
     } else if (local && !binary && buf.toString() === 'pace') queue.then(() => send({ more: true }))
     else if (!binary && buf.toString() === 'stop') {
       if (options.preview || options.review) send({ elapsed: clock / 10 })
