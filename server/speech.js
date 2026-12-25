@@ -14,6 +14,10 @@ export function phraseWindow(provider, live) {
   if (provider === 'whisper' && !live) return [15, 230]
   return [provider === 'whisper' || provider === 'whisper-speakers' ? 4 : 6, 125]
 }
+// Local Whisper is single-slot and CPU-bound. Merge adjacent queued segments
+// instead of cutting the session when the decoder falls behind.
+const MAX_LOCAL_PENDING = 6
+const MAX_MERGE_BYTES = 125 * 4800
 export function segmenter(push, commit, pause = 6, maxFrames = 125) {
   let leading = [],
     spoken = 0,
@@ -80,16 +84,18 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
   let upstream,
     frames = [],
     pending = 0,
+    tail = null,
+    backpressure = false,
     finishing = false,
     queue = Promise.resolve(),
     done = false
   const send = (data) => {
     if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(data))
   }
-  const fail = (message) => {
+  const fail = (message, code) => {
     if (done) return
     done = true
-    send({ error: message })
+    send({ error: message, ...(code ? { code } : {}) })
     client.close()
   }
   let timeout = setTimeout(() => fail('语音服务连接超时'), 15000)
@@ -107,6 +113,10 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
   const result = (text, id, speaker, at, details) => {
     send({ final: text.trim(), id, speaker, at, ...details })
     pending--
+    if (offline && backpressure && pending <= 2) {
+      backpressure = false
+      send({ backpressure: false, pending })
+    }
     end()
   }
   const tell = (data) => upstream?.readyState === WebSocket.OPEN && upstream.send(JSON.stringify(data))
@@ -349,7 +359,9 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     (at, to) => {
       const pcm = Buffer.concat(frames)
       frames = []
-      if (!dash && ++pending > 8) return fail('转写积压，请检查网络后重试')
+      if (!dash && ++pending > 8 && !offline)
+        return fail('转写积压，请检查网络后重试', 'asr_backpressure')
+      const localId = extra.commit(pcm, at, to)
       if (upstream) {
         starts.push(at)
         durations.push(byteCount / 48000)
@@ -359,45 +371,76 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
         // Capture the decoding context at commit time; a later refresh must not
         // retroactively change a segment of audio that was recorded earlier.
         const segmentContext = context
-        queue = queue
-          .then(async () => {
-            if (done) return
-            if (local) {
-              const { text, speaker, speakerReview, uncertainText, heard } = await local.run(
-                pcm,
-                'final',
-                segmentContext.prompt,
-              )
-              if (uncertainText)
-                send({
-                  review: uncertainText,
-                  captionCheck: true,
-                  at,
-                  to,
-                  warning: '发现疑似无关字幕，已单独保留在「长段复听」，未送入画布。',
-                })
-              const details = {
-                ...(provider === 'whisper-speakers' ? { to, speakerReview } : {}),
-                ...(heard ? { heard } : {}),
-              }
-              result(
-                text,
-                localId,
-                speaker,
-                at,
-                options.preview ? { ...details, ack: Math.round(to * 10) } : details,
-              )
-            } else
-              result(
-                await (options.recognize || recognize)(env, pcm, segmentContext.prompt),
-                localId,
-                undefined,
-                at,
-              )
-          })
-          .catch(() => fail(local ? '本机听写失败，请重试' : 'Gemini 听写失败，请检查网络、模型权限和余额'))
+        const mergeable =
+          offline &&
+          pending >= MAX_LOCAL_PENDING &&
+          tail &&
+          !tail.started &&
+          tail.pcm.length + pcm.length <= MAX_MERGE_BYTES
+        if (mergeable) {
+          tail.pcm = Buffer.concat([tail.pcm, pcm])
+          tail.to = to
+          pending--
+          if (!backpressure) {
+            backpressure = true
+            send({
+              backpressure: true,
+              pending,
+              warning: '本机听写繁忙，已合并相邻语句，请稍候',
+            })
+          }
+        } else {
+          const task = { pcm, at, to, localId, started: false }
+          if (offline) tail = task
+          if (offline && pending >= MAX_LOCAL_PENDING && !backpressure) {
+            backpressure = true
+            send({
+              backpressure: true,
+              pending,
+              warning: '本机听写繁忙，正在排队处理，请稍候',
+            })
+          }
+          queue = queue
+            .then(async () => {
+              if (done) return
+              task.started = true
+              if (tail === task) tail = null
+              if (local) {
+                const { text, speaker, speakerReview, uncertainText, heard } = await local.run(
+                  task.pcm,
+                  'final',
+                  segmentContext.prompt,
+                )
+                if (uncertainText)
+                  send({
+                    review: uncertainText,
+                    captionCheck: true,
+                    at: task.at,
+                    to: task.to,
+                    warning: '发现疑似无关字幕，已单独保留在「长段复听」，未送入画布。',
+                  })
+                const details = {
+                  ...(provider === 'whisper-speakers' ? { to: task.to, speakerReview } : {}),
+                  ...(heard ? { heard } : {}),
+                }
+                result(
+                  text,
+                  task.localId,
+                  speaker,
+                  task.at,
+                  options.preview ? { ...details, ack: Math.round(task.to * 10) } : details,
+                )
+              } else
+                result(
+                  await (options.recognize || recognize)(env, task.pcm, segmentContext.prompt),
+                  task.localId,
+                  undefined,
+                  task.at,
+                )
+            })
+            .catch(() => fail(local ? '本机听写失败，请重试' : 'Gemini 听写失败，请检查网络、模型权限和余额'))
+        }
       }
-      const localId = extra.commit(pcm, at, to)
     },
     ...(geminiDraft ? [10, 230] : phraseWindow(provider, options.preview)),
   )
@@ -426,7 +469,10 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
       dash?.finish()
       end()
       clearTimeout(timeout)
-      if (!done) timeout = setTimeout(() => fail('等待最后一句转写超时'), 40000)
+      // CPU int8 inference plus optional caption recheck can take ~15s per
+      // merged segment, so scale the drain window with the local backlog.
+      const drainMs = offline ? Math.max(45000, (pending + jobs) * 20000) : 40000
+      if (!done) timeout = setTimeout(() => fail('等待最后一句转写超时'), drainMs)
     } else fail('音频格式无效')
   })
   client.on('error', () => client.close())
