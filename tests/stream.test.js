@@ -174,9 +174,9 @@ test('Speaker review and original segment end are restricted to local diarized f
         }
       },
     })
-    for (const duration of [5, 19, 55, 20]) {
+    for (const duration of provider === 'whisper' ? [8, 22, 60, 24] : [5, 19, 55, 20]) {
       s.feed(duration)
-      s.feed(4, 0)
+      s.feed(provider === 'whisper' ? 8 : 4, 0)
     }
     const ended = once(s, 'close')
     s.stop()

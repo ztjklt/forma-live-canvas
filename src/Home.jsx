@@ -28,6 +28,7 @@ import { routesFor, textCanvas, textLimit } from './launch'
 import { visualExample, pierExample } from './editorial'
 import { RidgeSignature } from './RidgeSignature.jsx'
 import { emphasisExample } from './FrequencyDemo'
+import { TermTools } from './TermTools.jsx'
 import { Scenarios } from './Scenarios'
 
 const modes = [
@@ -414,22 +415,25 @@ export function Home({
                         />
                       )}
                       {!isText && (
-                        <input
-                          value={hints}
-                          onChange={(e) => hint(e.target.value)}
-                          maxLength={120}
-                          placeholder={
-                            speech.startsWith('whisper')
-                              ? '专名词表，如 良渚=梁祖/梁主'
-                              : '人名、产品名等专有名词（选填）'
-                          }
-                          title={
-                            speech.startsWith('whisper')
-                              ? '逗号分隔。只填专名用于提示，正字=误写/误写 还会替换同场错词，可核对原识别。'
-                              : '专有名词'
-                          }
-                          aria-label="专有名词"
-                        />
+                        <>
+                          <input
+                            value={hints}
+                            onChange={(e) => hint(e.target.value)}
+                            maxLength={600}
+                            placeholder={
+                              speech.startsWith('whisper')
+                                ? '专名词表，可选场景词表或导入；正字=误写/误写'
+                                : '人名、产品名等专有名词（选填）'
+                            }
+                            title={
+                              speech.startsWith('whisper')
+                                ? '逗号分隔。只填专名用于提示，正字=误写/误写 还会替换同场错词，可核对原识别。'
+                                : '专有名词'
+                            }
+                            aria-label="专有名词"
+                          />
+                          <TermTools value={hints} onChange={hint} />
+                        </>
                       )}
                     </div>
                   )}

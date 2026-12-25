@@ -773,3 +773,13 @@
     padding-top: 9px;
   }
 }
+.loom-extra .term-tools select,
+.loom-extra .term-tools button {
+  background: #f4f2ea;
+  border-color: #d8d4c6;
+  color: #192e26;
+}
+.loom-extra .term-tools select:hover,
+.loom-extra .term-tools button:hover {
+  border-color: #295441;
+}

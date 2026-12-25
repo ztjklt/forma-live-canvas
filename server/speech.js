@@ -6,28 +6,50 @@ import { listening } from './listening.js'
 import { connectFun } from './funAsr.js'
 import { recognize } from './providers.js'
 import { buildAsrContext, parseContextFrame } from './asrContext.js'
+import { disambiguate, findAmbiguity } from './disambiguate.js'
 
 // Each frame is 100 ms of 24 kHz mono PCM16. Keep a little pre-roll for plosives.
 // A solo file can use longer phrases than the interactive mic. Keep
 // speaker-aware audio in short windows, so voice changes remain detectable.
 export function phraseWindow(provider, live) {
   if (provider === 'whisper' && !live) return [15, 230]
-  return [provider === 'whisper' || provider === 'whisper-speakers' ? 4 : 6, 125]
+  // Local CPU decoding is slower than real time: wait a little longer before
+  // cutting a phrase so background noise does not create a burst of short jobs.
+  if (provider === 'whisper' && live) return [8, 125]
+  return [provider === 'whisper-speakers' ? 4 : 6, 125]
 }
 // Local Whisper is single-slot and CPU-bound. Merge adjacent queued segments
 // instead of cutting the session when the decoder falls behind.
 const MAX_LOCAL_PENDING = 6
 const MAX_MERGE_BYTES = 125 * 4800
-export function segmenter(push, commit, pause = 6, maxFrames = 125) {
+// Default options reproduce the original fixed-threshold segmenter exactly.
+export function segmenter(push, commit, pause = 6, maxFrames = 125, options = {}) {
+  const { adaptive = false, minFrames = 0, trimTail = false } = options
   let leading = [],
+    chunk = [],
     spoken = 0,
+    voiced = 0,
     quiet = 0,
     elapsed = 0,
-    start = 0
+    lastAt = 0,
+    start = 0,
+    rmsWindow = []
   function finish() {
-    if (spoken) commit(start, elapsed / 10)
-    spoken = quiet = 0
-    leading = []
+    // In local mode hold the phrase until it passes the minimum-length gate, so
+    // a rejected false alarm never leaks its frames into the next utterance.
+    let kept = chunk
+    if (trimTail) {
+      kept = chunk.slice(0, Math.max(0, chunk.length - quiet))
+      leading = kept.slice(-3)
+    }
+    if (spoken && voiced >= minFrames) {
+      if (trimTail) for (const frame of kept) push(frame)
+      const end = trimTail ? Math.max(start + 0.1, lastAt - quiet / 10) : lastAt
+      commit(start, end)
+    }
+    chunk = []
+    spoken = voiced = quiet = 0
+    if (!trimTail) leading = []
   }
   return {
     finish,
@@ -36,19 +58,33 @@ export function segmenter(push, commit, pause = 6, maxFrames = 125) {
     },
     frame(buf) {
       const at = elapsed++ / 10
+      lastAt = (at + 0.1).toFixed(1) * 1
       let power = 0
       for (let j = 0; j < buf.length; j += 2) power += buf.readInt16LE(j) ** 2
-      const voice = Math.sqrt(power / (buf.length / 2)) > 280
+      const rms = Math.sqrt(power / (buf.length / 2))
+      // A sliding-window minimum tracks the ambient floor without speech
+      // pulling it up: steady noise raises the gate, quiet rooms keep 280.
+      if (adaptive) {
+        rmsWindow.push(rms)
+        if (rmsWindow.length > 20) rmsWindow.shift()
+      }
+      const floor = adaptive ? Math.min(600, Math.min(...rmsWindow)) : 0
+      const voice = rms > (adaptive ? Math.max(280, floor * 2.2) : 280)
       if (!spoken && !voice) {
         leading.push(buf)
         if (leading.length > 3) leading.shift()
         return
       }
-      if (!spoken) start = at
-      for (const chunk of leading) push(chunk)
-      leading = []
-      push(buf)
+      if (!spoken) {
+        start = at
+        if (trimTail) chunk = leading.slice()
+        else for (const c of leading) push(c)
+        leading = []
+      }
+      if (trimTail) chunk.push(buf)
+      else push(buf)
       spoken++
+      if (voice) voiced++
       quiet = voice ? 0 : quiet + 1
       if (quiet >= pause || spoken >= maxFrames) finish()
     },
@@ -119,6 +155,40 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     }
     end()
   }
+  const disambig = options.disambiguate || disambiguate
+  // Only run the bounded homophone-choice model when a known pair appears;
+  // every other final is emitted synchronously with zero added latency.
+  function finalize(text, emit, resume, snapshot = context) {
+    const trimmed = String(text || '').trim()
+    if (!findAmbiguity(trimmed)) {
+      emit(trimmed, undefined)
+      resume?.()
+      return
+    }
+    disambig(env, trimmed, snapshot)
+      .then((fixed) =>
+        emit(
+          fixed ? fixed.text : trimmed,
+          fixed ? { heard: fixed.audit.heard, audit: fixed.audit } : undefined,
+        ),
+      )
+      .catch(() => emit(trimmed, undefined))
+      .finally(() => resume?.())
+  }
+  let dashQueue = Promise.resolve()
+  const emitFinal = (item) => {
+    if (!item?.final || !findAmbiguity(item.final)) {
+      if (!done) send(item)
+      return
+    }
+    dashQueue = dashQueue
+      .then(async () => {
+        if (done) return
+        const fixed = await disambig(env, item.final, context)
+        send(fixed ? { ...item, final: fixed.text, heard: item.final, audit: fixed.audit } : item)
+      })
+      .catch(() => !done && send(item))
+  }
   const tell = (data) => upstream?.readyState === WebSocket.OPEN && upstream.send(JSON.stringify(data))
   const waiting = [],
     starts = [],
@@ -129,14 +199,22 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
     while (waiting.length && results.has(waiting[0])) {
       const id = waiting.shift()
       const event = results.get(id)
+      const at = starts.shift()
       env.meter?.add({
         provider: 'openai',
         model: transcriptionSettings(hints).model,
         usage: event.usage,
         seconds: durations.shift(),
       })
-      result(event.transcript || '', id, undefined, starts.shift())
-      results.delete(id)
+      const emit = (text, details) => {
+        result(text, id, undefined, at, details)
+        results.delete(id)
+      }
+      if (findAmbiguity(event.transcript || '')) {
+        finalize(event.transcript || '', emit, flush)
+        return
+      }
+      emit(event.transcript || '', undefined)
     }
   }
   const worker = options.worker || createWorker
@@ -175,13 +253,13 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
           ready,
           fail,
           sentence(item, start, stop) {
-            if (!audio) return send(item)
+            if (!audio) return emitFinal(item)
             if (short) {
               short.reset(item.id)
               const complete = Number.isFinite(stop) && stop > start
               // The final never waits behind a speculative decode. Re-listen to
               // the original interval separately for the presenter's math audit.
-              send({ ...item, ...(complete ? { to: stop / 1000 } : {}) })
+              emitFinal({ ...item, ...(complete ? { to: stop / 1000 } : {}) })
               if (!complete || disabled || !mathSignal.test(item.final)) return
               const clip = audio.slice(
                 Math.max(0, start - 200, stop - 27000),
@@ -219,7 +297,7 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
                     disableReview()
                   }
                 }
-                if (!done) send(item)
+                if (!done) emitFinal(item)
               })
               .finally(() => {
                 jobs--
@@ -354,7 +432,6 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
         byteCount += buf.length
       }
       if (offline || (!upstream && !dash) || options.review) frames.push(buf)
-      extra.frame(buf)
     },
     (at, to) => {
       const pcm = Buffer.concat(frames)
@@ -423,33 +500,59 @@ export function connectSpeech(client, env, provider, hints, Remote = WebSocket, 
                   ...(provider === 'whisper-speakers' ? { to: task.to, speakerReview } : {}),
                   ...(heard ? { heard } : {}),
                 }
-                result(
-                  text,
-                  task.localId,
-                  speaker,
-                  task.at,
-                  options.preview ? { ...details, ack: Math.round(task.to * 10) } : details,
-                )
-              } else
-                result(
-                  await (options.recognize || recognize)(env, task.pcm, segmentContext.prompt),
-                  task.localId,
+                finalize(text, (finalText, auditDetails) =>
+                  result(
+                    finalText,
+                    task.localId,
+                    speaker,
+                    task.at,
+                    {
+                      ...details,
+                      ...auditDetails,
+                      ...(details.heard ? { heard: details.heard } : {}),
+                      ...(options.preview ? { ack: Math.round(task.to * 10) } : {}),
+                    },
+                  ),
                   undefined,
-                  task.at,
+                  segmentContext,
                 )
+              } else {
+                const recognized = await (options.recognize || recognize)(
+                  env,
+                  task.pcm,
+                  segmentContext.prompt,
+                )
+                finalize(
+                  recognized,
+                  (finalText, auditDetails) =>
+                    result(finalText, task.localId, undefined, task.at, auditDetails),
+                  undefined,
+                  segmentContext,
+                )
+              }
             })
             .catch(() => fail(local ? '本机听写失败，请重试' : 'Gemini 听写失败，请检查网络、模型权限和余额'))
         }
       }
     },
     ...(geminiDraft ? [10, 230] : phraseWindow(provider, options.preview)),
+    // Speaker-aware windows stay short for diarization; plain local Whisper
+    // gets the adaptive gate, short-burst rejection and trailing-silence trim.
+    {
+      adaptive: provider === 'whisper',
+      minFrames: provider === 'whisper' ? 4 : 0,
+      trimTail: provider === 'whisper',
+    },
   )
   client.on('message', (buf, binary) => {
     if (done || finishing) return
     if (binary && buf.length === 4800) {
       audio?.push(buf)
       dash?.frame(buf)
-      if (!dash || options.review) input.frame(buf)
+      if (!dash || options.review) {
+        input.frame(buf)
+        extra.frame(buf)
+      }
       clock++
       if ((options.preview || options.review) && clock % 10 === 0) {
         // Silence can be discarded only after every prior final. Keep pre-roll.

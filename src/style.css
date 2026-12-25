@@ -1716,3 +1716,24 @@ main,
     display: none;
   }
 }
+.term-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.term-tools select,
+.term-tools button {
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 1px solid #dfe3eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #222e45;
+  cursor: pointer;
+}
+.term-tools button:hover,
+.term-tools select:hover {
+  border-color: #3659e2;
+}

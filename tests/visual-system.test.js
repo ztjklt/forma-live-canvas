@@ -54,7 +54,7 @@ test('Two perspectives align across the center, a third only offsets its own col
   assert.ok(columns(3)[0] < 0 && columns(3)[2] > 0)
 })
 test('Long phrases are limited to prerecorded solo audio and do not change microphone latency', () => {
-  assert.deepEqual(phraseWindow('whisper', true), [4, 125])
+  assert.deepEqual(phraseWindow('whisper', true), [8, 125])
   assert.deepEqual(phraseWindow('whisper', false), [15, 230])
   assert.deepEqual(phraseWindow('whisper-speakers', false), [4, 125])
   const hits = []

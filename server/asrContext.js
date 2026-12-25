@@ -2,6 +2,7 @@
 // The context is a hint, never evidence: ASR output still goes through the
 // transcript audit and outline verification before anything reaches the canvas.
 import { glossary } from '../src/terms.js'
+import { presetTerms, termPresets } from '../src/termPresets.js'
 
 const MAX_FRAME = 2048
 const MAX_HINTS = 600
@@ -91,14 +92,16 @@ export function parseContextFrame(raw) {
               : [],
           }))
       : []
-    return { hints, recent, outline }
+    const preset = typeof data.preset === 'string' && termPresets[data.preset] ? data.preset : ''
+    return { hints, recent, outline, preset }
   } catch {
     return null
   }
 }
 
-export function buildAsrContext({ hints = '', recent = [], outline = [] } = {}) {
+export function buildAsrContext({ hints = '', recent = [], outline = [], preset = '' } = {}) {
   const explicit = glossary(hints)
+  const domain = presetTerms(preset)
   const rows = (Array.isArray(recent) ? recent : []).filter(publicRow).slice(-MAX_RECENT)
   const recentText = rows.map((r) => clean(r.text).slice(0, 120))
   const branches = (Array.isArray(outline) ? outline : []).filter(
@@ -113,7 +116,7 @@ export function buildAsrContext({ hints = '', recent = [], outline = [] } = {}) 
   const auto = extractTerms([...recentText, ...labels, ...points])
   const terms = []
   let used = 0
-  for (const candidate of [...explicit.names, ...labels, ...auto]) {
+  for (const candidate of [...explicit.names, ...domain, ...labels, ...auto]) {
     const term = clean(candidate)
     if (!term || term.length > 24 || terms.includes(term)) continue
     if (terms.length >= MAX_TERMS || used + term.length > MAX_TERM_CHARS) continue

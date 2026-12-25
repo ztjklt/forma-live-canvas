@@ -22,6 +22,9 @@ class Socket extends EventEmitter {
     for (let i = 0; i < voice; i++) this.emit('message', speech, true)
     for (let i = 0; i < silence; i++) this.emit('message', quiet, true)
   }
+  preRoll() {
+    for (let i = 0; i < 3; i++) this.emit('message', quiet, true)
+  }
 }
 
 test('local worker merges queued segments instead of failing on backlog', async () => {
@@ -29,7 +32,8 @@ test('local worker merges queued segments instead of failing on backlog', async 
   const closed = new Promise((resolve) => client.on('close', resolve))
   const calls = []
   let n = 0
-  const segmentBytes = 6 * 4800
+  // Local segments keep 4 voiced frames + 3 pre-roll frames and trim trailing silence.
+  const segmentBytes = 7 * 4800
   connectSpeech(client, {}, 'whisper', '', undefined, {
     preview: true,
     worker: (hints, group, ready) => {
@@ -44,13 +48,14 @@ test('local worker merges queued segments instead of failing on backlog', async 
       }
     },
   })
-  for (let i = 0; i < 12; i++) client.frame(2, 4)
+  client.preRoll()
+  for (let i = 0; i < 12; i++) client.frame(4, 8)
   client.emit('message', Buffer.from('stop'), false)
   await closed
   assert.equal(
     calls.reduce((a, b) => a + b, 0),
     12 * segmentBytes,
-    'merged segments must preserve every audio byte',
+    'merged segments must preserve every voiced audio byte',
   )
   assert.ok(calls.some((size) => size > segmentBytes), 'expected adjacent segments to merge')
   assert.ok(calls.every((size) => size <= 125 * 4800), 'merged audio must stay under 12.5s')
@@ -82,8 +87,9 @@ test('merged audio stays under the 12.5s decoder window without dropping bytes',
       }
     },
   })
-  const total = 30 * 6 * 4800
-  for (let i = 0; i < 30; i++) client.frame(2, 4)
+  const total = 30 * 7 * 4800
+  client.preRoll()
+  for (let i = 0; i < 30; i++) client.frame(4, 8)
   client.emit('message', Buffer.from('stop'), false)
   await closed
   assert.equal(calls.reduce((a, b) => a + b, 0), total)

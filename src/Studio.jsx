@@ -32,6 +32,7 @@ import { fieldWriter, group2, liveOptions } from './modelGroup.js'
 import { AiSettings, SessionModels, ModelReviews } from './AiPanel'
 import worklet from './pcm.js?raw'
 import { recordingGroups, appendRecording } from './terms.js'
+import { TermTools } from './TermTools.jsx'
 import { LiveText, TranscriptHeading, MinutesButton } from './LiveText'
 import { clockLabel, drafts, microphoneLevel, speakerSession } from './listen'
 import { lakeAsset, soundtrack } from './model'
@@ -270,11 +271,12 @@ export function StudioSetup({ close, enter }) {
               <label>
                 专有名词
                 <input
-                  maxLength={120}
-                  placeholder="人名、公司名、英文缩写（选填）"
+                  maxLength={600}
+                  placeholder="人名、公司名、英文缩写，或一键载入场景词表（选填）"
                   value={hints}
                   onChange={(e) => setHints(e.target.value)}
                 />
+                <TermTools value={hints} onChange={setHints} />
               </label>
             )}
             <label className="save-toggle">

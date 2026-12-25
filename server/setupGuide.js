@@ -1,4 +1,5 @@
 import { group2, groupProviders } from '../src/modelGroup.js'
+import { presetCatalog } from '../src/termPresets.js'
 import { pricingTable } from './usage.js'
 
 // Model-setup guidance, computed from the same status the client already fetches.
@@ -100,5 +101,6 @@ export function setupGuide(status = {}) {
     dataFlow: dataFlow(),
     pricing: pricingTable(),
     local: localStatus(status),
+    termPresets: presetCatalog(),
   }
 }

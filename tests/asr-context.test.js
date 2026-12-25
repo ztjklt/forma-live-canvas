@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { glossary } from '../src/terms.js'
+import { mergeHints, parseTermFile } from '../src/termPresets.js'
 import { buildAsrContext, extractTerms, parseContextFrame } from '../server/asrContext.js'
 import { connectSpeech } from '../server/speech.js'
 
@@ -131,11 +132,11 @@ test('local worker refreshes decoding prompt without restarting', async () => {
     },
   })
   const closed = new Promise((resolve) => s.on('close', resolve))
-  s.feed(2, 3000)
-  s.feed(6)
+  s.feed(4, 3000)
+  s.feed(8)
   s.context({ hints: 'DeepSeek=深度求索', recent: [{ text: '良渚实验室发布模型' }], outline: [] })
-  s.feed(2, 3000)
-  s.feed(6)
+  s.feed(4, 3000)
+  s.feed(8)
   s.stop()
   await closed
   assert.ok(worker.ctx)
@@ -214,11 +215,28 @@ test('Gemini recognition receives refreshed prompt and malformed frames never fa
   s.emit('message', Buffer.from('context:' + 'x'.repeat(3000)), false)
   const closed = new Promise((resolve) => s.on('close', resolve))
   s.context({ hints: 'DeepSeek', recent: [], outline: [] })
-  s.feed(2, 3000)
-  s.feed(6)
+  s.feed(4, 3000)
+  s.feed(8)
   s.stop()
   await closed
   assert.equal(prompts.length, 1)
   assert.match(prompts[0], /DeepSeek/)
   assert.ok(!s.data.some((m) => m.error))
+})
+
+test('scene term presets inject standard spellings only and respect the 160-char term budget', () => {
+  const law = buildAsrContext({ hints: '废止=废纸', preset: 'law' })
+  assert.match(law.prompt, /废止/)
+  assert.match(law.prompt, /定金/)
+  assert.ok(!law.prompt.includes('废纸'), 'misheard forms must never enter the decoding prompt')
+  assert.equal(law.correct('合同废纸了'), '合同废止了')
+  assert.ok(law.terms.length <= 24)
+  assert.ok(parseContextFrame('context:' + JSON.stringify({ preset: 'finance' })).preset === 'finance')
+  assert.equal(parseContextFrame('context:' + JSON.stringify({ preset: 'unknown' })).preset, '')
+})
+
+test('term sheet helpers merge aliases and parse CSV without duplicates', () => {
+  assert.equal(mergeHints('CPI=西皮艾,DeepSeek', 'CPI,标的=标地'), 'CPI=西皮艾,DeepSeek,标的=标地')
+  assert.equal(parseTermFile('术语,标准名,误听\n废止=废纸,定金=订金'), '废止=废纸,定金=订金')
+  assert.equal(mergeHints('甲', '乙').length, 3)
 })

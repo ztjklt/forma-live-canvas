@@ -197,7 +197,8 @@ test('silence only acknowledges past the pre-roll once earlier finals have arriv
   assert.equal(packets.at(-1).ack, undefined)
   release()
   await step()
-  assert.equal(packets.at(-1).ack, 19)
+  // Trailing pause is trimmed, so the ack tracks the real speech end (1.5s).
+  assert.equal(packets.at(-1).ack, 15)
   for (let i = 0; i < 10; i++) frame(0)
   assert.equal(packets.at(-1).ack, 47)
   client.emit('message', 'stop', false)

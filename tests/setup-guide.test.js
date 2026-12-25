@@ -78,9 +78,10 @@ test('Whisper 就绪时标记已就绪并保留普通听写不受分人影响', 
   assert.ok(local.speakers.impact.includes('不影响普通本机听写'))
 })
 
-test('setupGuide 汇总四块，且不含任何密钥或提示词', () => {
+test('setupGuide 汇总四块与场景词表，且不含任何密钥或提示词', () => {
   const guide = setupGuide(ready)
-  assert.deepEqual(Object.keys(guide).sort(), ['dataFlow', 'local', 'presets', 'pricing'])
+  assert.deepEqual(Object.keys(guide).sort(), ['dataFlow', 'local', 'presets', 'pricing', 'termPresets'])
+  assert.ok(guide.termPresets.some((p) => p.id === 'finance' && p.terms.includes('废止')))
   const text = JSON.stringify(guide)
   assert.ok(!/api[_-]?key|secret|apikey|password/i.test(text))
 })
